@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fairweather</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0b1220;color:#f3ede2;font:15px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65);opacity:0;transition:opacity 1s}
+#hud.on{opacity:1}
+#cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;opacity:.75}
+#compass{position:absolute;top:18px;left:50%;width:min(360px,34vw);height:26px;transform:translateX(-50%);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+#compass span{position:absolute;top:0;transform:translateX(-50%);font-weight:600}
+#compass .goal{color:#ffc26b;font-size:12px;top:3px}
+#goal{position:absolute;top:18px;left:24px;max-width:29vw}
+#goal b{display:block;font:20px/1.2 "Iowan Old Style",Palatino,Georgia,serif;margin-bottom:4px}
+#clock{position:absolute;top:18px;right:24px;text-align:right;font-variant-numeric:tabular-nums}
+#clock b{display:block;font:20px/1.2 "Iowan Old Style",Palatino,Georgia,serif}
+#stats{position:absolute;left:24px;bottom:22px;display:grid;grid-template-columns:auto 130px;gap:5px 10px;align-items:center;font-size:13px}
+#stats i{display:block;height:5px;background:rgba(0,0,0,.45);border-radius:3px;overflow:hidden}
+#stats i u{display:block;height:100%;width:100%;background:#f3ede2}
+#stats .low{color:#ff9a7a}#stats .low+i u{background:#ff7a55}
+#bag{position:absolute;right:24px;bottom:22px;text-align:right;font-size:13px}
+#prompt{position:absolute;left:50%;top:56%;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+#say{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);width:min(640px,70vw);text-align:center;font-size:19px;text-wrap:balance}
+#say b{color:#ffc26b;font-weight:600}
+#say ol{list-style:none;padding:0;margin-top:10px;font-size:17px}
+#say li{margin:4px 0}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);opacity:0;transition:opacity .4s;font-size:17px;text-align:center;width:70vw}
+#vig{position:fixed;inset:0;pointer-events:none;opacity:0}
+#black{position:fixed;inset:0;background:#05070c;opacity:0;pointer-events:none;transition:opacity .8s}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:7vh 6vw;background:linear-gradient(0deg,rgba(8,12,24,.82),rgba(8,12,24,.05) 75%);cursor:pointer}
+#menu[hidden]{display:none}
+#menu h1{font:400 clamp(52px,10vw,132px)/.95 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:-.02em}
+#menu p{max-width:56ch;margin-top:14px;font-size:17px;white-space:pre-line}
+#menu button{align-self:flex-start;margin-top:22px;padding:11px 24px;border:0;border-radius:4px;background:#ffc26b;color:#1c1408;font:600 17px inherit;font-family:inherit;cursor:pointer}
+#menu button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#keys{margin-top:22px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 20px}
+#keys b{color:#ffc26b}
+</style>
+</head>
+<body>
+<div id="vig"></div>
+<div id="black"></div>
+<div id="hud">
+  <div id="cross"></div><div id="compass"></div>
+  <div id="goal"></div><div id="clock"></div>
+  <div id="stats"></div><div id="bag"></div>
+  <div id="prompt"></div><div id="toast"></div><div id="say"></div>
+</div>
+<div id="menu">
+  <h1 id="mTitle">Fairweather</h1>
+  <p id="mText">Five mountains. Five days until rescue. When it looks most beautiful, be careful.</p>
+  <button id="mBtn">Begin day one</button>
+  <div id="keys">
+    <span><b>Mouse</b> look</span><span><b>WASD</b> move</span><span><b>Shift</b> run</span><span><b>Space</b> jump</span>
+    <span><b>E</b> interact</span><span><b>B</b> build fire (5 wood)</span><span><b>F</b> flashlight</span><span><b>Q</b> eat berries</span><span><b>R</b> sleep by a fire</span><span><b>Esc</b> pause</span>
+  </div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+# Tasks
+
+### 1. First playable prototype
+- **Status**: IN_PROGRESS (built, waiting for the user to play it)
+- **Type**: Feature
+- **Requested**: "i like Fairweather, let's make a small playable prototype, let's use html for now. I want it to be a first-person game, create a folder for it in src first"
+- **Acceptance Criteria**:
+  - [x] Its own folder in `src`
+  - [x] Opens in a browser from `index.html`, in first person
+  - [x] Five forested mountains with snowy tops, all in one walkable valley
+  - [x] Day 1 can be played from the crash to dawn, and on to the first lead of Day 2
+  - [x] The cold, the ice, the slopes and the wolves can hurt or kill
+  - [ ] User plays it and says what to change (`playtest.md`)
+- **Failures**:
+  - The camp first stood higher up its mountain, and the way there was too steep to climb. Moved lower.
+  - Branches lying downhill were just out of reach. Reach was extended.
+  - The radio could not be used until all waiting dialogue had finished. It now can.
+- **Solution**: `index.html` and `game.js`, with three.js. A scripted player went from the crash to the camp in headless Chrome, and the map and ending were checked in a separate run. Screenshots were looked at. Not checked: how the mouse feels, the sound, the frame rate and the difficulty.
+
+### 2. Docs in the style of Windborne
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested**: Look at the style of Windborne and how it structures its `.md` files, and do the same for this project. Add the context from this conversation to one of those files.
+- **Acceptance Criteria**:
+  - [x] `CLAUDE.md` and `docs/` follow Windborne's structure and rules
+  - [x] The conversation's context is in one file
+  - [x] The user's decisions are kept apart from Claude's suggestions
+- **Solution**: `CLAUDE.md` and seven docs. The conversation is in `prd.md`, "How the idea took shape". Docs were made only for systems that already exist.
+
+### 3. Plan the game before building the world
+- **Status**: IN_PROGRESS
+- **Type**: Design
+- **Requested**: "I want to plan this out super super well before we start actually building the world, so let's talk about the game." The game should be special, with something that sets it apart from other games.
+- **Acceptance Criteria**:
+  - [x] What sets the game apart is decided (`prd.md`, "The heart of the game")
+  - [x] The full plot is agreed and written down (`story.md`)
+  - [x] The prologue is agreed scene by scene (`story.md`)
+  - [x] Each of the five days is agreed scene by scene (`story.md`)
+  - [x] The open questions that affect the world are answered (`world.md`)
+  - [ ] The user says the plan is ready to build from
+
+### 4. Plan the map
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested**: "let's move to godot, then plan the map use artifacts"
+- **Acceptance Criteria**:
+  - [x] The move to Godot is recorded
+  - [x] A map of the valley, as an artifact, shows every place the story needs
+  - [x] The user agrees the layout, and it is written in `world.md`
+- **Solution**: https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY, with a copy in `docs/map/index.html`. The user had the meadow moved to the left. A script checked slopes on every route, that the ice is the only way across, and the sight lines.
+
+### 5. Style pictures
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested**: Four style pictures on the same artifact as the map: the lake at sunset, the meadow in fog, the night sky, and Tomas by the fire
+- **Acceptance Criteria**:
+  - [x] The four pictures are on the map's page
+  - [x] The user says what to keep or change (`look.md`)
+- **Solution**: Four low-poly pictures. The user asked for a realistic style instead (task 6).
+
+### 6. Try a more realistic art style
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested**: "can you try a more realistic art style"
+- **Acceptance Criteria**:
+  - [x] The same four moments are made in a more realistic style
+  - [x] They are beside the low-poly pictures on the map's page
+  - [x] The user chooses a style (`look.md`)
+- **Solution**: Four realistic pictures in `docs/map/look/`, beside the low-poly set on the map's page. The user chose "realistic fully".
+
+### 7. Realistic test in Godot: the wreck at night
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: Make the wreck at night the first Godot test. "everything should be free, yeah that's fine, whatever makes it look as good as possible, sure"
+- **Acceptance Criteria**:
+  - [x] Every model and texture is free, and its licence allows use in the game and is written down
+  - [x] The wreck, Tomas by the fire, snow and stars can be walked around in first person in Godot
+  - [x] Tomas has a believable realistic face (task 8)
+  - [x] The frame rate on the user's laptop is measured: 45 to 50 frames a second at the laptop's full 2940x1846, with the 3D drawn at about 1600 wide and scaled up. 46 to 52 in a 1600x900 window
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - Full-detail trees: about 100 million triangles and 16 to 22 frames a second. Lighter copies by distance fixed most of it.
+  - Poly Haven's night sky photo looked grey. Replaced with a sky made in code.
+  - Godot's default physics was far too slow on this ground. Jolt fixed it.
+- **Still weak**: the wreck's hull looked too smooth, like a balloon. Rebuilt in task 9.
+
+### 8. Make Tomas look as good as possible without Unreal
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "I don't really wanna install unreal, so can you just make tomas look as good as possible without installing unreal?"
+- **Acceptance Criteria**:
+  - [x] Tomas has human proportions, real skin detail, eyes, a beard and winter clothes, all free, with licences written down
+  - [x] He sits by the fire with his splinted leg in the Godot scene, in place of the stand-in
+  - [x] He has a skeleton and a face that can be animated later
+  - [x] The frame rate stays about where it was: 41 to 45 at 2940x1846, from 45 to 50 before
+  - [x] The user says whether he looks right: "tomas looks good"
+- **Solution**: A MakeHuman body made in Blender, which runs from a temporary folder and is not installed. `godot/scripts/tomas.gd` makes him breathe, blink and look at the player. His movement was checked only for errors and in still pictures, not watched.
+- **Still weak**: The beard and eyebrows look coarse very close up, and the jacket folds sharply at the shoulders.
+
+### 9. Rebuild the crashed helicopter
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "yeah do the helicopter, tomas looks good", in answer to Claude's proposal to rebuild it with real doors, dents, broken glass and a torn tail
+- **Acceptance Criteria**:
+  - [x] It reads as a real crashed helicopter: real doors, dents, broken glass and a torn tail end, with a cabin inside
+  - [x] It stays yellow or white, with nothing in the red of Ines's scarf
+  - [x] Everything is free, with licences written down
+  - [x] The player cannot walk through it, and Tomas and the fire still fit beside it
+  - [ ] The frame rate stays about where it was (41 to 45 at 2940x1846). Measured with the new forest (task 10) and no other tests running: 42 to 46 near the wreck by day and night, but 38 to 39 in the widest view of it (`heli_side`), which is slightly under
+  - [ ] The user says whether it looks right
+- **Solution**: A free Huey model, scaled to real size, repainted yellow and wrecked by `godot/tools/helicopter/crash.py`, placed by `godot/scripts/wreck.gd`. The nose is crushed, one door is torn off and one hangs open, the windows are cracked or broken, a rotor blade is bent to the ground and another snapped. The torn tail lies about 40 m uphill, as in Day 1 of `story.md`. Checked in day and night pictures and with `walk_check.gd`.
+- **Failures**: Free helicopter models with windows painted black, or with a real rescue service's logos, were passed over.
+  - The snapped blade floated a metre above the ground (found by the user). Fixed, and `godot/scripts/float_check.gd` now measures every part of the wreck.
+- **Still weak**: The cabin is about 1.5 m high, so the player cannot walk in until crouching exists. No medical kit lies by the tail yet.
+
+### 10. Make the Godot forest a golden late-autumn one
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "I wanted the game to be a beautiful forest, but right now its a icy and frigid climate, to keep the lake frozen. How do we fix this?" The user agreed to Claude's proposal: record late autumn as the decision, then change the Godot forest to match.
+- **Acceptance Criteria**:
+  - [x] The forest floor is leaves, moss and undergrowth, with no snow, and the peaks stay white
+  - [x] Golden trees stand among the firs, near and far
+  - [x] The lake is still frozen
+  - [x] There is a daytime version of the scene as well as the night
+  - [x] Nothing is the bright red of Ines's scarf
+  - [x] Everything is free, with licences written down
+  - [x] The frame rate is measured: 42 to 50 by day at 2940x1846 in the forest (41 to 45 before)
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - The scanned fern looked like solid sheets. Its cut-out shape is a separate picture that has to be downloaded too.
+  - No free birch model was found on Poly Haven, so birches are grown in code (`godot/scripts/birch.gd`).
+- **Solution**: Birches, gold larches, ferns, fallen and falling leaves, a leaf and moss floor, snow only on the peaks, cloudy and clear ice, and a golden-afternoon scene. Checked in pictures by day and night. Walking is unchanged (`walk_check.gd`).
+- **Still weak**: More than about 170 m from the wreck, firs are simple shapes that look wrong up close. The big firs look thin by day.
+
+### 11. Rock and ground textures bend
+- **Status**: IN_PROGRESS
+- **Type**: Bug
+- **Requested**: "there is this super strange effect where rock is like bending maybe it's lighting or something, there is an example right above the helicopter, but it happens in multiple places with multiple materials"
+- **Acceptance Criteria**:
+  - [x] The cause is found, and rock, snow, leaves and moss no longer bend or swim, near or far
+  - [x] The frame rate stays about where it was
+  - [ ] The user says it is gone
+- **Solution**: All in `godot/shaders/ground.gdshader`. The size of the rock and snow patterns changed with the distance to the player between 25 and 140 m, so they stretched while walking. Now two fixed sizes fade into each other. Rock and snow are projected onto each face, so steep ground does not smear them. The bumps were mirrored left to right and lit from the wrong side. Checked in still pictures of the slope above the helicopter and the peaks, not while moving. 39 to 53 frames a second in the forest by day, with the user's own copy of the game open.
+
+### 12. Make the leaves on the ground look real
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "The ground looks a little bit fake, the leaves on the ground, so can you work on that a bit?"
+- **Acceptance Criteria**:
+  - [x] The leaves on the ground match the birches above them in shape, size and colour
+  - [x] Near the player, leaves have real shape and shadow instead of looking printed on
+  - [x] Leaves and moss meet leaf by leaf, with no smooth blur between them
+  - [x] No visible repeating, and no bending as you walk (task 11): checked in still pictures, not while moving
+  - [x] Nothing is the bright red of Ines's scarf
+  - [x] The frame rate stays about where it was (old and final version timed a few minutes apart, by day: camp 44 to 42, grove 48 to 46, floor 48 to 47)
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - The first version cost up to 3.5 ms a frame. Nearly all of it was the ground, not the loose leaves. Leaf textures are now read only where leaves show.
+- **Solution**: The ground uses Poly Haven's `forest_leaves_03`, tinted gold and brown, laid twice at different angles so it does not repeat, and ending leaf by leaf over the moss (`ground.gdshader`). Loose curled leaves lie on the leafy patches within 60 m of the wreck and are drawn up to 17 m away (`_fallen_leaves()`). Checked in pictures by day and night, and with `walk_check.gd`.
+- **Still weak**: Loose leaves cast no shadow of their own. The scene takes about 0.7 s longer to load. The old texture `leaves_forest_ground` is no longer used.
+
+### 13. Rock and snow repeat like tiles
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Bug
+- **Requested**: "the issue is that the rocks and snow look really fake cuz its the same texture tiled over and over"
+- **Acceptance Criteria**:
+  - [x] No visible grid on the peaks, the cliffs by the lake or the slope above the wreck
+  - [x] Rock and snow vary across a mountain, and snow meets rock along its cracks
+  - [ ] Nothing bends or swims with distance (task 11). Pattern sizes are still fixed, but this was checked only in still pictures, not while moving
+  - [ ] The frame rate stays about where it was. Old and new timed in turn, twice, before the last small changes: about 1 ms a frame slower looking at snow or cliffs. In the forest, other programs using the computer made the timings too uneven to compare
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - Snow drifts laid from one direction made slanted streaks on steep faces. They are now laid from each side, like the rock.
+  - Too much random patchiness made the snow look like cow spots. Steepness now mostly decides where snow lies.
+- **Solution**: All in `godot/shaders/ground.gdshader`. The ground is split into uneven patches that each show a different piece of the scan, and a third, larger size of rock fades in far away. Rock has bands and slow colour changes. Distant snow is shaped by drifts instead of the scan, lies first in the dark cracks, and leaves the steepest faces bare, so the peaks show more rock than before. `shots.sh day wide snow cliff` takes two new views.
+- **Still weak**: The peaks themselves are smooth, with sharp little spikes on the ridges. That is the shape of the land, not the texture.
+
+### 14. Make the trees less regular
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "The tree pattern is too regular, some places like the meadow shouldn't have trees, and some palces you could make a litte bit more packed with trees and make them more dense"
+- **Acceptance Criteria**:
+  - [x] Trees grow in thick woods, thin woods and glades instead of an even spread
+  - [x] The meadow has no trees, with a ragged edge
+  - [x] Some places are clearly denser than before
+  - [x] The player can still walk the same routes (`walk_check.gd`)
+  - [x] The frame rate stays near where it was. Old and new timed in turn, by day: start 35 to 39, grove 38 to 36, forest 43 to 38, slope 44 to 38. After the last change (more detail round the meadow): start 35, grove 43, meadow 73. The user's own copy of the game was open, so expect a few frames either way
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - The first dense version ran at 27 to 36 frames a second. Tree detail now depends on the distance from the player, not from the wreck.
+- **Solution**: `_woods()` in `godot/scripts/wreck_night.gd` sets how thick the forest is at each spot, and `OPEN` keeps trees off the meadow, camp, station, mine, cave and avalanche slope, as on the map. Birches often grow in clumps, steep ground has fewer trees, and thick woods mix sizes. `shots.sh day wide meadow meadow_in above` takes three new views. Checked in still pictures by day and night, not while moving.
+- **Still weak**: Trees change to simple shapes about 130 m from the player (175 m round the meadow), which may show as a jump while walking.
+
+### 15. Ground trees and match collisions to trunks
+- **Status**: COMPLETED
+- **Type**: Bug | Feature
+- **Requested**: "I want you to work on the trees, I feel like there is a lot lacking there, and they just don't look very good, the collisions are not right, the base is not planted correctly"
+- **Acceptance Criteria**:
+  - [x] Improve close-up trees and how their bases meet slopes
+  - [x] Match collisions to the visible trunks and check walking
+- **Solution**: Tree bases follow the terrain triangles. Root flares meet the hillside, and nearby trunks use capsules along the stem. Birches have forked twigs, outward-facing bark and consistent branch shapes across detail levels. Rebuilt the distant large fir with a finer merge grid to keep the trunk intact. Reserved space for hand-placed birches and kept random trunks apart.
+- **Checks**: `Godot --headless --path godot --fixed-fps 60 -s scripts/tree_check.gd -- shots` passed 573 trunk probes and 8,112 root tip checks, plus three player capsule approaches and passes and four cross-sections of the simplified fir. The same three straight-line goals in walk_check.gd stalled before and after. The laptop screen was unavailable for close-ups. New views are `shots.sh day wide fir_base birch_base`.
+
+### 16. Make the meadow look like a real meadow
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "Can you make the meadow look a lot better, like an actual meadow"
+- **Acceptance Criteria**:
+  - [x] Standing grass covers the meadow near and far, thinning into the trees, with no leaf-litter floor showing as patches
+  - [x] Heights and colours vary, with seed heads, dried stalks and a few late flowers, and nothing bright red
+  - [x] It moves in the wind, and bends around the player (compared in pictures)
+  - [x] Grass stands on the ground, not above it or on the ice
+  - [x] The frame rate in the meadow is measured: 44 from the edge (73 when it was bare), 39 from the middle
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - The first version ran at 17 frames a second: every flower and seed head was sent to the graphics chip, even where none grew.
+- **Solution**: `godot/scripts/undergrowth.gd` with `grass.gdshader` and `weeds.gdshader`. Grass is real blades in three layers that thin out with distance. Seed-head grass, cow parsley, thistles, yarrow and pale asters grow in patches. An elk path crosses to the lake, and boulders you cannot walk through lie round the edge, with the middle clear for the helicopter to land.
+
+### 17. Make the ground look real, not like pictures laid on it
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Bug | Feature
+- **Requested**: "also the ground just looks super wierd because you jsut took images and put them on the groudn, it doesn't look real at all, and the images don't really fit with what ewe currenyly have, they don't look real"
+- **Acceptance Criteria**:
+  - [x] No enlarged leaf pictures on far slopes, and no photo tinted green as moss
+  - [x] Real grass, low plants and loose leaves stand on the forest floor wherever the player goes, not only by the wreck
+  - [x] No grass inside the helicopter or the fire, or on ice, bare rock or snow
+  - [x] Plants match the ground colour behind them, by day and night
+  - [x] The frame rate is measured by day: start 36, floor 41, grove 40 (start 35, grove 43 in task 14)
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - Earth made only from noise looked like camouflage cloth. It now takes its crumbs and twigs from a soil scan, with our own colours.
+- **Solution**: Beyond about 30 m the ground was one leaf photo enlarged 11 times. `ground.gdshader` now uses scans only close up at true size, and plain matching colours further off. `undergrowth.gd` moves squares of grass, bilberry and curled leaves along with the camera, placed by `growth()` in `meadow.gdshaderinc`. It replaces `_fallen_leaves()` and the old scanned tufts, one of which stood in the cabin. Checked in still pictures, not while walking.
+- **Still weak**: The grass casts no shadows. Slopes beyond about 60 m have only sparse grass and look smooth. The leaf floor close up is still partly a scan, with real leaves on top.
+
+### 18. Right-hand woods and small ferns
+- **Status**: COMPLETED
+- **Type**: Bug | Feature
+- **Requested**: "There are still a bunch of trees that are not right, if you go to the right those trees are not correct, also some of the small ferns do not look correct either"
+- **Acceptance Criteria**:
+  - [x] Check the woods east of spawn at walking distances and fix broken silhouettes
+  - [x] Check small fern geometry and placement on slopes
+- **Solution**: Built curved needle sprays from the actual branch positions, and switched hillside silhouettes to solid detailed trees near the player. Young ferns now share two staggered sets of fronds. The fern shader follows the terrain under low fronds. Widened birch clumps after a walk to the right got stuck between two trunks 49 m from spawn.
+- **Checks**: `tree_check.gd` ran 195.1 m straight right from spawn and verified 792 trunk probes, 14,544 root tips, 146 hillside replacements and 197 young fern pairs. Inspected mesh projections. Live GPU appearance and frame rate still need review. New views for the laptop are `shots.sh day wide right_base east_base hillside_base`.
+
+### 19. Bright flowers in the meadow
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "why dont you add a couple of brightly colored flowers tothe meadow, not bright red though"
+- **Acceptance Criteria**:
+  - [x] Two kinds of brightly coloured flower show above the grass, in patches
+  - [x] Neither is red or close to it
+  - [x] The frame rate stays about where it was: meadow 44 to 41, meadow_in 39 to 37
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - The first yellow flowers looked like cut paper up close. Petals now stand in three rings, shade towards the middle, and catch the light by the way they face.
+- **Solution**: Deep blue gentians and golden hawkweed (`_gentian()`, `_hawkweed()` in `godot/scripts/undergrowth.gd`), in patches that stay put when other plants change. Seed heads were made finer too. Checked in pictures by day, from afar and close up.
+
+### 20. Keep trees consistent at a distance
+- **Status**: COMPLETED
+- **Type**: Bug
+- **Requested**: "this may just be a rendering issue, so fix it, but the trees are not correct until you get up close to them"
+- **Acceptance Criteria**:
+  - [x] Preserve the crown and trunk through the approach
+  - [x] Check the eastward route across rendering and physics boundaries
+- **Solution**: Tree rendering now follows the camera separately from the collision grid. `scripts/tree_views.gd` keeps the same crowns and trunks in 3D for at least 100 m. Farther out, `shaders/distant_tree.gdshader` selects a view of the same variant with the same placement, rotation and scale. Rebuild the atlas after model changes with `Godot --headless --path godot -s tools/tree_views.gd`. The fir models in use have automatic mesh simplification off. Birch cutouts keep their coverage through the mip chain. The mature fir uses triplanar bark because its source trunk lacks UVs.
+- **Checks**: `tree_check.gd` verified 5,164 nearby model selections, all 32 atlas views at four mip levels, 792 trunk probes, 14,544 root tips and the 195 m eastward walk. The atlas was inspected separately. The laptop display was unavailable for a live visual and frame rate check.
+
+### 21. See the meadow's flowers from further away
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "can you make the flowers visible from slightly farther away, so when you are inthe middle of the meadow you can see like 2/3 of the madows flowers"
+- **Acceptance Criteria**:
+  - [x] From the middle, about two thirds of the flowers are within the distance they are drawn at (counted by 16 m block: 58% within 70 m, 78% within 84 m; they fade between 70 and 92 m)
+  - [x] They can be made out in a picture
+  - [ ] No visible jump where the simple shape takes over, at 34 m: not seen in still pictures, not checked while walking
+  - [x] They cost little: 30.1 ms a frame without the far flowers, 30.5 with, timed in turn six times. The meadow itself is slower than in task 19 (meadow 39, meadow_in 33), and most of that is not the flowers. The fir trees were made fuller at the same time, which is the likely cause but was not timed
+  - [ ] The user says whether it looks right
+- **Solution**: Gentians, hawkweed, yarrow and asters were only drawn to 30 to 48 m. Beyond 34 m each is now a few triangles (`_far_flower()` in `godot/scripts/undergrowth.gd`). Distances are `FLOWERS_FULL`, `FLOWERS_GONE` and `FLOWERS_SIMPLE` at its top.
+
+### 22. Put the project on GitHub
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "first, let's get it on github, i created a repo called fairweather, so commit it all there"
+- **Acceptance Criteria**:
+  - [x] Everything needed to run both versions is committed and pushed
+  - [x] No secrets or private email address in it
+- **Solution**: https://github.com/cadenclaussen/fairweather, branch `main`. Godot's cache (`godot/.godot/`) and the test pictures (`godot/shots/`) are left out, because both can be made again.

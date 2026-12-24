@@ -1,0 +1,72 @@
+# Survival
+
+**Status:** a first version is built. Every rule and number here is Claude's choice, set by reasoning and a scripted playthrough, not by a person playing.
+
+## Decided (user, 2026-12-24)
+
+- The player has to survive until rescue on the fifth day.
+- The mountains must be actually dangerous.
+
+## Time: the story moves the sun (user, 2026-12-24)
+
+The user asked how every plot point can fit into the five days when a player may be slow or fast. Claude suggested this and the user agreed.
+
+- Each day is split into parts. The next part cannot start until its plot point has happened.
+- **Too slow:** the sun moves naturally within a part, then almost stops at the end of it and waits. The cold keeps getting worse and Tomas weaker, so waiting far too long loses the day and restarts it.
+- **Too fast:** the player has free time to gather wood, hunt or explore. Sitting by the fire skips ahead to the next part.
+- **Between days:** the player can only sleep once that day's story is finished, and sleeping always starts the next day.
+- The exact time is not shown, only the day. The player judges the time by the sky.
+- On Day 5 the helicopter's landing triggers the fog.
+
+As built in the prototype, which does not follow this yet:
+
+- One hour in the game is 60 seconds. The game starts at 16:30 on Day 1, and dawn on Day 2 is 06:30.
+- Sleeping passes an hour every second.
+
+## The body
+
+- The health bar stays on screen, because it is useful to track (user, 2026-12-24).
+- Warmth, food and stamina have no bars. Signs replace them (suggested by Claude, agreed by the user, 2026-12-24):
+
+| | Starting | Getting bad | Critical |
+|---|---|---|---|
+| Warmth | Breath shows | Frost grows in from the edges of the screen, hands shake | Frost closes in, colours fade to pale blue, steps slow, health drops |
+| Stamina | Faster breathing | Heavy breathing, a heartbeat, the view sways | He cannot run until he catches his breath |
+| Food | Stomach growls | Tires quickly, gets cold faster | He stumbles, vision dims, health drops |
+
+- Wren needs one proper meal a day. Without it he starts the next day weaker, colder and slower.
+- Something in the story must tell the player to get food, such as Tomas saying to go and gather some (user).
+- Suggested by Claude, not discussed: a small icon beside the health bar shows why it is dropping, Wren speaks once at each stage, every sign has both a picture and a sound, and a setting brings the bars back.
+
+As built in the prototype:
+
+| Bar | Falls | Comes back |
+|-----|-------|------------|
+| Health | Injuries, or warmth or food at zero | Slowly, while warm and fed |
+| Warmth | Faster at night, higher up and when wet. The wool blanket slows it | Beside a lit fire |
+| Food | 4 an hour | Berries, 9 each |
+| Stamina | Running and jumping | Walking or resting |
+
+## Fire
+
+- 5 branches build one (B), anywhere flat enough and off the ice. It starts with 3 hours of fuel.
+- Each branch adds 1.25 hours, up to 10. The player carries at most 14.
+- You can only sleep (R) at night, beside a lit fire, after using the radio. You wake if it goes out.
+- A fire filled to the top at nightfall still dies before dawn.
+
+## Dangers
+
+- **Ice:** strain builds over the deep middle, quickly when running. It groans, then cracks, then breaks. Going through costs health, soaks you and leaves almost no warmth.
+- **Slopes:** past a slope of 1.25 (about 51 degrees) you slip, and a fast slide hurts when it ends.
+- **Falls:** landing hard hurts.
+- **Wolves:** two, at night, once Tomas is treated. They keep away from fire, stop while you look at them and close in when you look away. A bite costs 15 health, then that wolf backs off for 9 seconds.
+
+## Tomas
+
+- He weakens until treated, and at night without a lit fire near him. He recovers slowly beside one. If he dies the player loses, and starts again at the beginning of that day (user, 2026-12-24). The prototype still lets the story go on.
+
+## Open questions
+
+- OPEN: Is it too hard, too easy or too slow? Needs a person to play it (`playtest.md`).
+- OPEN: Should there be difficulty settings?
+- OPEN: Does Wren dying also restart the current day, as Tomas dying does? Claude assumes yes. In the prototype it restarts Day 1.

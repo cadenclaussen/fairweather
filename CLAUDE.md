@@ -1,0 +1,76 @@
+# Fairweather
+
+First-person survival game about five days stranded in the mountains, built in plain HTML and three.js for now. Start with `docs/prd.md`.
+
+## Docs
+
+| File | Purpose |
+|------|---------|
+| `docs/prd.md` | What the game is: vision, scope, and how the idea took shape |
+| `docs/story.md` | The five days: plot, cast, endings, what is only suggested |
+| `docs/world.md` | The five mountains: decisions, layout, look |
+| `docs/survival.md` | Warmth, food, fire, ice, slopes, wolves: the rules and numbers |
+| `docs/look.md` | The art style: decisions and the first pictures |
+| `docs/playtest.md` | The playtest checklist for the prototype |
+| `docs/task.md` | Work happening now, and what was completed |
+| `docs/backlog.md` | Ideas and work for later |
+
+- One doc per major system. Create it when design on that system starts, not before.
+- No kiro workflow: no `.specs/` folder and no requirements/design/tasks file sets.
+- The docs follow the structure of `../windborne` (user, 2026-12-24).
+
+## Code
+
+- Double-click `index.html` to play. There is no build step, no server and nothing to install, and it works offline.
+- `index.html`: the page, the HUD, the menu and all CSS
+- `game.js`: the whole game in one plain script, in sections marked by comments: tuning, noise, terrain, forest, sky, props, fires, wolves, sound, state and story, input, movement, simulation, HUD, frame
+- `vendor/three.min.js`: three.js 0.160.1, the plain-script build. Keep scripts plain: a browser blocks local ES modules when a page is opened by double-click.
+- In the HTML prototype, all art and sound are made in code. There are no model, picture or sound files.
+- Balance numbers are in `CFG` at the top of `game.js`. Rates for cold, hunger and Tomas are in `simulate()`, and wolves in `updateWolves()`.
+- The story is a list of steps: `G.step` is where the player is, `GOALS` the text for each step, `TARGET` where the compass points. A new step needs an entry in both.
+- `things` holds everything the player can use with E.
+- `terrain(x, z)` gives the ground's height, `ground(x, z)` the same but standing on the lake's ice.
+- `window.FW` exposes the player, state and helpers in the browser console. `FW.tick(1/30)` steps the game by hand, which is how it was tested.
+- There are no tests in the project yet (`docs/backlog.md` B7).
+- When Claude runs the game, use Chrome with `--headless=new`: no window, no sound.
+- Carried over from Windborne, where the user asked for them: keep testing brief, and put any window that must open on the laptop's own screen, never the main monitor.
+
+## Godot
+
+- `godot/` holds the Godot 4.8 game. `scenes/wreck_day.tscn` (opens first) and `scenes/wreck_night.tscn` are the realistic style test, both built by `scripts/wreck_night.gd`. N switches between them.
+- The season is late autumn (`docs/world.md`): `scripts/birch.gd` grows the birches, `_grove()` decides where the forest is golden, `_woods()` how thick it is, `OPEN` lists the places with no trees (add new story places there), and `snow_line` in `shaders/ground.gdshader` sets where snow begins.
+- Grass, low plants, loose leaves and the meadow's flowers are `scripts/undergrowth.gd`. What grows where is `growth()` in `shaders/meadow.gdshaderinc`: its leaf patches must match `cover` in `ground.gdshader`, and it keeps the wreck and the fire clear.
+- Models and textures must be free (`docs/look.md`). List each source and licence in `godot/assets/CREDITS.md`.
+- `godot/tools/shots.sh` takes test pictures into `godot/shots/` and prints the frame rate, in a window on the laptop's own screen. `shots.sh heli` takes only the helicopter, `shots.sh day wide` takes the forest and lake by day, `shots.sh wide` by night, adding view names (`shots.sh day wide floor`) takes only those, and `shots.sh cost` shows what each effect costs. A rate of 145 means another window covered Godot's: ignore it.
+- `scripts/walk_check.gd` checks walking without a window (usage at its top). It takes about 2 seconds.
+- The crashed helicopter is `scripts/wreck.gd`, with models made by `tools/helicopter/crash.py` (README there). Tomas is `scripts/tomas.gd` and `tools/tomas/`.
+- `scripts/float_check.gd` prints how high each part of the wreck is above the ground (usage at its top). Run it after moving anything.
+- Big scanned trees need lighter copies: `tools/lighter_trees.py`.
+
+## Git
+
+- The repo is https://github.com/cadenclaussen/fairweather, branch `main`. It is public. Commit or push only when the user asks.
+
+## Design decisions
+
+- Design docs are the source of truth. Read the relevant one before building a system.
+- Record each decision in its doc as soon as the user makes it, with the reason if given.
+- Never record a suggestion as a decision. Unanswered questions stay marked OPEN.
+- If a new decision contradicts an old one, point it out, then update the old one.
+
+## Task tracking
+
+1. Add requested work to `docs/task.md` before starting. If it is for later, add it to `docs/backlog.md`.
+2. Keep status current: TASK, IN_PROGRESS, COMPLETED.
+3. Check every acceptance criterion before marking COMPLETED.
+4. When `docs/task.md` passes 300 lines, move old completed tasks to `docs/.archive/tasks.md`.
+
+```markdown
+### N. Brief description
+- **Status**: TASK | IN_PROGRESS | COMPLETED
+- **Type**: Bug | Feature | Design
+- **Requested**: What the user asked for, in full
+- **Acceptance Criteria**: Checkboxes
+- **Failures**: What was tried and why it failed (omit if none)
+- **Solution**: What changed and how it was verified
+```

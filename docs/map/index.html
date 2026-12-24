@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fairweather valley map</title>
+<meta name="claude:search" content="An interactive terrain map of the valley in the survival game Fairweather: five mountains around a frozen blue lake. Pick a day to see the player's route, or select a place to see what happens there and what it needs. Shaded relief with forest, snow and ice. Below the map, four moments of the game are each shown in two art styles, low-poly and realistic. Also a game world map, level design plan or concept art.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf5,#0f2024);--ink:light-dark(#14282c,#eef3ee);--soft:light-dark(#4a5c5e,#a9bcba);--line:light-dark(#cfd5cc,#2c4449);--deep:light-dark(#0f4c5c,#173840);--red:light-dark(#c3161f,#ff6a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "National Park","Alegreya Sans","Trebuchet MS",sans-serif;overflow-x:clip}
+header,main,.in{max-width:1400px;margin:auto;padding-inline:max(16px,2.5vw)}
+header{padding-block:22px 12px}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;max-width:68ch;color:var(--soft)}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 14px}
+nav button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:1040px){.top{grid-template-columns:minmax(0,1fr) 340px}}
+.scroll{overflow-x:auto;border-radius:8px}
+#map{position:relative;min-width:760px;aspect-ratio:1200/1040;background:#4c6a57}
+#map canvas,#map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+svg text{font:600 21px "National Park","Trebuchet MS",sans-serif;fill:#10252a;paint-order:stroke;stroke:#fffdf4;stroke-width:5px;stroke-linejoin:round}
+svg .m{font-size:19px;font-weight:700;fill:#fffdf4;stroke:#1d3a3a;stroke-width:4.5px}
+.pl{cursor:pointer}.pl circle.d{fill:#fffdf4;stroke:#10252a;stroke-width:4}
+.pl.on circle.d{fill:#10252a;stroke:#fffdf4}.pl:focus-visible{outline:none}.pl:focus-visible .d{stroke:#c3161f;stroke-width:7}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+aside h2{font-size:27px;line-height:1.1;margin:0 0 4px}
+aside .sub{color:var(--soft);margin:0 0 12px}
+aside ol,aside ul{margin:0;padding-inline-start:22px}aside li{margin-bottom:9px}
+aside h3{font-size:16px;margin:16px 0 4px}aside p{margin:0 0 10px}
+aside .far{font-weight:700;color:var(--red)}
+.band{background:var(--deep);color:#f4f8f3;margin-top:36px;padding-block:36px 44px}
+.band h2,.ask h2{font-size:30px;line-height:1.1;margin:0 0 18px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 32px}
+.g h3{font-size:20px;margin:0 0 4px}.g p{margin:0;max-width:60ch}
+.band .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+header a{color:var(--red);font-weight:600}
+.look{padding-block:40px 4px;scroll-margin-top:0}.look h2{font-size:30px;line-height:1.1;margin:0 0 6px}.look>p{margin:0 0 20px;max-width:68ch;color:var(--soft)}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 24px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 16px}.pair span{display:block;padding-bottom:6px;font-size:15px}.pics.two{grid-template-columns:1fr;gap:40px}figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px}figcaption{padding-top:10px;max-width:62ch}figcaption b{display:block;font-size:20px}
+.ask{padding-block:36px 56px}
+</style></head><body>
+<header><h1>Fairweather valley</h1>
+<p>The layout for all five days. Pick a day to follow Wren’s route, or select a place to see what it needs. <a href="#look">See the look of the game</a></p></header>
+<main>
+<nav id="days" aria-label="Choose a day"></nav>
+<div class="top"><div><div class="scroll"><div id="map"><canvas id="c" width="1200" height="1040"></canvas><svg id="s" viewBox="0 0 1200 1040" role="group" aria-label="Map of the valley with five mountains around a frozen lake"></svg></div></div>
+<p class="hint">North is up, so the sun rises on the right. The map covers 2.4 by 2.1 km. Walking times assume flat ground at the prototype’s pace; climbing, danger and scenes add to them.</p></div>
+<aside id="p" aria-live="polite"></aside></div>
+</main>
+<section class="in look" id="look"><h2>The look of the game</h2><p>The same four moments in two styles: simple low-poly shapes, and a more realistic version. The game will be fully realistic; the low-poly set is kept for comparison. These are early pictures made with 3D code. The lake and the night use the real shape of the valley on the map.</p><div class="pics two">
+<figure><div class="pair"><div><span>Low-poly</span><img src="look/lake-sunset.jpg" width="1600" height="900" alt="Low-poly valley at sunset: a frozen lake with dark blue patches, golden birches, and snowy peaks against an orange sky."></div><div><span>Realistic</span><img src="look/lake-sunset-real.jpg" width="1600" height="900" alt="Realistic valley at sunset: a frozen lake with glowing turquoise patches, dense pine and golden birch forest, and rocky snow-streaked peaks."></div></div><figcaption><b>The lake at sunset</b>Day 3, from the weather station. The most beautiful view in the story, once Wren knows why the dark ice is so blue.</figcaption></figure>
+<figure><div class="pair"><div><span>Low-poly</span><img src="look/meadow-fog.jpg" width="1600" height="900" alt="A low-poly elk standing in a golden meadow, with trees fading into glowing fog."></div><div><span>Realistic</span><img src="look/meadow-fog-real.jpg" width="1600" height="900" alt="Realistic elk standing in tall golden grass, with pines fading into bright morning fog."></div></div><figcaption><b>The meadow in fog</b>Day 3 at sunrise. The trees fade to shapes and the elk is easy to lose. On Day 5, men will be.</figcaption></figure>
+<figure><div class="pair"><div><span>Low-poly</span><img src="look/first-night.jpg" width="1600" height="900" alt="Night by the wrecked yellow helicopter: Tomas beside a campfire, stars above, and a small light on a distant mountain."></div><div><span>Realistic</span><img src="look/first-night-real.jpg" width="1600" height="900" alt="Realistic night by the wrecked yellow helicopter: Tomas beside a campfire, snowy moonlit mountains, stars, and a small light on a distant mountain."></div></div><figcaption><b>The first night</b>Day 1. The clearest sky and the deadliest cold, with one small light on the far mountain.</figcaption></figure>
+<figure><div class="pair"><div><span>Low-poly</span><img src="look/tomas-fire.jpg" width="1600" height="900" alt="First-person view of a hand holding a photo of a smiling woman in a red scarf, while a bearded man by a fire looks away."></div><div><span>Realistic</span><img src="look/tomas-fire-real.jpg" width="1600" height="900" alt="More realistic view of a gloved hand holding a photo of a smiling woman in a knitted red scarf, beside a bearded man in a beanie lit by the fire."></div></div><figcaption><b>Tomas and the photo</b>A test of the faces, which are the hardest part of the realistic style. He looks away from the picture of Ines, and her scarf is the only bright red in the game.</figcaption></figure>
+</div></section>
+<section class="band"><div class="in"><h2>Why the valley has this shape</h2><div class="g">
+<div><h3>The ice is the only way over</h3><p>Cliffs and the outlet river close the east. The gorge closes the west. Two halves of the valley, joined only by the lake.</p></div>
+<div><h3>The water gives the mine away</h3><p>Above the mine the river is plain grey. Below it, brilliant blue. Anyone who looks closely can solve the mystery early.</p></div>
+<div><h3>Home is always in sight</h3><p>The wreck faces the camp and the ledge outside the cave over open ice, so the light, the binoculars and the smoke of Wren’s fire all work.</p></div>
+<div><h3>The land is the border</h3><p>Steep ridges join the five mountains into a bowl, and the rivers leave through gorges. There is no way out on foot, and no invisible wall.</p></div>
+<div><h3>The fog has one path</h3><p>Sunrise strikes the lake and fog spills south on to the meadow, between the cliff edge and the ice. The trap is built into the land.</p></div>
+</div></div></section>
+<section class="in ask"><h2>Settled choices</h2><div class="g">
+<div><h3>The mine stays closed</h3><p>The player sees it from a distance and never goes inside.</p></div>
+<div><h3>The fifth mountain is for explorers</h3><p>The best view in the game, the most dangerous climb, and nothing else.</p></div>
+<div><h3>The valley stays this size</h3><p>2.4 by 2.1 km. A bigger one would mostly add empty walking.</p></div>
+</div></section>
+<script>{
+//TERRAIN  (map units, 1 unit = 2 m; heights in metres; lake ice is 0)
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+const hash=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a*a*(3-2*a),v=b*b*(3-2*b);return lerp(lerp(hash(i,j),hash(i+1,j),u),lerp(hash(i,j+1),hash(i+1,j+1),u),v)*2-1};
+const fbm=(x,y,o=4)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*noise(x,y);x=x*2.03+17;y=y*2.03-9;a*=.5}return s};
+const PEAKS=[[600,1035,330,150],[1010,270,380,185],[500,60,350,165],[150,330,340,165],[170,800,380,170]];
+const LAKE=[590,545,185,150];
+const WEST=[[-20,590],[90,555],[190,520],[290,548],[430,548]],EAST=[[745,625],[830,672],[930,690],[1060,735],[1220,750]];
+const segD=(x,y,L)=>{let b=1e9;for(let i=1;i<L.length;i++){const[ax,ay]=L[i-1],[bx,by]=L[i],t=clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),0,1);b=Math.min(b,Math.hypot(x-ax-(bx-ax)*t,y-ay-(by-ay)*t))}return b};
+const lakeD=(x,y)=>{const dx=x-LAKE[0],dy=y-LAKE[1],r=Math.hypot(dx,dy)||1,k=Math.hypot(dx/LAKE[2],dy/LAKE[3])||1e-6;return r-r/k+fbm(x*.02+9,y*.02,3)*16};
+const FLAT=[[535,757,28,50,12],[600,820,8,36,41],[770,395,10,34,null],[480,185,7,50,172],[905,335,6,30,172],[225,440,8,26,null]];
+// distance in from the rim that closes the valley: 0 at the edge of the map
+const rim=(x,y)=>(1-(Math.abs((x-600)/600)**4+Math.abs((y-520)/520)**4)**.25)*560+fbm(x*.014+70,y*.014,3)*26;
+const base=(x,y)=>{
+  let m=0;for(const[a,b,h,s]of PEAKS)m+=h*Math.exp(-((x-a)**2+(y-b)**2)/(s*s));
+  const rg=1-Math.abs(fbm(x*.011+40,y*.011,3))*3.2;let h=9+m*(.8+rg*.24)+fbm(x*.024,y*.024)*9;
+  h+=70*Math.exp(-((x-930)**2+(y-600)**2)/(150*150));
+  const e=rim(x,y);h+=70*smooth(105,36,e)+110*smooth(38,24,e);
+  const gw=segD(x,y,WEST),ge=segD(x,y,EAST);
+  h+=45*Math.exp(-(gw*gw)/(70*70))*smooth(470,330,x)+40*Math.exp(-(ge*ge)/(60*60))*smooth(740,800,x);
+  const a=Math.atan2(y-LAKE[1],x-LAKE[0])*180/Math.PI,steep=smooth(-34,-22,a)*smooth(88,76,a),d=lakeD(x,y);
+  h=lerp(h,Math.max(h,34),steep*smooth(90,20,d));
+  h=lerp(-8,h,smooth(0,lerp(46,6,steep),d));
+  const cut=g=>smooth(5,15,g);
+  h=lerp(Math.min(h,-1),h,cut(gw));h=lerp(Math.min(h,-1),h,cut(ge));
+  return h};
+for(const f of FLAT)if(f[4]===null)f[4]=base(f[0],f[1]);
+const height=(x,y)=>{let h=base(x,y);for(const[a,b,r,R,v]of FLAT){const t=smooth(r,R,Math.hypot(x-a,y-b));if(t<1&&h>0)h=lerp(v,h,t)}return h};
+// 1 = thinnest: the deep middle, and where the river's current runs in
+const thin=(x,y)=>clamp(Math.max(1.25-Math.hypot((x-600)/1.15,y-555)/72,1.3-Math.hypot(x-425,y-548)/62)+fbm(x*.03,y*.03)*.5,0,1);
+const FLAGS=[[728,430],[714,520],[672,618],[574,692]];
+const ROUTES={
+1:[{pts:[[600,820],[622,872]],back:1}],
+2:[{pts:[[600,820],[540,764],[506,694],[492,618],[528,500],[630,432],[715,428],[770,395]]},{pts:[[770,395],[715,436],[640,500],[592,575],[560,660],[546,755],[600,820]]}],
+3:[{pts:[[600,820],[548,760],[574,692],[672,618],[714,520],[722,436],[680,372],[610,318],[545,262],[480,185]],back:1}],
+4:[{pts:[[600,820],[552,762],[574,692],[672,618],[714,520],[728,430],[738,372],[800,318],[862,312],[905,335]]},{pts:[[905,335],[850,356],[795,352],[735,378],[700,428],[700,520],[660,618],[566,690],[542,758],[600,820]]}],
+5:[{pts:[[600,820],[535,757]]}]};
+//END
+const $=i=>document.getElementById(i),mix=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t);
+const W=600,Hh=520,H=new Float32Array((W+1)*(Hh+1));
+for(let j=0;j<=Hh;j++)for(let i=0;i<=W;i++)H[j*(W+1)+i]=height(i*2,j*2);
+const at=(x,y)=>{const u=clamp(x/2,0,W-.01),v=clamp(y/2,0,Hh-.01),i=u|0,j=v|0,a=u-i,b=v-j,k=j*(W+1)+i;return lerp(lerp(H[k],H[k+1],a),lerp(H[k+W+1],H[k+W+2],a),b)};
+const g=$('c').getContext('2d'),im=g.createImageData(1200,1040),D=im.data;
+for(let y=0;y<1040;y++)for(let x=0;x<1200;x++){
+  const h=at(x,y),sx=(at(x+1.5,y)-at(x-1.5,y))/6,sy=(at(x,y+1.5)-at(x,y-1.5))/6,sl=Math.hypot(sx,sy);let c;
+  const gw=segD(x,y,WEST),ge=segD(x,y,EAST),d=h<2?lakeD(x,y):9;
+  if(h<=0){
+    if(gw>16&&ge>16){const t=thin(x,y);c=mix([226,240,240],[16,158,186],smooth(.05,.75,t));if(Math.abs(noise(x*.05,y*.05)+noise(x*.13,y*.13)*.4)<.018)c=mix(c,[255,255,255],.55)}
+    else c=gw<ge&&x<212?[112,128,132]:[10,176,204];
+  }else{
+    const n=fbm(x*.02+3,y*.02,3);c=mix([58,94,72],[196,150,58],smooth(.02,.3,n)*smooth(170,40,h));
+    c=mix(c,[222,192,104],smooth(52,34,Math.hypot(x-535,y-755)));
+    c=mix(c,[132,128,120],Math.max(smooth(.95,1.5,sl),smooth(150,200,h)*.8));
+    c=mix(c,[250,251,252],Math.max(smooth(205,262,h+n*60)*smooth(2,1,sl),smooth(46,30,Math.hypot((x-838)/1.1,y-338))*.95));
+    const l=clamp(1+(sx+sy)*.52,.42,1.32);c=c.map(v=>v*l);
+    if(Math.floor(h/40)!==Math.floor(at(x+1,y)/40)||Math.floor(h/40)!==Math.floor(at(x,y+1)/40))c=mix(c,[24,48,46],.24);
+  }
+  const k=(y*1200+x)*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=255}
+g.putImageData(im,0,0);
+const clear=[[535,755,48],[600,820,22],[620,870,16],[770,395,24],[480,185,24],[225,440,20],[905,335,18],[838,340,44]];
+for(let j=0;j<104;j++)for(let i=0;i<120;i++){const x=i*10+hash(i,j)*9,y=j*10+hash(j+500,i)*9,h=at(x,y);
+  if(h<9||h>190||rim(x,y)<40||hash(i+90,j+7)<.3+h/600||clear.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)||Math.hypot(at(x+2,y)-at(x-2,y),at(x,y+2)-at(x,y-2))/8>1)continue;
+  const s=5+hash(i,j+33)*4,b=fbm(x*.02+3,y*.02,3)>.12&&h<120;
+  g.fillStyle='rgba(12,34,34,.28)';g.beginPath();g.ellipse(x+3,y+1,s*.6,s*.25,0,0,7);g.fill();
+  g.fillStyle=b?'#d9a336':'#264d40';g.beginPath();if(b)g.ellipse(x,y-s*.6,s*.42,s*.62,0,0,7);else{g.moveTo(x,y-s*1.7);g.lineTo(x+s*.55,y);g.lineTo(x-s*.55,y)}g.fill()}
+
+const PL=[
+{id:'wreck',n:'The wreck',x:600,y:820,dx:-16,dy:8,a:'end',d:'Home for all five days. It sits on the slope just above the meadow, facing the lake.',use:'Every day. The fire, Tomas, the radio and the cut fuel line.',need:['A shelter inside the hull for the storm','Room for a fire beside Tomas','A clear view to the camp and the cave']},
+{id:'tail',n:'The tail',x:622,y:872,dx:16,dy:8,d:'Torn off uphill, with the medical kit inside.',use:'Day 1. The first full view of the valley, at sunset.',need:['A gap in the trees facing the lake']},
+{id:'meadow',n:'The meadow',x:535,y:757,dx:-18,dy:-2,a:'end',d:'The flat bench above the shore. It is the circle on the lookouts’ map: the place Tomas was meant to land.',use:'Day 3, hunting the elk in fog. Day 5, the trap.',need:['Flat ground about 120 m across','An easy way down to the ice, and up to the wreck','Trees at the edge to hide Ines']},
+{id:'edge',n:'Cliff edge',x:622,y:728,dx:16,dy:10,d:'Where the meadow side ends and the ground falls to the ice.',use:'Day 3 teaches the player to hear it. Day 5 lets them use it.',need:['A sound of its own: wind and echo','Loose stones to throw']},
+{id:'flags',n:'Flagged path',x:714,y:520,dx:16,dy:6,d:'The lookouts’ safe way over, marked with small yellow flags.',use:'Found on the map on Day 2, used on Days 3 and 4, moved on to thin ice on Day 5.',need:['Flags the player can pick up on Day 5','Cloudy, thick ice underneath']},
+{id:'ice',n:'Thin blue ice',x:575,y:552,dx:0,dy:36,a:'middle',d:'The clearest, most beautiful and thinnest ice, over the deep middle and where the river runs in.',use:'Day 2, the race back at sunset.',need:['Cloudy and clear ice that can be told apart on sight','No fish below and no birds above']},
+{id:'camp',n:'Lookouts’ camp',x:770,y:395,dx:18,dy:12,d:'Two beds, a map and binoculars, straight across the lake from the wreck.',use:'Day 2. Ines’s scarf is under a crate.',need:['Line of sight to the wreck for the binoculars','A way past it that keeps out of view, for Day 3']},
+{id:'cave',n:'Ines’s cave',x:905,y:335,dx:16,dy:4,d:'Her shelter, high above the camp. The light on the first night came from here.',use:'Day 4. Wren finds her.',need:['A ledge outside, where her light can be seen from the wreck','Hidden from the camp below']},
+{id:'slope',n:'Avalanche slope',x:838,y:340,dx:-6,dy:-20,a:'middle',d:'Perfect, untouched snow between the cave and the way down.',use:'Day 4. A gunshot brings it down.',need:['Open ground with no trees','A path across it that is close to silent']},
+{id:'station',n:'Weather station',x:480,y:185,dx:-18,dy:6,a:'end',d:'Where Ines worked. Wrecked, with snow blowing in.',use:'Day 3. Her notes, the company radio, and the view of the lake at sunset, with the blue spreading from the river’s mouth.',need:['A ledge with a view over the lake to where the river runs in','A climb that feels long but has no dead ends']},
+{id:'mine',n:'The mine',x:225,y:440,dx:-14,dy:-14,a:'end',d:'Dug into the fourth mountain. The river turns blue as it passes.',use:'Seen from a distance. The player never goes inside.',need:['An entrance that is clearly closed off','A spot on the gorge rim where the change from grey water to blue can be seen']},
+{id:'gorge',n:'The gorge',x:330,y:548,dx:0,dy:42,a:'middle',d:'Too deep to climb and too fast to freeze. It closes the western shore.',use:'All days. Tomas warns about it on Day 2.',need:['Walls too steep to climb','A viewpoint where the player can see it is hopeless']},
+{id:'cliffs',n:'The cliffs',x:782,y:570,dx:14,dy:6,d:'They drop straight into the lake, and the outlet river cuts behind them.',use:'All days. They close the eastern shore.',need:['No ledge that looks climbable']},
+{id:'peak5',n:'Fifth mountain',x:170,y:800,dx:0,dy:42,a:'middle',d:'Not part of the story. On Wren’s side of the lake, so it can be climbed from Day 1.',use:'Any day, if the player chooses to explore.',need:['The best view in the game at the top, and nothing else','The harshest cold and steepest slopes']}];
+const DAY={
+0:{t:'The whole valley',s:'Five mountains, one lake, two halves.'},
+1:{t:'Day 1: The crash',s:'Wren never leaves the first mountain.',st:['Wake at the wreck and find Tomas','Climb to the tail for the medical kit and the first view','Gather wood on the way back, and light the fire','Find the cut line. Tomas uses the radio','See a light far across the lake'],see:['wreck','tail','cave']},
+2:{t:'Day 2: The light',s:'Over by the white ice, back by the blue.',st:['Snare a hare near the wreck','Cross on the cloudy ice in the west','Find the map and the scarf in the camp','Watch the men at the wreck through binoculars','Race back over the thin middle while they return along the flags'],see:['wreck','flags','ice','camp']},
+3:{t:'Day 3: The truth',s:'The longest walk of the game.',st:['Hunt the elk in the meadow fog','Follow the flags through the fog','Slip past the camp and climb to the station','Read the notes, and see where the blue comes from','Come home by the flags at sunset'],see:['wreck','meadow','edge','flags','station','mine']},
+4:{t:'Day 4: The storm',s:'The same crossing, now in a whiteout.',st:['Stock up on wood, then follow the flags','Fight the wolf on the climb above the camp','Find Ines in the cave','Cross the avalanche slope in silence','Bring her home over the ice'],see:['wreck','flags','cave','slope','camp']},
+5:{t:'Day 5: The fog',s:'Everything happens in one small place.',st:['Pull Tomas down to the meadow on the sled','Move the flags on to thin ice','The helicopter lands out of the sunrise','Fog rolls in. Hunt between the trees, the cliff edge and the ice','The fog clears. Lift off over the lake'],see:['wreck','meadow','edge','ice']}};
+const path=(P)=>{let s=`M${P[0]}`;for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],d=P[i+2]||c;s+=`C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(d[0]-b[0])/6},${c[1]-(d[1]-b[1])/6} ${c}`}return s};
+const len=P=>P.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-P[i][0],p[1]-P[i][1])*2,0);
+let day=0,sel=null;
+const MN=[[600,985,'First mountain'],[1010,235,'Second mountain'],[540,42,'Third mountain'],[130,300,'Fourth mountain']];
+const flag=([x,y])=>`<path d="M${x} ${y}v-20l13 5-13 5" fill="#ffd21f" stroke="#10252a" stroke-width="2.5"/>`;
+const along=(P,n)=>{const o=[];for(let i=0;i<P.length-1;i++)for(let k=0;k<n;k++)o.push([lerp(P[i][0],P[i+1][0],k/n),lerp(P[i][1],P[i+1][1],k/n)]);o.push(P.at(-1));return o};
+function draw(){
+  const moved=[[728,430],[690,500],[628,560],[585,630],[560,692]];
+  let o=`<defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c3161f"/></marker><marker id="ak" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10252a"/></marker></defs>`;
+  o+=MN.map(([x,y,t])=>`<text class="m" x="${x}" y="${y}" text-anchor="middle">${t}</text>`).join('');
+  o+=along(day==5?moved:FLAGS,3).map(flag).join('');
+  if(day==1)o+=`<path d="M600 808L898 345" stroke="#fff3b0" stroke-width="4" stroke-dasharray="3 11" stroke-linecap="round" fill="none"/><text x="762" y="640" text-anchor="middle">Wren sees the light</text>`;
+  if(day==2)o+=`<text x="470" y="640" text-anchor="end">Over, on white ice</text><text x="606" y="634">Back</text>`;
+  if(day==5)o+=`<path d="${path([[1190,560],[900,650],[560,748]])}" fill="none" stroke="#10252a" stroke-width="5" stroke-dasharray="14 9" marker-end="url(#ak)"/><text x="1186" y="540" text-anchor="end">Helicopter arrives</text><path d="${path([[522,740],[470,560],[400,330],[330,120]])}" fill="none" stroke="#c3161f" stroke-width="5" stroke-dasharray="14 9" marker-end="url(#ar)"/><text x="350" y="250" text-anchor="end">Wren and Ines escape</text>`;
+  for(const r of ROUTES[day]||[])o+=`<path d="${path(r.pts)}" fill="none" stroke="#fffdf4" stroke-width="11" stroke-linecap="round" opacity=".85"/><path d="${path(r.pts)}" fill="none" stroke="#c3161f" stroke-width="5.5" stroke-linecap="round" marker-end="url(#ar)"/>`;
+  const show=PL.filter(p=>!day||DAY[day].see.includes(p.id)||p.id==sel);
+  o+=show.map(p=>`<g class="pl${sel==p.id?' on':''}" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.n}"><circle cx="${p.x}" cy="${p.y}" r="30" fill="transparent"/><circle class="d" cx="${p.x}" cy="${p.y}" r="9"/><text x="${p.x+p.dx}" y="${p.y+p.dy}" text-anchor="${p.a||'start'}">${p.n}</text></g>`).join('');
+  $('s').innerHTML=o;
+  $('days').innerHTML=[0,1,2,3,4,5].map(d=>`<button id="b${d}" data-d="${d}" aria-pressed="${d==day}">${d?'Day '+d:'Whole valley'}</button>`).join('');
+  const p=PL.find(p=>p.id==sel),d=DAY[day];
+  if(p)$('p').innerHTML=`<h2>${p.n}</h2><p>${p.d}</p><h3>When it matters</h3><p>${p.use}</p><h3>What it needs</h3><ul>${p.need.map(n=>`<li>${n}</li>`).join('')}</ul>`;
+  else{const m=(ROUTES[day]||[]).reduce((s,r)=>s+len(r.pts)*(r.back?2:1),0);
+    $('p').innerHTML=`<h2>${d.t}</h2><p class="sub">${d.s}</p>`+(d.st?`<p class="far">${m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km'} on foot, about ${Math.max(1,Math.round(m/3.7/60))} min of walking</p><ol>${d.st.map(s=>`<li>${s}</li>`).join('')}</ol>`:`<ul><li><b>Wren’s side:</b> the wreck, the meadow and the fifth mountain</li><li><b>The far side:</b> the camp, the cave, the station and the mine</li><li><b>Between them:</b> the lake, and the lookouts’ yellow flags</li></ul>`)}
+}
+const setDay=d=>{day=d;sel=null;draw();$('b'+d).focus({preventScroll:true})};
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDay(+b.dataset.d)});
+const pick=e=>{const q=e.target.closest('.pl');if(!q)return;sel=sel==q.dataset.id?null:q.dataset.id;const id=q.dataset.id;draw();document.querySelector(`[data-id=${id}]`)?.focus({preventScroll:true})};
+$('s').addEventListener('click',pick);$('s').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
+const m=/^#day-([1-5])$/.exec(location.hash);if(m)day=+m[1];
+draw();
+}</script></body></html>

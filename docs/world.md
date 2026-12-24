@@ -1,0 +1,98 @@
+# World
+
+**Status:** the layout for the full game is agreed and drawn (`map/index.html`), and not built in Godot yet. The prototype has an earlier, simpler valley.
+
+## Decided (user, 2026-12-24)
+
+- Semi-open world, in the wilderness.
+- Five mountains.
+- Forested, maybe snowy near the top.
+- They do not need to be different from each other. This replaces the two contrasting mountains, Harrow and The Widow, of the earlier draft.
+- They should be beautiful but actually dangerous.
+
+- The fifth mountain is not part of the story. It is there for a player who decides to explore (user, 2026-12-24).
+
+- Nothing else in the valley is the bright red of Ines's scarf, so the player knows it on sight. The helicopter, red in the prototype, becomes yellow or white (user approved, 2026-12-24).
+
+- The lake cannot be walked around, so the ice is the only way across: cliffs drop into it on one side, and on the other a river too fast to freeze runs through a deep gorge from the fourth mountain. The river is the brightest blue in the valley, because it carries the mine's poison (user agreed, 2026-12-24).
+- The lookouts have marked a safe path over the ice with small flags (user agreed, 2026-12-24).
+
+## The season: late autumn (user, 2026-12-24)
+
+The user wanted a beautiful forest, and the frozen lake had pulled everything towards ice and snow. Claude suggested this and the user agreed.
+
+- **The forest:** late autumn, just after the first hard freeze. Golden birches and larches among green pines and firs, with moss, ferns and fallen leaves. Frost in the shade, but no snow on the ground.
+- **The lake:** frozen, because cold air sinks into the valley. In real life most leaves would have dropped before the ice held a person; the game cheats a little.
+- **The peaks:** snowy, as before.
+- **The cold:** crisp golden days and deadly nights. A golden forest looks safe, which serves "beauty is the warning" better than a snowy one.
+- **Days 1 to 3** are golden. **On Day 4** the storm buries the forest in snow. **On Day 5** gold leaves show through the fresh snow, which also helps Wren pull the sled.
+
+## The border (user agreed, 2026-12-24)
+
+The user asked how to keep the player from running off into the wild. The land itself is the border, never an invisible wall.
+
+- **The bowl:** steep ridges join the five mountains. They start walkable, then become rock and ice too steep to climb, and the player slides back down. The two rivers leave through gorges nobody can walk through.
+- **Warnings first:** towards the edge the trees stop, the wind gets louder, snow blows across, frost closes in quickly, and Wren says something like "There's no way over. Not without gear."
+- **It looks endless:** more mountains fade into the haze beyond the ridges, and cannot be reached.
+- **A reason to stay:** Tomas cannot walk and Ines is somewhere in the valley. The only way in or out is by air, so the helicopter is the only escape.
+- **Rule:** anything that looks climbable is climbable, so the border must look impossible from far away.
+
+## Layout for the full game (agreed by the user, 2026-12-24)
+
+Drawn as an interactive map in `docs/map/index.html`, proposed by Claude and agreed after the user had the meadow moved to the left. Its `height(x, y)` is the shape of the land: 1 map unit is 2 m, the lake's ice is at 0, and the whole map is 2.4 by 2.1 km. Checked by script: every day's route can be walked, and nothing across the lake can be reached from the wreck without the ice, and there is no way out of the valley on foot.
+
+- The player cannot go inside the mine. It is only seen from a distance.
+- The fifth mountain has the best view in the game at the top, the most dangerous climb, and nothing else.
+- The valley stays 2.4 by 2.1 km.
+- A second river, the outlet, runs out behind the eastern cliffs. It closes that side, and carries the poison out of the valley.
+- The river is plain grey above the mine and bright blue below it.
+
+| Place | Where | What it needs |
+|-------|-------|---------------|
+| The wreck | First mountain, lower slope | Just above the meadow |
+| The meadow | Lakeshore, below the wreck | Flat, with a cliff edge nearby and fog that rolls in from the lake |
+| The lookouts' camp | Second mountain, across the lake | Ines's cave above it |
+| The station | Third mountain | Far enough away to fill Day 3 |
+| The mine | Fourth mountain | Where the brightest blue water comes from |
+
+## Layout, as built (Claude's choices, free to change)
+
+- Five peaks in a ring around a valley, with a frozen lake in the middle. The player can walk anywhere within 860 m of the centre.
+- The crash site is on the lower slope of one mountain. The watchers' camp is on another, across the lake.
+- The straight line between them crosses the ice, so the short way is the dangerous one. Walking round the shore is safer and longer, which the decisions above replace.
+- A gap in the trees at both ends keeps the camp's light visible from the wreck.
+- Trees stop near the summits. Snow begins at about 122 m.
+- Nothing is on the other three mountains yet except forest, branches, berries and rocks.
+
+## How places are made
+
+| Part | Where in `game.js` | Notes |
+|------|--------------------|-------|
+| Mountains | `PEAKS`, `rawHeight()` | Position, height and width of each peak |
+| Flat ground for a place | `CRASH`, `CAMP`, `shaped()` | Add a new place to the lists that level the ground, and to `clearing()` to keep trees off it |
+| Trees, rocks, grass | `scatter()` | Drawn in chunks, so what is off screen is skipped |
+| Props | `put()` | Built from simple coloured shapes |
+
+- After moving a place, check the slope on the way to it. The camp first stood higher up, and the way there was so steep that the player slid off.
+
+## Look
+
+- **Trees do not stand in an even pattern** (user, 2026-12-24). Some places, like the meadow, have no trees, and some are packed more densely.
+- Fully realistic (user, 2026-12-24, `look.md`), with long shadows and light haze. The HTML prototype is still low-poly. Late autumn: gold birches and larches among dark pines, no snow on the forest floor until Day 4, white peaks.
+- The sun, sky, haze and stars follow the hour. The game starts at 16:30, so the first thing the player sees is the best light of the day.
+
+## Beautiful things that can kill you
+
+| What | Danger | Built |
+|------|--------|-------|
+| The frozen lake | Breaks if you run. Thinner from Day 2 | Yes |
+| Golden sunsets | Only minutes left to find warmth | Yes |
+| Clear, starry nights | The deadliest cold | Yes |
+| The slopes | You lose your footing and slide | Yes |
+| Wildlife | Wolves at night. Elk are not built | In part |
+| Fresh snow | Hides crevices, can avalanche | No |
+| Morning fog | Hides cliff edges | No |
+
+## Open questions
+
+- OPEN: Do the mountains have names?

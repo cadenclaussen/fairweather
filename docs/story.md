@@ -1,0 +1,277 @@
+# Story
+
+**Status:** the full plot is agreed (user, 2026-12-24). The prototype was built from an earlier draft and does not match it yet (see the end).
+
+## In short
+
+Wren flies into the mountains to find his missing sister, and the helicopter crashes. Rescue is promised in five days. On the third he learns that the rescuers caused the crash and are coming to leave no witnesses, so he uses what the mountains have taught him to trap them and escape in their helicopter.
+
+## Cast
+
+| Who | What they are | What they want |
+|-----|---------------|----------------|
+| Wren | The player. Not military. His only weapon is a knife. The user calls him "he" | To find his sister, then get her out alive |
+| Ines | Wren's sister, who works at the valley's weather station | To survive, and expose the mine |
+| Tomas | The pilot, badly hurt in the crash. He took a bribe | First the money, then to hide his shame, then to make it right |
+| The company | Runs the illegal mine. The radio voice, the lookouts and the false rescuers all work for it | To get the cargo and leave no witnesses |
+
+## Before the game
+
+1. **The mine.** A company is secretly mining in the protected valley. Its waste poisons the lake and turns it a brilliant blue: the poison is what makes the valley beautiful.
+2. **Ines finds out.** She notices the water is wrong and requests testing equipment to prove it. That equipment is the cargo.
+3. **The raid.** The company's men raid the station to silence the crew. Ines escapes, hurt, and hides in the mountains. To the outside world she has stopped answering.
+4. **The bribe.** The company pays Tomas to land at a quiet spot on the way and hand the cargo over. He needs the money and thinks it is only theft.
+5. **The betrayal.** They also cut his fuel line, so that he crashes after the hand-off and can never talk. He does not know.
+6. **Wren gets on board.** Worried by his sister's silence, he asks Tomas for a ride. He is not on the passenger list. Tomas realises he is selling out the station where Ines works, and says nothing.
+
+## The hand-off
+
+- **Where:** a flat, open meadow on the lakeshore, just below the slope where the wreck ends up. Two company lookouts wait in a camp across the lake, with the meadow circled on their map.
+- **The plan:** Tomas lands, the lookouts take the cargo, and he takes off again. The line leaks until the engine dies far away, and it looks like an accident.
+- **What happened:** the line leaked faster than planned. The engine died as Tomas came in to land, and he crashed on the slope just above the meadow with the cargo still aboard.
+- **The clue the player misreads:** the circle is the hand-off point, not the crash site. Nobody knew where the helicopter would crash. Wren takes it for the crash site until Tomas confesses.
+
+## Prologue
+
+Decided by the user (2026-12-24): Wren meets Tomas, explains the situation with his sister, gets on the helicopter, and the whole crash scene happens. During it Wren shows Tomas a picture of Ines wearing her scarf, so that the player recognises the scarf later.
+
+The scenes below were written by Claude and approved by the user ("perfect", 2026-12-24). About five minutes, with the player in control throughout.
+
+1. **The airfield, early morning.** Wren walks up as Tomas loads a sealed case, the cargo. Tomas says he does not take passengers.
+2. **The photo.** Wren explains that Ines has not answered in nine days, and holds up her picture. She is laughing in a bright red scarf, with the mountains behind her.
+    > **Tomas:** She's at the station?
+    >
+    > **Wren:** Two years now. She never goes quiet.
+    >
+    > **Tomas:** *(looks too long)* ...Get in. You're not on my list, so you were never here.
+
+    It sounds like a favour. Later the player realises it is guilt.
+3. **The flight.** They cross the ridge and the valley opens up: golden trees, white peaks and the blue lake. The most beautiful moment so far.
+    > **Wren:** She said it was beautiful.
+    >
+    > **Tomas:** Yeah. That's what worries me.
+4. **The controls.** Tomas lets Wren hold the helicopter steady for a minute. It is secretly the tutorial for the escape on Day 5.
+5. **The descent.** Tomas starts to land early.
+    > **Wren:** The station's further up.
+    >
+    > **Tomas:** Quick stop.
+
+    The fuel warning starts flashing before he can explain.
+6. **The crash.** The engine cuts out and there is only wind. The meadow slides past below, the trees rush up, and it goes black. Then the title: FAIRWEATHER.
+
+Wren keeps the photo, and the player can look at it at any time.
+
+## The five days
+
+### Day 1: The crash
+1. Wren treats Tomas, builds a fire and finds that the fuel line was cut.
+2. Tomas radios for help. The company answers, pretending to be rescuers. A storm beyond the mountains means a five-day wait, which is true: their helicopter cannot get in either.
+3. They ask if there are any other survivors. Tomas looks at Wren and says no.
+4. At night a light blinks across the lake. Tomas says to leave it alone, afraid that it is the company's men.
+
+The day is planned scene by scene under "Day 1 in detail".
+
+### Day 2: The light
+5. Wren goes anyway, hoping it is Ines, and crosses the ice.
+6. Below where the light was he finds the lookouts' camp, empty. In it are Ines's scarf, which the player knows from the picture in the prologue, and the map with the circle, dated last week.
+7. Meanwhile the lookouts are searching the wreck. Tomas has hidden the cargo and will not say where, so they need him alive. He keeps quiet about Wren, as he did on the radio.
+
+### Day 3: The truth
+8. Wren reaches the wrecked station. Ines's notes explain the mine, the blue lake and the cargo, and mention a cave she uses as a shelter.
+9. He realises that the rescuers caused the crash and are coming to leave no witnesses. The countdown to rescue becomes a countdown to their arrival.
+10. Hunting with his knife in the morning fog, he learns when it comes and how to move by sound.
+
+### Day 4: The storm
+11. The storm reaches the valley. Wren finds Ines alive, in the cave above the lookouts' camp. The light was hers: she saw the crash and was signalling for help.
+12. Tomas confesses:
+    > **Wren:** They circled where we'd crash. Before we even took off.
+    >
+    > **Tomas:** That's not where we crashed, Wren. That's where I was supposed to land.
+13. Wren is furious, but they need each other. The three plan a trap. Over the radio, Tomas offers the cargo in exchange for rescue and names the meadow. The company knows it as a good place to land, so it suspects nothing.
+
+### Day 5: The fog
+
+Before the landing, Wren pulls Tomas down to the meadow on a sled made of wood. Ines walks slowly.
+
+14. A perfect morning. The helicopter lands in the meadow in sunshine, then the fog rolls in, as Wren expected.
+15. The men have guns but cannot see. They fire at sounds while Wren hunts them with his knife.
+16. Tomas starts the helicopter. The fog clears, so it can lift off, but the men can see it. He gets out and holds them off, making up for what he did.
+17. Wren and Ines fly out with the proof into golden light, with the blue lake below. What happens to Tomas is never shown.
+
+## Day 1 in detail
+
+Written by Claude and agreed by the user, who changed the radio scene (2026-12-24). About 20 minutes. It teaches that beauty is the warning, and the only real enemy is the cold.
+
+**Afternoon: golden light**
+1. **Waking up.** Hours after the crash. The forest is quiet and golden, with leaves drifting down (leaves replaced snow when the season was decided, `world.md`). Then Wren sees the wreck.
+2. **Finding Tomas.** Alive, with a broken leg. The medical kit is in the tail, which tore off uphill.
+3. **The climb.** Wren takes the kit from the tail, and from there sees the whole valley and the blue lake.
+4. **Treating Tomas.** He bandages the leg, using his knife to cut the cloth. The sun starts to set.
+
+**Sunset: beautiful, and getting dangerous**
+
+5. **The first warning.** The sky turns gold and pink, while frost creeps over the metal and Wren's breath thickens.
+6. **The fire.** He gathers fallen wood, cuts branches with his knife and lights a fire beside Tomas.
+7. **The cut line.** Searching the wreck for fuel to help the fire, he finds the fuel line sliced clean through. Tomas is truly shocked.
+8. **The radio.** Tomas does the talking, because his is the voice they recognise (user). A kind voice says a storm is in the way and rescue will take five days. It asks, "Are there any other survivors?" Tomas looks at Wren, and says "No." Night falls.
+    - Tomas recognises the voice: it is the man who paid him. Having just seen the cut line, he realises they tried to kill him, and he lies to protect Wren (user agreed).
+    - He does not tell Wren, because he would have to admit to the bribe and to knowing the station was in trouble. He gives an excuse instead:
+    > **Wren:** Why did you say no?
+    >
+    > **Tomas:** You're not on my list, remember? I'd lose my license.
+    >
+    > **Wren:** We just *crashed*, Tomas.
+    >
+    > **Tomas:** ...Get some sleep.
+
+**Night: the stars come out**
+
+9. **The cold.** The most beautiful sky so far, and the deadliest part of the day. The player keeps the fire going for both of them. Wolves howl far away but do not attack until Day 2.
+10. **The light.** Something blinks across the lake. Tomas says, "Leave it alone." Wren looks at the photo of Ines and wonders if it is her.
+11. **Sleep.** The player can now sleep by the fire, and the day ends.
+
+If Wren freezes or Tomas dies, the player starts again from waking up, not from the prologue.
+
+## Day 2 in detail
+
+Written by Claude and agreed by the user (2026-12-24). The blocked shores and the flags came from the user asking why Wren cannot just walk around the lake.
+
+**Morning: clear and sparkling**
+1. **The snare.** Wren wakes to a beautiful, frozen world. The last ration bar was shared on Day 1, so Tomas teaches him to set a snare.
+2. **The meal.** He catches a hare and finishes it with his knife. They eat, and the day's meal is done.
+3. **Leaving.** Wren says he is going to find the light. Tomas begs him not to, then gives in: "Cliffs one way, gorge the other. It's the ice or nothing. Stay off the dark ice."
+
+**Midday: the blue lake**
+
+4. **The ice.** It glows blue under the sun. Cloudy white ice is safe, and the clearest, most beautiful ice is the thinnest. Wren does not know about the lookouts' path, so the player has to read the ice.
+5. **The clue.** Halfway over he notices no fish below and no birds above.
+
+**Afternoon: the camp**
+
+6. **Not rescuers.** Two beds, warm ashes and empty ammunition boxes.
+7. **The map and the scarf.** The map has the circle, and shows a safe path over the ice, marked with small flags. Under a crate is something bright red: Ines's scarf.
+8. **The binoculars.** Through them he sees two men at the wreck, standing over Tomas.
+
+**Sunset: the race back**
+
+9. **The thin ice.** The men are coming back along the flagged path, so he cannot use it without being seen. He crosses the thin, beautiful ice instead, in fading light, without running.
+10. **The wolves.** After dark they attack for the first time, and he fights to reach the fire.
+11. **Tomas.** Bruised but alive. "They were looking for the cargo. I told them nothing." Wren holds up the scarf. Tomas cannot look at it.
+
+From Day 3 the player can use the flags when the men are not there.
+
+## Day 3 in detail
+
+Written by Claude and made official by the user (2026-12-24). The lookouts have noticed that the scarf is gone. They do not know about Wren, so they think Ines took it back, and hunt her harder.
+
+**Morning: glowing fog**
+1. **The fog.** The sun hits the lake and golden fog rolls over the meadow. Tomas: "Every clear morning, same time. Pilots hate it." This is the clue for the trap.
+2. **The elk.** An injured elk is somewhere in the fog. Wren follows its breathing and footsteps, and learns that sound changes near the cliff edge.
+3. **The kill.** He kills it with his knife. It should feel sad, not like a victory. It is the day's meal.
+
+**Midday: the crossing**
+
+4. **The flags.** He uses the fog as cover and follows the flags, which appear one at a time out of the gold. He hears the lookouts close by and has to stay silent: "She came back for the scarf. She's close."
+5. **Ines is alive.** That is how he learns it.
+
+**Afternoon: the station**
+
+6. **The ruin.** On the third mountain. A smashed door, broken radios and days of snow blowing in.
+7. **The notes.** The blue water, the dead fish, the mine and the equipment she asked for. The cargo was for her.
+8. **The voice.** A company radio still works, and Wren hears the kind rescue voice again: "Four of us, Day 5. Collect the case. Nobody walks out."
+9. **The cave.** Her last note mentions a cave she shelters in, but the page is torn. All he can read is "above their camp".
+
+**Sunset: the way home**
+
+10. **The view.** From the station he sees the whole lake glowing. It is the same view as before, but now he knows what it is. This is the heart of the day.
+11. **Half the truth.** Back at the fire he tells Tomas that the rescuers are killers. Tomas says quietly, "I know. That's why I said no." It is true, but not the whole truth.
+
+## Day 4 in detail
+
+Written by Claude and made official by the user (2026-12-24). The emotional peak: Wren gets his sister back and learns what Tomas did.
+
+**Morning: the sparkling calm**
+1. **The halo.** Fresh snow glitters everywhere and a golden halo circles the sun. Tomas: "That ring means we've got until noon. Get whatever you can before it hits."
+2. **Getting ready.** Wren checks the snares for food and gathers extra wood, so that Tomas can last the storm alone, sheltered inside the wreck.
+3. **The crossing.** He follows the flags as the wind picks up.
+
+**Midday: the storm hits**
+
+4. **The wolf.** The world goes white. A wolf stalks him on the climb above the camp, and he fights it up close with his knife.
+5. **The light.** It blinks through the snow, the same light as on the first night.
+6. **Ines.** He finds her in the cave. She raises a rock to defend herself, then sees the scarf in his hands. He puts it around her neck.
+
+**Afternoon: the slope**
+
+7. **Perfect snow.** The lookouts have followed her light too. Wren and Ines slip out across a slope of untouched snow. She whispers, "Don't make a sound."
+8. **The avalanche.** A lookout spots a figure in a red scarf and fires. The gunshot sets off an avalanche that cuts the men off. They never see that Wren is with her.
+
+**Night: the wreck**
+
+9. **The confession.** Ines meets Tomas. Wren mentions the circled map, and Tomas confesses: "That's where I was supposed to land." Wren walks out into the storm, and the player decides when to go back in.
+10. **The plan.** Ines studies weather for a living: "After a storm it'll be clear and still. That fog will be the thickest you've ever seen."
+11. **The call.** Tomas radios the company: "I've got your case. Same meadow. Take me with you, and it's yours." They agree.
+12. **One fire.** The storm breaks and the stars come out. The three sit together, and nobody says much.
+
+All three are needed for the trap: Ines knows when the fog comes, Tomas gets the men to land, and Wren goes into the fog. The lookouts survive, and are the extra men who arrive at the end of Day 5.
+
+## Day 5 in detail
+
+Written by Claude and made official by the user (2026-12-24), who had the fog clear before the escape and wanted Tomas's fate kept mysterious.
+
+**Dawn: the perfect morning**
+1. **The warning.** The clearest, stillest, most beautiful morning of the game. This time the player knows what that means.
+2. **The sled.** They share the last of the food. Wren builds the wooden sled and pulls Tomas down to the meadow.
+3. **Setting the trap.** Wren moves the flags onto thin ice, learns the ground around the cliff edge, and hides Ines in the trees with the proof. Tomas sits in the open with an empty case.
+
+**Sunrise: the landing**
+
+4. **Four people.** The helicopter comes in through golden light with a pilot, two gunmen and the man with the kind voice.
+5. **The meeting.** He walks up smiling: "Tomas. You made it." Tomas keeps him talking as the sun touches the lake.
+6. **The empty case.** The fog rolls in. The man opens the case, and there is nothing in it.
+
+**The fog**
+
+7. **The hunt.** Everything turns gold and nobody can see. The gunmen fire at every sound while Wren hunts them. He can use the knife, or throw stones to lure them over the cliff edge.
+8. **The flags.** The lookouts run to help across the lake, following the flags. The ice cracks, and only one makes it across.
+9. **The voice.** It drifts through the fog: "Nobody has to get hurt. How many of you are there?"
+10. **The helicopter.** Wren reaches it. The pilot takes one look at him and runs. Ines and Tomas get in, and Tomas starts the engine.
+
+**The escape**
+
+11. **The fog clears.** It thins into golden shreds. Now the helicopter can lift off, but the men can see it. The voice and the last lookout are coming across the open meadow.
+12. **Tomas.** Somebody has to hold them off. He hands Wren the controls: "Hold her steady. Like I showed you." He takes a radio and climbs out.
+13. **Liftoff.** The player flies, using what the prologue taught, with Tomas talking them through it on the radio. Below, the last bank of fog drifts over the meadow and covers him. His radio goes quiet.
+14. **The lake.** They rise into golden light, with the whole valley and the blue lake clear below.
+    > **Ines:** It's still beautiful.
+    >
+    > **Wren:** Yeah. That's what worries me.
+
+    Then the title: FAIRWEATHER. Wren's line is the one Tomas said in the prologue.
+
+What happens to Tomas is never shown or explained.
+
+## If Tomas dies
+
+The player loses, and starts again at the beginning of that day (user, 2026-12-24). The story has one path and Tomas is always in it: "it plays as the story plays". Keeping him alive costs wood and time.
+
+## How it serves the heart of the game
+
+- The lake is beautiful because it is poisoned.
+- Rescue is the most beautiful thing in the game, and the deadliest.
+- The false rescuers trust a perfect morning. Wren knows better.
+
+## What the prototype does not match
+
+- It never mentions Ines, a knife, the blue lake or the hand-off.
+- Wren talks on the radio, and the player answers whether the cargo is intact (`G.answer`). In the plot Tomas talks, and there is no choice.
+- The light is the lookouts' lamp, not Ines signalling.
+- The player can walk round the lake, and there are no flags on the ice.
+- The camp's map is said to circle the crash site, and the closing text says someone marked where you would crash.
+- The cargo cannot be seen or found in the wreck.
+- There is no prologue. The game starts after the crash.
+- Tomas can die and the story goes on.
+
+## Open questions
+
+None for the plot.
