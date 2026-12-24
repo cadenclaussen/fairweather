@@ -92,3 +92,15 @@ Moved from `docs/task.md`.
   - [x] Everything needed to run both versions is committed and pushed
   - [x] No secrets or private email address in it
 - **Solution**: https://github.com/cadenclaussen/fairweather, branch `main`. Godot's cache (`godot/.godot/`) and the test pictures (`godot/shots/`) are left out, because both can be made again.
+
+### 28. Crouch with C
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "allow the player to crouch by pressing c", then "change it to hold to crouch"
+- **Acceptance Criteria**:
+  - [x] Holding C crouches, and letting go stands up
+  - [x] The view moves down and up smoothly
+  - [x] The player is really lower (1.1 m instead of 1.75), and slower (1 m/s, no running)
+  - [x] He stays down where there is no room to stand, and stands up once there is
+  - [x] The story can still be played through
+- **Solution**: `_crouch()` in `godot/scripts/player.gd`. C does nothing in a cutscene. Checked with `scripts/crouch_check.gd` and `scripts/day_one_check.gd`. Only in the Godot game, not the HTML prototype. How it feels to play was not checked.

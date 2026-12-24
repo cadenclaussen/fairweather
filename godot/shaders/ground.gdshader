@@ -11,6 +11,7 @@ uniform sampler2D rock_c : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D rock_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_t : filter_linear_mipmap, repeat_enable;
 uniform vec3 fire_at = vec3(0.0);
+uniform float fire_heat = 1.0; // 0 before it is lit: no soot yet
 uniform float snow_line = 185.0; // metres above the lake; the Day 4 storm can bring it down
 uniform float frost = 0.0;
 #include "last_light.gdshaderinc"
@@ -158,6 +159,7 @@ void fragment() {
 	rc *= mix(vec3(0.62, 0.64, 0.68), vec3(1.25, 1.17, 1.06), smoothstep(0.3, 0.7, band * 0.55 + m1 * 0.45));
 	vec3 base = mix(dc, rc, rock);
 	base = mix(base, base * 0.45, melt * 0.6);
+	base = mix(base, vec3(0.022, 0.019, 0.017), fire_heat * smoothstep(0.62, 0.30, length(p - fire_at.xz) + (n3 - 0.5) * 0.25));
 	ALBEDO = mix(base, sc * vec3(0.93, 0.96, 1.0), snow);
 	ROUGHNESS = mix(0.9, 0.62, snow);
 	SPECULAR = mix(0.25, 0.5, snow);

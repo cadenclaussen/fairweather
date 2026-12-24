@@ -18,7 +18,7 @@ The user asked how every plot point can fit into the five days when a player may
 - The exact time is not shown, only the day. The player judges the time by the sky.
 - On Day 5 the helicopter's landing triggers the fog.
 
-As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes. Claude chose the length, and the user played it and found the speed all right (2026-12-24). It waits at golden light until Tomas is treated. The later plot points of the day are not built, so after that nothing holds it.
+As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes. Claude chose the length, and the user played it and found the speed all right (2026-12-24). It waits at golden light until Tomas is treated, and at sunset until the fire is lit. The later plot points of the day are not built, so after that nothing holds it.
 
 As built in the prototype, which does not follow this yet:
 
@@ -55,6 +55,8 @@ As built in the prototype:
 - Each branch adds 1.25 hours, up to 10. The player carries at most 14.
 - You can only sleep (R) at night, beside a lit fire, after using the radio. You wake if it goes out.
 - A fire filled to the top at nightfall still dies before dawn.
+
+As built in Godot: five branches light the fire in the ring of stones by Tomas, and Wren carries no more than those five. It then stays lit. Feeding it comes with the cold (proposed by Claude, agreed by the user, 2026-12-25).
 
 ## Dangers
 

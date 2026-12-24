@@ -459,21 +459,12 @@ func _thistle(st: SurfaceTool) -> void:
 
 func _rocks() -> void:
 	# a few boulders the ice left behind, sunk in the grass
-	var M := "res://assets/models/%s/%s.gltf"
-	var kinds: Array = w.meshes(M % ["rock_moss_set_01", "rock_moss_set_01"]) + w.meshes(M % ["rock_moss_set_02", "rock_moss_set_02"])
+	var kinds: Array = w.rocks.kinds
 	for i in 26:
 		var a := r.randf() * TAU
 		var p := mid + Vector2(cos(a), sin(a)) * sqrt(r.randf()) * 95.0
-		if amount.get_pixel(int(p.x - mid.x + SIZE * 0.5), int(p.y - mid.y + SIZE * 0.5)).r < 0.4 or p.distance_to(mid) < 24.0 or _trail(p.x, p.y) < 2.5:
+		if amount.get_pixel(int(p.x - mid.x + SIZE * 0.5), int(p.y - mid.y + SIZE * 0.5)).r < 0.4 or p.distance_to(mid) < 29.0 or _trail(p.x, p.y) < 7.0:
 			continue # the middle stays clear: the helicopter lands there
 		var mesh: Mesh = kinds[r.randi() % kinds.size()]
 		var s := r.randf_range(0.5, 1.5)
-		var mi: MeshInstance3D = w.place(mesh, w.at(p.x, p.y, -0.2 * s), r.randf() * TAU, s)
-		mi.visibility_range_end = 220.0
-		var c := CollisionShape3D.new()
-		c.shape = mesh.create_convex_shape(true, true)
-		c.scale = Vector3.ONE * s
-		var body := StaticBody3D.new()
-		body.transform = Transform3D(Basis(Vector3.UP, mi.rotation.y), mi.position)
-		body.add_child(c)
-		add_child(body)
+		w.rocks.cluster(mesh, p, r.randf() * TAU, s)

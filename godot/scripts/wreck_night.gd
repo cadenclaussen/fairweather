@@ -16,6 +16,7 @@ const FIRE := Vector2(4.7, -0.6)
 const CAVE := Vector2(610, -970)
 const MEADOW := Vector2(-130, -126)
 const TILE := 40 # the land is drawn in squares of this many steps
+const Rocks := preload("res://scripts/rocks.gd")
 const DayOne := preload("res://scripts/day_one.gd")
 const PATCH := 12.0 # metres: ferns and young birches are drawn in squares this wide
 # open ground from docs/map/index.html: x, z, and how far the trees stay back. Meadow, camp, station, mine, cave, avalanche slope
@@ -39,7 +40,10 @@ var valley_surface: PackedFloat32Array
 var near_h: PackedFloat32Array
 var val_h: PackedFloat32Array
 var rng := RandomNumberGenerator.new()
+var fire: Node3D
 var fire_light: OmniLight3D
+var wood: Node3D
+var branches: Array[MeshInstance3D] = [] # lying on the ground: scripts/wood.gd looks after them
 var noise_tex: ImageTexture
 var player: CharacterBody3D
 var tomas: Node3D
@@ -112,8 +116,6 @@ func _process(dt: float) -> void:
 	bases.update_around(view_position if not player.play else player.position)
 	forest.update_around(view_position)
 	clock += dt
-	fire_light.light_energy = 7.0 + sin(clock * 11.0) * 0.35 + sin(clock * 17.3 + 1.0) * 0.3 + sin(clock * 5.1) * 0.4
-	fire_light.position.x = FIRE.x + sin(clock * 7.0) * 0.03
 
 func _grid(h: PackedFloat32Array, w: int, n: int, ox: float, oz: float, step: float, x: float, z: float) -> float:
 	var u := clampf((x - ox) / step, 0.0, w - 1.001)
@@ -619,7 +621,9 @@ func _many(mesh: Mesh, list: Array[Transform3D], shadows := false) -> void:
 
 func _props() -> void:
 	var M := "res://assets/models/%s/%s.gltf"
-	var rocks := meshes(M % ["rock_moss_set_01", "rock_moss_set_01"]) + meshes(M % ["rock_moss_set_02", "rock_moss_set_02"])
+	rocks = Rocks.new(self)
+	add_child(rocks)
+	rocks.by_fire()
 	for i in 60:
 		var x := rng.randf_range(-45, 45)
 		var z := rng.randf_range(-45, 45)
@@ -631,7 +635,7 @@ func _props() -> void:
 	place(meshes(M % ["tree_stump_01", "tree_stump_01"])[0], at(12.0, -5.0, -0.05), 2.0, 0.8)
 	for b in meshes(M % ["dry_branches_medium_01", "dry_branches_medium_01"]):
 		for i in 5:
-			place(b, at(rng.randf_range(0, 12), rng.randf_range(2, 9), 0.03), rng.randf() * TAU, rng.randf_range(0.7, 1.1))
+			branches.append(place(b, at(rng.randf_range(0, 12), rng.randf_range(2, 9), 0.03), rng.randf() * TAU, rng.randf_range(0.7, 1.1)))
 	var box: Node3D = (load(M % ["medical_box", "medical_box"]) as PackedScene).instantiate()
 	add_child(box)
 	kit = box
@@ -683,62 +687,11 @@ func _wreck() -> void:
 	add_child(preload("res://scripts/wreck.gd").new(self))
 
 func _fire() -> void:
-	place(meshes("res://assets/models/stone_fire_pit/stone_fire_pit.gltf")[0], at(FIRE.x, FIRE.y, -0.05), 0.4, 0.85)
-	var base := at(FIRE.x, FIRE.y, 0.1)
-	var q := QuadMesh.new()
-	q.size = Vector2.ONE
-	q.center_offset = Vector3(0, 0.5, 0)
-	for f in [[0.0, 0.0, 0.95, 1.15, 0.1], [0.13, 0.07, 0.6, 0.8, 0.43], [-0.14, 0.05, 0.6, 0.9, 0.71]]:
-		var m := ShaderMaterial.new()
-		m.shader = load("res://shaders/flame.gdshader")
-		m.set_shader_parameter("noise_t", noise_tex)
-		m.set_shader_parameter("seed", f[4])
-		var mi := MeshInstance3D.new()
-		mi.mesh = q
-		mi.material_override = m
-		mi.position = base + Vector3(f[0], 0, f[1])
-		mi.scale = Vector3(f[2], f[3], 1)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-	fire_light = OmniLight3D.new()
-	fire_light.light_color = Color("ff9240")
-	fire_light.omni_range = 22.0
-	fire_light.omni_attenuation = 1.7
-	fire_light.shadow_enabled = true
-	fire_light.shadow_blur = 2.5
-	fire_light.light_volumetric_fog_energy = 1.6
-	fire_light.position = base + Vector3(0, 0.75, 0)
-	add_child(fire_light)
-	var p := GPUParticles3D.new()
-	p.amount = 46
-	p.lifetime = 2.6
-	p.preprocess = 3.0
-	p.position = base + Vector3(0, 0.3, 0)
-	var pm := ParticleProcessMaterial.new()
-	pm.direction = Vector3.UP
-	pm.spread = 14.0
-	pm.initial_velocity_min = 0.7
-	pm.initial_velocity_max = 1.7
-	pm.gravity = Vector3(0.12, 0.25, 0)
-	pm.turbulence_enabled = true
-	pm.turbulence_noise_strength = 1.1
-	pm.turbulence_noise_scale = 2.0
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.16
-	pm.scale_min = 0.5
-	pm.scale_max = 1.2
-	p.process_material = pm
-	var sm := SphereMesh.new()
-	sm.radius = 0.005
-	sm.height = 0.01
-	sm.radial_segments = 6
-	sm.rings = 3
-	var em := StandardMaterial3D.new()
-	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	em.albedo_color = Color(6.0, 2.0, 0.4)
-	sm.material = em
-	p.draw_pass_1 = sm
-	add_child(p)
+	fire = preload("res://scripts/fire.gd").new(self)
+	add_child(fire)
+	fire_light = fire.light
+	wood = preload("res://scripts/wood.gd").new(self)
+	add_child(wood)
 
 func _tomas() -> void:
 	tomas = preload("res://scripts/tomas.gd").new()

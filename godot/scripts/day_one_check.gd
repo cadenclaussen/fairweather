@@ -53,6 +53,35 @@ func _listen() -> void:
 	while d.lines or d.speaking or d.busy:
 		await process_frame
 
+## Walks to the nearest branches and picks them up, always setting out from open ground by the fire
+func _gather() -> void:
+	var home := Vector2(5.4, 1.6)
+	var tried := {}
+	while w.wood.carried < 5 and tried.size() < w.wood.lying.size():
+		var best: MeshInstance3D
+		for b: MeshInstance3D in w.wood.lying:
+			if b.visible and not tried.has(b) and (not best or b.position.distance_to(w.player.position) < best.position.distance_to(w.player.position)):
+				best = b
+		tried[best] = true
+		var at: Vector3 = w.wood.where(best)
+		_key(KEY_W, true)
+		for i in 450:
+			if Vector2(at.x - w.player.position.x, at.z - w.player.position.z).length() < 1.5:
+				break
+			_look(at + Vector3.UP * 1.6)
+			await physics_frame
+		_key(KEY_W, false)
+		var had: int = w.wood.carried
+		var said: String = await _use(at)
+		print("      branch at %.0f, %.0f, %.0f m from the fire: %s" % [at.x, at.z, at.distance_to(w.fire.position), "taken" if w.wood.carried > had else "not reached from %.1f m (%s)" % [at.distance_to(w.player.position), said]])
+		if w.player.position.x < 2.0 and w.player.position.z < 3.0: # round the wreck, not through it
+			await _walk([Vector2(-5.0, 4.5)] if w.player.position.x < -4.0 else [])
+		await _listen()
+	_expect(w.wood.carried == 5 and d.step == d.LIGHT, "five branches can be gathered")
+	_expect(w.wood.sticks.all(func(s: Node3D) -> bool: return s.is_visible_in_tree()), "and are seen in his arms")
+	if not await _walk([Vector2(4.6, 3.4), home]):
+		failures += 1
+
 func _run() -> void:
 	w = load("res://scenes/wreck_day.tscn").instantiate()
 	root.add_child(w)
@@ -101,10 +130,32 @@ func _run() -> void:
 	said = await _use(w.tomas.global_position + Vector3.UP * 0.9)
 	_expect(said.contains("Bandage"), "E treats him (%s)" % said)
 	await _listen()
-	_expect(d.step == 3 and splint.visible and w.kit.visible, "his leg is splinted and the kit is beside him")
+	_expect(d.step == d.GATHER and splint.visible and w.kit.visible, "his leg is splinted and the kit is beside him")
 	_expect(not w.player.held and d.hud.black.modulate.a < 0.01, "the player can move and see again")
-	_expect(w.evening.hold == 1.0, "and the sun goes on")
+	_expect(w.fire.heat == 0.0 and not w.fire_light.visible, "there is no fire yet")
+	w.evening._process(3600.0)
+	_expect(w.evening.now > 0.4 and w.evening.now <= 0.56, "the sun goes on, and waits at sunset (%.2f)" % w.evening.now)
+	said = await _use(w.fire.global_position)
+	_expect(said == "", "the fire cannot be lit without wood")
+	await _gather()
+	said = await _use(w.fire.global_position)
+	_expect(said.contains("Light the fire"), "the wood can be brought back and the fire lit (%s)" % said)
+	stood = w.player.position
+	_key(KEY_W, true)
+	while d.busy:
+		await process_frame
+	_key(KEY_W, false)
+	_expect(w.fire.laid == 5 and w.wood.carried == 0, "the wood is in the ring and not in his arms")
+	_expect(d.step == 5 and w.fire.heat > 0.1 and w.fire.heat < 0.6, "it has caught, but is still small (%.2f)" % w.fire.heat)
+	for i in 30 * 14:
+		await process_frame
+	_expect(w.fire.heat == 1.0 and w.fire_light.light_energy > 3.0, "and grows to a full fire")
+	_expect(not w.player.crouched and not w.player.held and w.player.position.distance_to(w.fire.position) > 1.0, "he stands up beside it")
+	w.evening._process(3600.0)
+	_expect(w.evening.now == 1.0, "and night comes")
 	# the other way round: the kit first
+	await _walk([Vector2(4.6, 3.4), Vector2(3.0, 2.2)])
+	await _listen()
 	d.step = 0
 	w.kit.visible = false
 	await _use(w.tomas.global_position + Vector3.UP * 0.9)

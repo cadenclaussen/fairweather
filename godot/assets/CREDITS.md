@@ -9,6 +9,7 @@ Everything here is free. Add a line before adding a file.
 | `made/birch_spray.png`, `made/birch_leaf.png` | Made by `tools/leaf_cards.py` from the scanned leaves of ambientCG's LeafSet007, https://ambientcg.com | CC0 |
 | `made/fir_spray.png` | Procedural fir needles from `tools/fir_spray.gd` | Our own |
 | `made/tree_views.png` | Baked from the Poly Haven firs and procedural birches with `tools/tree_views.gd` | Original work with CC0 sources |
+| `effects/`: simulated flames and smoke ("SmallFlame01", "WispySmoke01") | Unity Labs Paris, https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks | CC0 |
 | `made/` (the rest) | Made for this project in code (`tools/export_made.js`, `tools/pack_made.py`) | Our own |
 | `models/helicopter/`: "UH-1 B with (half modeled cockpit)" by TonyWony (https://sketchfab.com/3d-models/uh-1-b-with-half-modeled-cockpit-08d48d13e6ac46a6a2d3fcd68db41799), repainted and wrecked with `tools/helicopter/` | Sketchfab, through Objaverse | CC-BY 4.0: **credit them in the game** |
 | `characters/tomas/`: body, skin, eyes, brows, lashes, trousers, expressions | MakeHuman community asset packs | CC0 |

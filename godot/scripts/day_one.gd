@@ -1,9 +1,10 @@
 extends Node
-## Day 1 as far as it is built (docs/story.md): find Tomas, fetch the medical kit from the tail, treat him.
+## Day 1 as far as it is built (docs/story.md): find Tomas, fetch the medical kit from the tail, treat him,
+## gather wood and light a fire.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, TREATED}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", ""]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", ""]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -31,11 +32,15 @@ func _ready() -> void:
 	tomas = world.tomas
 	kit = world.kit
 	tomas.set_treated(false)
+	world.fire.clear()
 	world.evening.hold = world.evening.GOLD # the sun waits until he is treated
 	# where it is, what E does (nothing if empty), and what happens
 	things = [
 		{"at": func() -> Vector3: return tomas.global_position + Vector3.UP * 0.9, "label": _tomas_label, "act": _use_tomas},
-		{"at": func() -> Vector3: return kit.global_position + Vector3.UP * 0.1, "label": func() -> String: return "Take the medical kit" if kit.visible and step <= FIND_KIT else "", "act": _take_kit}]
+		{"at": func() -> Vector3: return kit.global_position + Vector3.UP * 0.1, "label": func() -> String: return "Take the medical kit" if kit.visible and step <= FIND_KIT else "", "act": _take_kit},
+		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return "Light the fire" if step == LIGHT else "", "act": _light_fire}]
+	for b: MeshInstance3D in world.wood.lying:
+		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and step == GATHER else "", "act": _take_branch.bind(b)})
 	hud.black.modulate.a = 1.0
 	hud.fade(0.0, 4.0)
 	say("Wren", "...Tomas?")
@@ -52,7 +57,7 @@ func _go(to: int) -> void:
 func _tomas_label() -> String:
 	if lines or speaking:
 		return "" # let them finish
-	return ["Check on Tomas", "Talk to Tomas", "Bandage his leg", "Talk to Tomas"][step]
+	return ["Check on Tomas", "Talk to Tomas", "Bandage his leg", "Talk to Tomas", "Talk to Tomas", "Talk to Tomas"][step]
 
 func _use_tomas() -> void:
 	match step:
@@ -71,8 +76,12 @@ func _use_tomas() -> void:
 			say("Tomas", "The tail's uphill, behind us. It's yellow. You can't miss it.")
 		BRING_KIT:
 			_treat()
-		TREATED:
-			say("Tomas", "I'm all right. Look at that light.")
+		GATHER:
+			say("Tomas", "Dry branches. Look under the trees. %s should do it." % ["Five", "Four more", "Three more", "Two more", "One more"][world.wood.carried])
+		LIGHT:
+			say("Tomas", "That's plenty. Put it in the stones.")
+		WARM:
+			say("Tomas", "I'm all right. Sit. Get warm.")
 
 func _take_kit() -> void:
 	var met := step == FIND_KIT
@@ -117,10 +126,54 @@ func _treat() -> void:
 	await hud.fade(0.0, 1.8)
 	player.held = false
 	busy = false
-	_go(TREATED)
+	_go(GATHER)
 	say("Tomas", "Ow. Where did you learn that?")
 	say("Wren", "I didn't.")
 	say("Tomas", "...Sun's going down. It's going to get cold.")
+	say("Tomas", "We need a fire, Wren. There'll be dry branches under the trees.")
+	world.evening.hold = world.evening.SUNSET # and waits there until the fire is lit
+
+func _take_branch(b: MeshInstance3D) -> void:
+	world.wood.take(b)
+	var left: int = world.wood.FULL - world.wood.carried
+	if left > 0:
+		hud.aim("%d more" % left)
+		return
+	say("Wren", "That's enough.")
+	_go(LIGHT)
+
+## He kneels by the stones, puts the wood in and lights it, and gets up once it has caught
+func _light_fire() -> void:
+	busy = true
+	player.held = true
+	hud.cutscene(true)
+	player._crouch(true) # he stands up by himself afterwards
+	var fire: Node3D = world.fire
+	var cam: Camera3D = player.cam
+	var away := Vector2(player.position.x - fire.position.x, player.position.z - fire.position.z)
+	var beside := fire.position + Vector3(away.x, 0.0, away.y).normalized() * 1.45
+	beside.y = world.height(beside.x, beside.z) + 0.03
+	var eye := beside + Vector3.UP * 1.0
+	var to := fire.position + Vector3.UP * 0.38 - eye
+	var yaw := player.rotation.y + angle_difference(player.rotation.y, atan2(-to.x, -to.z))
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(player, "position", beside, 1.3)
+	t.tween_property(player, "rotation:y", yaw, 1.3)
+	t.tween_property(cam, "rotation:x", atan2(to.y, Vector2(to.x, to.z).length()), 1.3)
+	await t.finished
+	for i in world.wood.FULL:
+		world.wood.carry(world.wood.FULL - 1 - i)
+		fire.lay(i + 1)
+		await get_tree().create_timer(0.32).timeout
+	say("Wren", "Come on. Catch.")
+	await get_tree().create_timer(0.8).timeout
+	fire.kindle()
+	await get_tree().create_timer(6.0).timeout
+	hud.cutscene(false)
+	player.held = false
+	busy = false
+	_go(WARM)
+	say("Tomas", "There it is. Come in close.")
 	world.evening.hold = world.evening.NIGHT
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -135,7 +188,7 @@ func _process(dt: float) -> void:
 	for t in things if player.rolling <= 0.0 else []: # nothing can be used in the middle of a roll
 		var to: Vector3 = t.at.call() - cam.global_position
 		var facing := to.normalized().dot(-cam.global_basis.z)
-		if to.length() < REACH and facing > best and t.label.call():
+		if to.length() < t.get("reach", REACH) and facing > best and t.label.call():
 			best = facing
 			focus = t
 	hud.ask(focus.label.call() if focus and not busy else "")

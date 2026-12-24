@@ -266,18 +266,6 @@
   - [ ] The user says whether it looks right
 - **Solution**: `_see_lake()` in `godot/scripts/day_one.gd`, about 7 seconds: black strips slide in, the view turns to the lake and closes in a little, Wren speaks, and the view widens again as control comes back. The line "The medical kit." is gone, so that his only words are about the lake. Wind, fire and water keep moving. `day_one_check.gd` checks the turn and the return of control, and pictures from four spots round the kit all show the lake.
 
-### 28. Crouch with C
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: "allow the player to crouch by pressing c", then "change it to hold to crouch"
-- **Acceptance Criteria**:
-  - [x] Holding C crouches, and letting go stands up
-  - [x] The view moves down and up smoothly
-  - [x] The player is really lower (1.1 m instead of 1.75), and slower (1 m/s, no running)
-  - [x] He stays down where there is no room to stand, and stands up once there is
-  - [x] The story can still be played through
-- **Solution**: `_crouch()` in `godot/scripts/player.gd`. C does nothing in a cutscene. Checked with `scripts/crouch_check.gd` and `scripts/day_one_check.gd`. Only in the Godot game, not the HTML prototype. How it feels to play was not checked.
-
 ### 29. Roll with right click
 - **Status**: IN_PROGRESS (third version made, waiting for the user's opinion)
 - **Type**: Feature
@@ -294,3 +282,28 @@
   - Tipping the horizon for sideways rolls looked wrong in pictures. They now go over one shoulder with a slight lean.
 - **Solution**: From DICE's talk on Mirror's Edge: animate what the movement is like from the eyes, not what the head does, and keep the body in view. The hands go down on the ground, the dark of his coat hides the moment he is upside down, then the boots swing over against the sky and the view comes level. Backwards runs the other way round. The camera is `_tumble()` in `godot/scripts/player.gd`; the body is `godot/scripts/roll_body.gd` (parts of Tomas's model, bent in code) and the dark `godot/shaders/tuck.gdshader`. It takes 0.95 s and goes about 4 m (3 m at first; the user asked for "a bit more"). Checked frame by frame in pictures forwards, right and backwards, and with `roll_check.gd`, `crouch_check.gd` and `day_one_check.gd`. How it feels in motion was not checked.
 - **Still weak**: Wren has Tomas's hands, trousers and boots, and his jacket in another colour, until Wren has a look of his own. The body is only seen in a roll. There is no sound.
+
+### 30. Gather wood and light the fire, and a better-looking fire
+- **Status**: IN_PROGRESS (made, waiting for the user to play it)
+- **Type**: Feature
+- **Requested**: "perfect, lets do all of the fire stuff, and while we are doing that can we make the fire look a lot better?", to Claude's proposal: a cold ring of stones at the start, gathering fallen branches with E and seeing them in your arms, lighting the fire with five of them so that it catches slowly from smoke to a full fire, and the sun waiting at sunset until it is lit. For now the fire stays lit; feeding it comes with the cold
+- **Acceptance Criteria**:
+  - [x] There is no fire at the start of Day 1, only a cold ring of stones
+  - [x] Once Tomas is treated he asks for a fire, and branches can be picked up under the trees with E
+  - [x] The branches carried can be seen in Wren's arms
+  - [x] With five branches the fire can be lit. It grows from smoke to small flames to a full fire, and lights the camp
+  - [x] The sun waits at sunset until the fire is lit, then night comes
+  - [x] The fire looks clearly better: real-looking flames, burning wood, coals, smoke and sparks, no white blob
+  - [x] The frame rate by the fire is not clearly worse than before
+  - [x] Played through from start to end by the script
+  - [ ] The user plays it and says whether it looks right
+- **Failures**:
+  - Smoke lit by the fire turned into a white ball above it. Its light is now limited in `shaders/smoke.gdshader`.
+  - Wren's jacket model tore when his palms turned up, so the carrying arms have sleeves made in code.
+  - The user: the hands "look SUPER SUPER WEIRD AND DISGUSTING". The palms were turned up and each finger joint passed its bend on to the next. He now holds the wood from above with the fingers closed round it, in leather gloves.
+  - The user: held from above it "still looks super weird and robotic, make the hands carry the branches from under". The wood now lies on his palms and forearms with the fingers curled up round it, the two arms differ, and the load lags when he turns, rocks as he walks and dips when he picks one up.
+  - The user: "two of his fingers are together and it still looks a bit unnatural". The thumb stood up against the first finger. It now opens out along the near side of the wood, and each finger bends in its own plane.
+  - The user: "some super weird shadow stuff" once the fire is lit. The light began inside the wood and rose through it, so the sticks threw shadows across the whole camp. It now stays above the wood, which casts no shadow from it.
+  - Scanned branches were too dark to find among the leaves. The ones to pick up are larger and paler.
+- **Solution**: `godot/scripts/fire.gd` is the fire, and `heat` (0 to 1) sets all of it: simulated flames (Unity Labs, CC0), wood that chars and glows, coals, sparks, smoke, and a light that wavers. `scripts/wood.gd` lays 14 branches under the trees 9 to 27 m from the fire and one in the camp, and shows the ones he carries. Lighting it is a short scene of about 10 seconds in `day_one.gd`: he kneels, puts the wood in, it catches, and it grows to a full fire about 8 seconds after he has control back. `day_one_check.gd` plays it all, and `tools/fire_shots.sh` takes pictures. The flames, wood, coals, sparks and smoke cost 0.8 to 1.4 ms a frame (at night, 1.2 and 2.5 m away). The old fire was not timed beside it.
+- **Still weak**: Only seen in still pictures, not in motion. No sound. How he lights it is not shown or said. The knife is not used to cut branches, as `story.md` has it. Skipping with N still brings night without a fire. The dialogue is Claude's.
