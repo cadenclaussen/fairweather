@@ -6,6 +6,8 @@ uniform vec3 sun_dir = vec3(-0.72, 0.40, -0.50);
 uniform float light = 1.0; // how much of the day's sky is left
 uniform float sunset = 0.0; // how red and pink it is
 uniform float night = 0.0; // how much of the night sky shows
+uniform vec3 moon_dir = vec3(-0.65, 0.56, 0.51);
+const float MOON = 0.019; // its radius: about twice the real size, like the sun
 float h(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 vec3 stars(vec3 d, float n, float keep, float size) {
 	vec3 q = d * n, c = floor(q);
@@ -54,6 +56,18 @@ vec3 night_sky(vec3 d, bool cube) {
 	if (!cube) {
 		c += stars(d, 130.0, 0.055, 0.13) * low * 0.9;
 		c += stars(d, 260.0, 0.05 + band * 0.22, 0.19) * low * 0.28;
+	}
+	float near = max(dot(d, moon_dir), 0.0);
+	c += vec3(0.42, 0.52, 0.75) * (pow(near, 900.0) * 0.10 + pow(near, 40.0) * 0.012);
+	if (!cube && near > 0.99) {
+		// a ball lit by the sun below the horizon, which gives the right phase
+		vec3 x = normalize(cross(vec3(0.0, 1.0, 0.0), moon_dir)), y = cross(moon_dir, x);
+		vec2 p = vec2(dot(d, x), dot(d, y)) / MOON;
+		float r = length(p);
+		vec3 n = normalize(x * p.x + y * p.y - moon_dir * sqrt(max(0.0, 1.0 - r * r)));
+		float seas = smoothstep(0.40, 0.62, textureLod(noise_t, p * 0.055 + 0.37, 0.0).r * 0.7 + textureLod(noise_t, p * 0.21 + 0.1, 0.0).r * 0.3);
+		vec3 face = vec3(1.0, 0.96, 0.88) * mix(1.5, 0.75, seas) * smoothstep(-0.04, 0.30, dot(n, sun_dir)) + vec3(0.010, 0.014, 0.024);
+		c = mix(c, face, 1.0 - smoothstep(0.96, 1.02, r));
 	}
 	return c;
 }

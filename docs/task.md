@@ -261,3 +261,13 @@
   - The land turned black at golden hour and sunset. One sum in the new sky could give an impossible number, which spread into the light on the land.
 - **Solution**: `godot/scripts/evening.gd` and one sky, `shaders/sky.gdshader`, in place of the two old ones. The sun sinks into the lowest gap in the ridge, the valley falls into shade first, and the peaks facing the sunset keep a pink light (`last_light.gdshaderinc`). The light across the lake appears after dark. Checked with `evening_check.gd`, `walk_check.gd`, `tree_check.gd` and still pictures of five hours, not watched while playing.
 - **Still weak**: The fire is already burning in the afternoon, until the player can light it. Near the wreck the afternoon runs at 24 to 29 frames a second with Godot's editor open, the same as just before this change but lower than earlier tasks measured.
+
+### 24. A moon for the moonlight
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Bug
+- **Requested**: "there is moonlight, but no moon, and the sun is not too slow, it's alright"
+- **Acceptance Criteria**:
+  - [x] A moon stands where the moonlight comes from, and fades in as night falls
+  - [x] It can be seen from the wreck and the meadow
+  - [ ] The user says whether it looks right
+- **Solution**: Drawn in `godot/shaders/sky.gdshader`, at the direction `MOON` in `scripts/evening.gd`, which also turns the light, so the two always match. It is lit from where the sun is below the horizon. It does not move during the night. Checked in still pictures (`shots.sh night wide moon moon_close moon_fire`).

@@ -18,6 +18,7 @@ const HIGH := 24.53
 const LOW := -14.0
 const FROM := 214.78
 const TO := 256.0
+const MOON := Vector3(-34, -52, 0) # how the moonlight is turned, in degrees; the sky draws the moon where it comes from
 
 # The first column is the sun's height in degrees. The top row is the afternoon and the bottom row the night.
 const COLUMNS := ["sky_share", "ambient", "exposure", "bloom", "fog_light", "fog", "scatter", "mist", "mist_glow", "contrast", "saturation", "frost"]
@@ -103,13 +104,14 @@ func show_at(t: float) -> void:
 
 	# The valley loses the sun behind the ridge. The peaks keep it until the shade has climbed over them.
 	var full := lerpf(1.5, 2.6, smoothstep(0.0, 14.0, up)) * smoothstep(-5.0, 0.0, up)
+	var moonlight := Basis.from_euler(MOON * (PI / 180.0))
 	var in_valley := smoothstep(4.5, 8.0, up)
 	if up > -5.0:
 		lamp.basis = Basis.looking_at(-sun)
 		lamp.light_color = light
 		lamp.light_energy = full * in_valley
 	else:
-		lamp.basis = Basis.from_euler(Vector3(deg_to_rad(-34), deg_to_rad(-52), 0))
+		lamp.basis = moonlight
 		lamp.light_color = Color("a9c1ff")
 		lamp.light_energy = 0.17 * smoothstep(-6.0, LOW, up)
 	lamp.visible = lamp.light_energy > 0.0
@@ -121,6 +123,7 @@ func show_at(t: float) -> void:
 	grounds[0].set_shader_parameter("frost", v.frost)
 
 	sky.set_shader_parameter("sun_dir", sun)
+	sky.set_shader_parameter("moon_dir", moonlight.z)
 	sky.set_shader_parameter("sunset", smoothstep(14.0, 2.0, up))
 	var left := smoothstep(LOW, 3.0, up)
 	sky.set_shader_parameter("light", left * left)
