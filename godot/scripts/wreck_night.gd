@@ -16,6 +16,7 @@ const FIRE := Vector2(4.7, -0.6)
 const CAVE := Vector2(610, -970)
 const MEADOW := Vector2(-130, -126)
 const TILE := 40 # the land is drawn in squares of this many steps
+const DayOne := preload("res://scripts/day_one.gd")
 const PATCH := 12.0 # metres: ferns and young birches are drawn in squares this wide
 # open ground from docs/map/index.html: x, z, and how far the trees stay back. Meadow, camp, station, mine, cave, avalanche slope
 const OPEN := [[-130.0, -126.0, 80.0], [340.0, -850.0, 44.0], [-240.0, -1270.0, 44.0], [-750.0, -760.0, 38.0], [610.0, -970.0, 32.0], [476.0, -960.0, 84.0]]
@@ -42,6 +43,8 @@ var fire_light: OmniLight3D
 var noise_tex: ImageTexture
 var player: CharacterBody3D
 var tomas: Node3D
+var kit: Node3D # the medical kit
+var day_one: Node
 var clock := 0.0
 var env: Environment
 var leaf_mat: ShaderMaterial
@@ -94,6 +97,9 @@ func _ready() -> void:
 	bases.update_around(player.position)
 	forest.update_around(player.position)
 	tomas.player = player
+	if day and player.play:
+		day_one = DayOne.new(self)
+		add_child(day_one)
 	player.rotation.y = atan2(-(18.0 - 8.4), -(-60.0 - 12.8))
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -305,6 +311,18 @@ func _clear(x: float, z: float) -> bool:
 		return true
 	return z < 0 and z > -150 and absf(x - (4.0 - z * 0.42)) < 14.0 - z * 0.3
 
+## The lane the crash tore through the trees, from the tail down past the wreck. It opens the climb, and from the tail it shows the lake.
+## Trees in it are left out one by one, after all the random numbers are drawn, so the rest of the forest does not move.
+func _torn(p: Vector3, tall: float) -> bool:
+	var from: Vector2 = DayOne.KIT + Vector2(1.0, -1.7)
+	var way := Vector2(0.122, -0.993)
+	var to := Vector2(p.x, p.z) - from
+	var d := to.dot(way)
+	if d < -3.0 or absf(to.cross(way)) > 4.5 + maxf(0.0, d - 50.0) * 0.16:
+		return false
+	# further down only what stands taller than the line of sight to the near edge of the lake
+	return d < 40.0 or p.y + tall > (height(from.x, from.y) + 1.6) * (1.0 - d / 490.0)
+
 func _woods(x: float, z: float) -> float:
 	# how thick the forest is here, from 0 (open ground) to 1 (trunks close together)
 	var g := glades.get_noise_2d(x, z)
@@ -453,6 +471,8 @@ func _forest() -> void:
 				var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), Vector3(x, _soil(x, z), z))
 				if not _room(taken, x, z, 0.95):
 					continue
+				if _torn(t.origin, 2.0):
+					continue
 				small.append(t)
 				_register_birch(young[k], t, false)
 		_many(young[k], small)
@@ -476,6 +496,8 @@ func _forest() -> void:
 		var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.25), s)), Vector3(x, h - 0.2, z))
 		var variant := rng.randi() if detailed else absi(hash(p))
 		var snowy := false
+		if _torn(t.origin, (12.0 if golden else 9.0) * s):
+			continue
 		var id := (3 + variant % 5) if golden else variant % 3
 		if golden:
 			t.origin.y = _soil(x, z)
@@ -508,6 +530,8 @@ func _grove(x: float, z: float) -> float:
 func _birch(variant: int, p: Vector3, s: float) -> void:
 	p.y = _soil(p.x, p.z)
 	var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), p)
+	if _torn(p, forest.models[3 + variant].get_aabb().end.y * s):
+		return
 	_register_birch(forest.models[3 + variant], t)
 	forest.plant(t, 3 + variant, false)
 
@@ -561,6 +585,8 @@ func _falling_leaves() -> void:
 
 func _tree(parts: Dictionary, kind: String, p: Vector3, s: float) -> void:
 	var yaw := rng.randf() * TAU
+	if _torn(p, 9.0 * s):
+		return
 	var id := 0 if kind == "fir_big" else (1 if kind.ends_with("_mid") else 2)
 	var t := _plant_fir(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p), id)
 	forest.plant(t, id + 7 if kind.begins_with("larch") else id, false)
@@ -607,9 +633,12 @@ func _props() -> void:
 		for i in 5:
 			place(b, at(rng.randf_range(0, 12), rng.randf_range(2, 9), 0.03), rng.randf() * TAU, rng.randf_range(0.7, 1.1))
 	var box: Node3D = (load(M % ["medical_box", "medical_box"]) as PackedScene).instantiate()
-	box.position = at(2.9, 1.9, 0.0)
-	box.rotation.y = 0.6
 	add_child(box)
+	kit = box
+	var spot: Vector2 = DayOne.KIT
+	var lie := Vector3(height(spot.x - 0.3, spot.y) - height(spot.x + 0.3, spot.y), 0.6, height(spot.x, spot.y - 0.3) - height(spot.x, spot.y + 0.3)).normalized()
+	box.position = at(spot.x, spot.y)
+	box.basis = Basis(Quaternion(Vector3.UP, lie)) * Basis(Vector3.UP, 2.6)
 	var ground := ImageTexture.create_from_image(Image.create_from_data(NEAR_N, NEAR_N, false, Image.FORMAT_RF, near_h.to_byte_array()))
 	var fern := ShaderMaterial.new()
 	fern.shader = preload("res://shaders/plant.gdshader")

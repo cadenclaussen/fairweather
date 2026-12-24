@@ -12,6 +12,8 @@ var blink := 0.0
 var look := Vector3.ZERO
 var fire := Vector3.ZERO
 var player: Node3D
+var talking := false
+var mouth := 0.0
 
 func _ready() -> void:
 	var body: Node3D = (load(DIR + "tomas.glb") as PackedScene).instantiate()
@@ -27,6 +29,12 @@ func _ready() -> void:
 			i = skel.find_bone(n.replace("_", "."))
 		rest[n] = [i, skel.get_bone_pose_rotation(i)]
 	express({"browInnerUp": 0.35, "eyeSquintLeft": 0.25, "eyeSquintRight": 0.25, "mouthFrownLeft": 0.2, "mouthFrownRight": 0.2, "mouthPressLeft": 0.15, "mouthPressRight": 0.15})
+
+## Before he is treated his leg has no splint
+func set_treated(on: bool) -> void:
+	for c: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
+		if c.name.begins_with("stick") or c.name.begins_with("wrap"):
+			c.visible = on
 
 ## Sets parts of the expression, from 0 to 1, on the face and on the beard, brows and lashes
 func express(parts: Dictionary) -> void:
@@ -119,7 +127,7 @@ func _process(dt: float) -> void:
 	_bone("spine01", Quaternion(Vector3.RIGHT, br * 0.012))
 	# the eyes and head turn towards the player when they are close, and drift back to the fire
 	var goal := fire
-	if player and player.global_position.distance_to(global_position) < 5.0 and fmod(clock, 11.0) < 6.5:
+	if player and player.global_position.distance_to(global_position) < 5.0 and (talking or fmod(clock, 11.0) < 6.5):
 		goal = player.global_position + Vector3.UP * 1.6
 	var hb: Transform3D = skel.global_transform * skel.get_bone_global_pose(rest["head"][0])
 	var to := global_basis.inverse() * (goal - hb.origin)
@@ -137,4 +145,6 @@ func _process(dt: float) -> void:
 	if blink > 0.0:
 		blink = maxf(0.0, blink - dt * 5.0)
 	var b := sin(blink * PI)
-	express({"eyeBlinkLeft": b, "eyeBlinkRight": b})
+	# not real lip movement: the jaw opens and closes unevenly while he speaks
+	mouth = lerpf(mouth, absf(sin(clock * 9.0) * sin(clock * 5.3 + 1.0)) * 0.32 if talking else 0.0, 1.0 - exp(-dt * 18.0))
+	express({"eyeBlinkLeft": b, "eyeBlinkRight": b, "jawOpen": mouth})

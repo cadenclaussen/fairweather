@@ -105,7 +105,7 @@ Written by Claude and agreed by the user, who changed the radio scene (2026-12-2
 **Afternoon: golden light**
 1. **Waking up.** Hours after the crash. The forest is quiet and golden, with leaves drifting down (leaves replaced snow when the season was decided, `world.md`). Then Wren sees the wreck.
 2. **Finding Tomas.** Alive, with a broken leg. The medical kit is in the tail, which tore off uphill.
-3. **The climb.** Wren takes the kit from the tail, and from there sees the whole valley and the blue lake.
+3. **The climb.** Wren takes the kit from the tail, and from there sees the whole valley and the blue lake. Taking the kit starts a short cutscene: the view turns to the lake, Wren says his line about it, and the player gets control back (user, 2026-12-25).
 4. **Treating Tomas.** He bandages the leg, using his knife to cut the cloth. The sun starts to set.
 
 **Sunset: beautiful, and getting dangerous**

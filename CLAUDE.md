@@ -38,7 +38,8 @@ First-person survival game about five days stranded in the mountains, built in p
 ## Godot
 
 - `godot/` holds the Godot 4.8 game. `scenes/wreck_day.tscn` (opens first) starts in the afternoon and `scenes/wreck_night.tscn` at night, both built by `scripts/wreck_night.gd`.
-- `scripts/evening.gd` moves the sun from afternoon to night and owns every light, haze and exposure value that changes with the hour. `now` runs from 0 to 1, and the sun waits at `hold` until the story raises it. N skips ahead. Check it with `scripts/evening_check.gd` (usage at its top).
+- `scripts/evening.gd` moves the sun from afternoon to night and owns every light, haze and exposure value that changes with the hour. `now` runs from 0 to 1, and the sun waits at `hold` until the story raises it. N skips ahead.
+- `scripts/day_one.gd` is the story so far: `step` is where the player is, `GOALS` the text for each step, `things` what E can use, `say()` a line of speech. `scripts/hud.gd` draws the words. It only runs in `wreck_day.tscn`, and not in picture runs (`shots`). After changing it run `scripts/day_one_check.gd` (usage at its top). Check it with `scripts/evening_check.gd` (usage at its top).
 - The season is late autumn (`docs/world.md`): `scripts/birch.gd` grows the birches, `_grove()` decides where the forest is golden, `_woods()` how thick it is, `OPEN` lists the places with no trees (add new story places there), and `snow_line` in `shaders/ground.gdshader` sets where snow begins.
 - Grass, low plants, loose leaves and the meadow's flowers are `scripts/undergrowth.gd`. What grows where is `growth()` in `shaders/meadow.gdshaderinc`: its leaf patches must match `cover` in `ground.gdshader`, and it keeps the wreck and the fire clear.
 - Models and textures must be free (`docs/look.md`). List each source and licence in `godot/assets/CREDITS.md`.

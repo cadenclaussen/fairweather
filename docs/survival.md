@@ -18,7 +18,7 @@ The user asked how every plot point can fit into the five days when a player may
 - The exact time is not shown, only the day. The player judges the time by the sky.
 - On Day 5 the helicopter's landing triggers the fog.
 
-As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes. Claude chose the length, and the user played it and found the speed all right (2026-12-24). The sun can already slow down and wait for a plot point, but there are no plot points yet, so nothing holds it.
+As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes. Claude chose the length, and the user played it and found the speed all right (2026-12-24). It waits at golden light until Tomas is treated. The later plot points of the day are not built, so after that nothing holds it.
 
 As built in the prototype, which does not follow this yet:
 

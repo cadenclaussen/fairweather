@@ -45,19 +45,6 @@
   - Godot's default physics was far too slow on this ground. Jolt fixed it.
 - **Still weak**: the wreck's hull looked too smooth, like a balloon. Rebuilt in task 9.
 
-### 8. Make Tomas look as good as possible without Unreal
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: "I don't really wanna install unreal, so can you just make tomas look as good as possible without installing unreal?"
-- **Acceptance Criteria**:
-  - [x] Tomas has human proportions, real skin detail, eyes, a beard and winter clothes, all free, with licences written down
-  - [x] He sits by the fire with his splinted leg in the Godot scene, in place of the stand-in
-  - [x] He has a skeleton and a face that can be animated later
-  - [x] The frame rate stays about where it was: 41 to 45 at 2940x1846, from 45 to 50 before
-  - [x] The user says whether he looks right: "tomas looks good"
-- **Solution**: A MakeHuman body made in Blender, which runs from a temporary folder and is not installed. `godot/scripts/tomas.gd` makes him breathe, blink and look at the player. His movement was checked only for errors and in still pictures, not watched.
-- **Still weak**: The beard and eyebrows look coarse very close up, and the jacket folds sharply at the shoulders.
-
 ### 9. Rebuild the crashed helicopter
 - **Status**: IN_PROGRESS (made, waiting for the user's opinion)
 - **Type**: Feature
@@ -152,16 +139,6 @@
 - **Solution**: `_woods()` in `godot/scripts/wreck_night.gd` sets how thick the forest is at each spot, and `OPEN` keeps trees off the meadow, camp, station, mine, cave and avalanche slope, as on the map. Birches often grow in clumps, steep ground has fewer trees, and thick woods mix sizes. `shots.sh day wide meadow meadow_in above` takes three new views. Checked in still pictures by day and night, not while moving.
 - **Still weak**: Trees change to simple shapes about 130 m from the player (175 m round the meadow), which may show as a jump while walking.
 
-### 15. Ground trees and match collisions to trunks
-- **Status**: COMPLETED
-- **Type**: Bug | Feature
-- **Requested**: "I want you to work on the trees, I feel like there is a lot lacking there, and they just don't look very good, the collisions are not right, the base is not planted correctly"
-- **Acceptance Criteria**:
-  - [x] Improve close-up trees and how their bases meet slopes
-  - [x] Match collisions to the visible trunks and check walking
-- **Solution**: Tree bases follow the terrain triangles. Root flares meet the hillside, and nearby trunks use capsules along the stem. Birches have forked twigs, outward-facing bark and consistent branch shapes across detail levels. Rebuilt the distant large fir with a finer merge grid to keep the trunk intact. Reserved space for hand-placed birches and kept random trunks apart.
-- **Checks**: `Godot --headless --path godot --fixed-fps 60 -s scripts/tree_check.gd -- shots` passed 573 trunk probes and 8,112 root tip checks, plus three player capsule approaches and passes and four cross-sections of the simplified fir. The same three straight-line goals in walk_check.gd stalled before and after. The laptop screen was unavailable for close-ups. New views are `shots.sh day wide fir_base birch_base`.
-
 ### 16. Make the meadow look like a real meadow
 - **Status**: IN_PROGRESS (made, waiting for the user's opinion)
 - **Type**: Feature
@@ -193,16 +170,6 @@
 - **Solution**: Beyond about 30 m the ground was one leaf photo enlarged 11 times. `ground.gdshader` now uses scans only close up at true size, and plain matching colours further off. `undergrowth.gd` moves squares of grass, bilberry and curled leaves along with the camera, placed by `growth()` in `meadow.gdshaderinc`. It replaces `_fallen_leaves()` and the old scanned tufts, one of which stood in the cabin. Checked in still pictures, not while walking.
 - **Still weak**: The grass casts no shadows. Slopes beyond about 60 m have only sparse grass and look smooth. The leaf floor close up is still partly a scan, with real leaves on top.
 
-### 18. Right-hand woods and small ferns
-- **Status**: COMPLETED
-- **Type**: Bug | Feature
-- **Requested**: "There are still a bunch of trees that are not right, if you go to the right those trees are not correct, also some of the small ferns do not look correct either"
-- **Acceptance Criteria**:
-  - [x] Check the woods east of spawn at walking distances and fix broken silhouettes
-  - [x] Check small fern geometry and placement on slopes
-- **Solution**: Built curved needle sprays from the actual branch positions, and switched hillside silhouettes to solid detailed trees near the player. Young ferns now share two staggered sets of fronds. The fern shader follows the terrain under low fronds. Widened birch clumps after a walk to the right got stuck between two trunks 49 m from spawn.
-- **Checks**: `tree_check.gd` ran 195.1 m straight right from spawn and verified 792 trunk probes, 14,544 root tips, 146 hillside replacements and 197 young fern pairs. Inspected mesh projections. Live GPU appearance and frame rate still need review. New views for the laptop are `shots.sh day wide right_base east_base hillside_base`.
-
 ### 19. Bright flowers in the meadow
 - **Status**: IN_PROGRESS (made, waiting for the user's opinion)
 - **Type**: Feature
@@ -216,16 +183,6 @@
   - The first yellow flowers looked like cut paper up close. Petals now stand in three rings, shade towards the middle, and catch the light by the way they face.
 - **Solution**: Deep blue gentians and golden hawkweed (`_gentian()`, `_hawkweed()` in `godot/scripts/undergrowth.gd`), in patches that stay put when other plants change. Seed heads were made finer too. Checked in pictures by day, from afar and close up.
 
-### 20. Keep trees consistent at a distance
-- **Status**: COMPLETED
-- **Type**: Bug
-- **Requested**: "this may just be a rendering issue, so fix it, but the trees are not correct until you get up close to them"
-- **Acceptance Criteria**:
-  - [x] Preserve the crown and trunk through the approach
-  - [x] Check the eastward route across rendering and physics boundaries
-- **Solution**: Tree rendering now follows the camera separately from the collision grid. `scripts/tree_views.gd` keeps the same crowns and trunks in 3D for at least 100 m. Farther out, `shaders/distant_tree.gdshader` selects a view of the same variant with the same placement, rotation and scale. Rebuild the atlas after model changes with `Godot --headless --path godot -s tools/tree_views.gd`. The fir models in use have automatic mesh simplification off. Birch cutouts keep their coverage through the mip chain. The mature fir uses triplanar bark because its source trunk lacks UVs.
-- **Checks**: `tree_check.gd` verified 5,164 nearby model selections, all 32 atlas views at four mip levels, 792 trunk probes, 14,544 root tips and the 195 m eastward walk. The atlas was inspected separately. The laptop display was unavailable for a live visual and frame rate check.
-
 ### 21. See the meadow's flowers from further away
 - **Status**: IN_PROGRESS (made, waiting for the user's opinion)
 - **Type**: Feature
@@ -237,15 +194,6 @@
   - [x] They cost little: 30.1 ms a frame without the far flowers, 30.5 with, timed in turn six times. The meadow itself is slower than in task 19 (meadow 39, meadow_in 33), and most of that is not the flowers. The fir trees were made fuller at the same time, which is the likely cause but was not timed
   - [ ] The user says whether it looks right
 - **Solution**: Gentians, hawkweed, yarrow and asters were only drawn to 30 to 48 m. Beyond 34 m each is now a few triangles (`_far_flower()` in `godot/scripts/undergrowth.gd`). Distances are `FLOWERS_FULL`, `FLOWERS_GONE` and `FLOWERS_SIMPLE` at its top.
-
-### 22. Put the project on GitHub
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: "first, let's get it on github, i created a repo called fairweather, so commit it all there"
-- **Acceptance Criteria**:
-  - [x] Everything needed to run both versions is committed and pushed
-  - [x] No secrets or private email address in it
-- **Solution**: https://github.com/cadenclaussen/fairweather, branch `main`. Godot's cache (`godot/.godot/`) and the test pictures (`godot/shots/`) are left out, because both can be made again.
 
 ### 23. A moving sun
 - **Status**: IN_PROGRESS (made, waiting for the user's opinion)
@@ -287,3 +235,33 @@
   - The test window opened full screen on some launches and at 1600x900 on others, so frame rates in earlier tasks may mix the two. `shots.gd` now sets the size and prints it.
 - **Solution**: The land, ferns and young birches are drawn in squares, so what is out of sight or out of reach of a shadow is skipped. Trees more than about 50 m away cast their shadow from a lighter copy that is never seen (`_caster()`, `FULL_SHADOW` in `tree_views.gd`). The fire's shadows have an even blur. Triangles near the camp fell from 25.7 to 15.8 million. Edges are smoothed with SMAA instead of MSAA, which saves about 5 ms more. The user left the choice to Claude ("do whatever you think would be best"). Turning the camera a quarter of a pixel at a time, SMAA changed the picture about 8% more a step, with slightly fewer pixels that jump. Distant grass is a little more speckled in still pictures.
 - **Still weak**: Not timed in full screen, as the game is played, and the change from full to light shadows was not watched while walking.
+
+### 26. Find Tomas, fetch the medical kit and treat him
+- **Status**: IN_PROGRESS (made, waiting for the user to play it)
+- **Type**: Feature
+- **Requested**: "yes", to Claude's proposal for the first real gameplay in Godot: finding Tomas, fetching the medical kit from the torn tail and treating him, with a simple "press E" to use things. The kit moves from beside Tomas to the tail, as in `story.md`
+- **Acceptance Criteria**:
+  - [x] Looking at something usable within reach shows what E does, and E does it
+  - [x] Tomas can be found and spoken to, and says where the kit is
+  - [x] The kit is by the torn tail, can be reached on foot and taken
+  - [x] Tomas can only be treated with the kit, and looks treated afterwards
+  - [x] The sun waits for this part of the story, as in `survival.md`
+  - [x] Played through from start to end by a script, by walking and pressing keys
+  - [ ] The user plays it and says what to change
+- **Failures**:
+  - A larch stood on the way up and trees hid the lake from the tail. `_torn()` in `wreck_night.gd` leaves out the trees in a lane from the tail past the wreck. The rest of the forest did not move.
+  - Tomas was just out of reach from where a player naturally stops. Reach went from 2.6 to 3 m.
+- **Solution**: `godot/scripts/day_one.gd` (steps, usable things, dialogue) and `scripts/hud.gd` (prompt, subtitles, a goal that fades away). Tomas's jaw moves while he speaks, and his splint appears once he is treated. The sun waits at golden light until then. Taking the kit before finding Tomas also works. `scripts/day_one_check.gd` plays it all by walking and pressing keys, and each moment was looked at in pictures, except the treatment itself.
+- **Still weak**: The dialogue is Claude's, except what `story.md` gives. There is no sound. The fire is still burning from the start, and the splint is put on behind a black screen. The jaw moves without matching the words.
+
+### 27. A short cutscene of the lake
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "have the game pause when he picks up the med kit, a short cutscene (short) where the camera points to the lake, and then the line about the lake, then let the player have control again"
+- **Acceptance Criteria**:
+  - [x] Taking the kit stops the player, and the view turns to the lake
+  - [x] The line about the lake comes once the lake is in view
+  - [x] The player gets control back, without the view jumping
+  - [x] The lake can be seen from wherever the kit is picked up
+  - [ ] The user says whether it looks right
+- **Solution**: `_see_lake()` in `godot/scripts/day_one.gd`, about 7 seconds: black strips slide in, the view turns to the lake and closes in a little, Wren speaks, and the view widens again as control comes back. The line "The medical kit." is gone, so that his only words are about the lake. Wind, fire and water keep moving. `day_one_check.gd` checks the turn and the return of control, and pictures from four spots round the kit all show the lake.
