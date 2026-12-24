@@ -15,6 +15,16 @@ func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)
 	_run()
 
+## macOS opens the window full screen on some launches and not on others, which spoils comparisons
+func _fix_size() -> void:
+	for i in 200:
+		if root.mode == Window.MODE_WINDOWED and root.size == Vector2i(1600, 900):
+			break
+		root.mode = Window.MODE_WINDOWED
+		root.size = Vector2i(1600, 900)
+		await process_frame
+	print("window ", root.size)
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	# the hours, night if none is named: several can be taken in one run
@@ -22,6 +32,7 @@ func _run() -> void:
 	var times := hours.keys().filter(func(n: String) -> bool: return args.has(n))
 	if times.is_empty():
 		times = ["night"]
+	await _fix_size()
 	var t0 := Time.get_ticks_msec()
 	var w: Node3D = (load("res://scenes/wreck_day.tscn") as PackedScene).instantiate()
 	root.add_child(w)

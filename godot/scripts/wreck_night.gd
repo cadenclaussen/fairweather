@@ -15,6 +15,8 @@ const HOLE := 74.0
 const FIRE := Vector2(4.7, -0.6)
 const CAVE := Vector2(610, -970)
 const MEADOW := Vector2(-130, -126)
+const TILE := 40 # the land is drawn in squares of this many steps
+const PATCH := 12.0 # metres: ferns and young birches are drawn in squares this wide
 # open ground from docs/map/index.html: x, z, and how far the trees stay back. Meadow, camp, station, mine, cave, avalanche slope
 const OPEN := [[-130.0, -126.0, 80.0], [340.0, -850.0, 44.0], [-240.0, -1270.0, 44.0], [-750.0, -760.0, 38.0], [610.0, -970.0, 32.0], [476.0, -960.0, 84.0]]
 const TreeViews := preload("res://scripts/tree_views.gd")
@@ -76,10 +78,13 @@ func _ready() -> void:
 	add_child(preload("res://scripts/undergrowth.gd").new(self))
 	evening.after_dark = _cave_light()
 	evening.grounds = [ground_mat, forest.mat] as Array[ShaderMaterial]
-	evening.set_process(not OS.get_cmdline_user_args().has("shots"))
 	evening.show_at(evening.AFTERNOON if day else evening.NIGHT)
 	add_child(evening)
+	evening.set_process(not OS.get_cmdline_user_args().has("shots")) # after add_child, which turns it on
 	# the 3D picture is drawn about 1600 wide and sharpened up to the screen, to stay smooth in full screen
+	# SMAA smooths edges for about 5 ms a frame less than MSAA, and flickered about the same when measured (docs/task.md 25)
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	get_viewport().scaling_3d_scale = clampf(1600.0 / get_window().size.x, 0.5, 1.0)
 	player = preload("res://scripts/player.gd").new()
@@ -180,7 +185,7 @@ func _sky() -> void:
 	add_child(we)
 	env = e
 	moon = DirectionalLight3D.new()
-	moon.light_angular_distance = 0.5
+	moon.light_angular_distance = 0.5 # costs 2 ms a frame, but without it the shade by day is dark and heavy
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 120.0
 	moon.shadow_blur = 1.2
@@ -221,7 +226,6 @@ func _land() -> void:
 func _terrain(h: PackedFloat32Array, w: int, n: int, ox: float, oz: float, step: float, m: Material, shadow: bool) -> void:
 	var v := PackedVector3Array()
 	var nn := PackedVector3Array()
-	var id := PackedInt32Array()
 	v.resize(w * n)
 	nn.resize(w * n)
 	for j in n:
@@ -233,22 +237,34 @@ func _terrain(h: PackedFloat32Array, w: int, n: int, ox: float, oz: float, step:
 			var u := h[k - w] if j > 0 else h[k]
 			var d := h[k + w] if j < n - 1 else h[k]
 			nn[k] = Vector3(l - r, 2.0 * step, u - d).normalized()
-	for j in n - 1:
-		for i in w - 1:
-			var k := j * w + i
-			id.append_array([k, k + 1, k + w, k + 1, k + w + 1, k + w])
-	var a := []
-	a.resize(Mesh.ARRAY_MAX)
-	a[Mesh.ARRAY_VERTEX] = v
-	a[Mesh.ARRAY_NORMAL] = nn
-	a[Mesh.ARRAY_INDEX] = id
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	mesh.surface_set_material(0, m)
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	# drawn in squares, so that the ones out of sight, and out of reach of a shadow, are skipped
+	for tj in range(0, n - 1, TILE):
+		for ti in range(0, w - 1, TILE):
+			var wide := mini(TILE, w - 1 - ti) + 1
+			var deep := mini(TILE, n - 1 - tj) + 1
+			var tv := PackedVector3Array()
+			var tn := PackedVector3Array()
+			var id := PackedInt32Array()
+			for j in deep:
+				var from := (tj + j) * w + ti
+				tv.append_array(v.slice(from, from + wide))
+				tn.append_array(nn.slice(from, from + wide))
+			for j in deep - 1:
+				for i in wide - 1:
+					var k := j * wide + i
+					id.append_array([k, k + 1, k + wide, k + 1, k + wide + 1, k + wide])
+			var a := []
+			a.resize(Mesh.ARRAY_MAX)
+			a[Mesh.ARRAY_VERTEX] = tv
+			a[Mesh.ARRAY_NORMAL] = tn
+			a[Mesh.ARRAY_INDEX] = id
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			mesh.surface_set_material(0, m)
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
 	var hs := HeightMapShape3D.new()
 	hs.map_width = w
 	hs.map_depth = n
@@ -384,7 +400,17 @@ func _forest() -> void:
 	var variants: Array[Mesh] = [parts["fir_big_mid"], parts["fir_mid_mid"], parts["fir_small_mid"]]
 	variants.append_array(birches)
 	variants.append_array([parts["larch_fir_mid_mid"], parts["larch_fir_small_mid"]])
-	forest = TreeViews.new(variants)
+	var casters: Array[Mesh] = []
+	for n in ["fir_big", "fir_mid", "fir_small"]:
+		var thin: Mesh = meshes("res://assets/models/%s/%s_far.gltf" % [n, n])[0]
+		var sprays: Mesh = meshes("res://assets/models/%s/%s_low.gltf" % [n, n])[0]
+		casters.append(_caster([[thin.surface_get_arrays(0), thin.surface_get_material(0)], [sprays.surface_get_arrays(1), parts[n + "_mid"].surface_get_material(1)]]))
+	for b in birches:
+		var trunk: Array = b.surface_get_arrays(0)
+		trunk[Mesh.ARRAY_INDEX] = PackedInt32Array(range(14 * 9 * 6)) # the trunk is the first tube Birch makes: 14 joints, 9 sides
+		casters.append(_caster([[trunk, bark], [b.surface_get_arrays(1), leaf_mat]]))
+	casters.append_array([casters[1], casters[2]])
+	forest = TreeViews.new(variants, casters)
 	add_child(forest)
 	var young: Array[Mesh] = [Birch.grow(21, 1.7, bark, leaf_mat, 3, 4), Birch.grow(22, 2.6, bark, leaf_mat, 3, 4), Birch.grow(23, 1.2, bark, leaf_mat, 3, 4)]
 	var taken := {}
@@ -460,6 +486,14 @@ func _forest() -> void:
 		forest.plant(t, id, snowy)
 	forest.finish()
 
+## A tree that is never seen and only casts a shadow, for the trees further off
+func _caster(surfaces: Array) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	for s: Array in surfaces:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, s[0])
+		mesh.surface_set_material(mesh.get_surface_count() - 1, s[1])
+	return mesh
+
 func _leaf_mat(picture: String, sway: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/leaves.gdshader")
@@ -534,18 +568,28 @@ func _tree(parts: Dictionary, kind: String, p: Vector3, s: float) -> void:
 	needles.visibility_range_end = 9.0
 	needles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _many(mesh: Mesh, list: Array[Transform3D]) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = list.size()
-	for i in list.size():
-		mm.set_instance_transform(i, list[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mmi)
-	return mmi
+func _many(mesh: Mesh, list: Array[Transform3D], shadows := false) -> void:
+	var squares := {}
+	for t in list:
+		var key := Vector2i((Vector2(t.origin.x, t.origin.z) / PATCH).floor())
+		if not squares.has(key):
+			squares[key] = [] as Array[Transform3D]
+		squares[key].append(t)
+	for spots: Array[Transform3D] in squares.values():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = spots.size()
+		for i in spots.size():
+			mm.set_instance_transform(i, spots[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.extra_cull_margin = 0.6
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+		# The headless dummy renderer does not keep MultiMesh transforms.
+		if DisplayServer.get_name() == "headless":
+			mm.set_meta("planting", spots)
 
 func _props() -> void:
 	var M := "res://assets/models/%s/%s.gltf"
@@ -603,17 +647,8 @@ func _props() -> void:
 			for t in spots:
 				inner.append(Transform3D(t.basis.rotated(Vector3.UP, 1.91).scaled(Vector3.ONE * 0.74), t.origin))
 			var other: Mesh = young[(young.find(f) + 1) % young.size()]
-			_fern_patch(other, inner, false)
-		_fern_patch(f, spots, true)
-
-func _fern_patch(mesh: Mesh, spots: Array[Transform3D], shadows: bool) -> void:
-	var patch := _many(mesh, spots)
-	if shadows:
-		patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	patch.extra_cull_margin = 0.6
-	# The headless dummy renderer does not keep MultiMesh transforms.
-	if DisplayServer.get_name() == "headless":
-		patch.multimesh.set_meta("planting", spots)
+			_many(other, inner)
+		_many(f, spots, true)
 
 func _wreck() -> void:
 	add_child(preload("res://scripts/wreck.gd").new(self))
@@ -640,9 +675,8 @@ func _fire() -> void:
 	fire_light.light_color = Color("ff9240")
 	fire_light.omni_range = 22.0
 	fire_light.omni_attenuation = 1.7
-	fire_light.light_size = 0.18
 	fire_light.shadow_enabled = true
-	fire_light.shadow_blur = 1.5
+	fire_light.shadow_blur = 2.5
 	fire_light.light_volumetric_fog_energy = 1.6
 	fire_light.position = base + Vector3(0, 0.75, 0)
 	add_child(fire_light)

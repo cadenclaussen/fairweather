@@ -271,3 +271,19 @@
   - [x] It can be seen from the wreck and the meadow
   - [ ] The user says whether it looks right
 - **Solution**: Drawn in `godot/shaders/sky.gdshader`, at the direction `MOON` in `scripts/evening.gd`, which also turns the light, so the two always match. It is lit from where the sun is below the horizon. It does not move during the night. Checked in still pictures (`shots.sh night wide moon moon_close moon_fire`).
+
+### 25. Make the scene run faster near the wreck
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Bug
+- **Requested**: "yes", to Claude's proposal to measure what each part of the scene costs and fix the most expensive ones without changing how the forest looks
+- **Acceptance Criteria**:
+  - [x] The cost of each part is measured: trees about 11 ms of 35 (half of it their shadows), undergrowth 7, edge smoothing 5 to 7, screen-space shading 3, blurred sun shadows 2
+  - [x] The views near the wreck run faster. Best of four, old and new in turn, by day at 1600x900: camp 38.2 to 33.2 ms, grove 32.1 to 27.0, start 27.6 to 26.6. Chrome was using the graphics chip, so single runs varied a lot
+  - [x] The forest looks the same in pictures from before and after
+  - [x] Walking, tree and evening checks still pass
+  - [ ] The user says whether it feels smooth
+- **Failures**:
+  - Evenly blurred sun shadows saved 2 ms but made the shade by day dark and heavy. Put back.
+  - The test window opened full screen on some launches and at 1600x900 on others, so frame rates in earlier tasks may mix the two. `shots.gd` now sets the size and prints it.
+- **Solution**: The land, ferns and young birches are drawn in squares, so what is out of sight or out of reach of a shadow is skipped. Trees more than about 50 m away cast their shadow from a lighter copy that is never seen (`_caster()`, `FULL_SHADOW` in `tree_views.gd`). The fire's shadows have an even blur. Triangles near the camp fell from 25.7 to 15.8 million. Edges are smoothed with SMAA instead of MSAA, which saves about 5 ms more. The user left the choice to Claude ("do whatever you think would be best"). Turning the camera a quarter of a pixel at a time, SMAA changed the picture about 8% more a step, with slightly fewer pixels that jump. Distant grass is a little more speckled in still pictures.
+- **Still weak**: Not timed in full screen, as the game is played, and the change from full to light shadows was not watched while walking.
