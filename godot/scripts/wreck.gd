@@ -5,6 +5,7 @@ extends Node3D
 const WRECK := Vector2(-1.6, -2.8)
 const TAIL := Vector2(-9, 36)
 var world: Node3D
+var heli: Node3D # the cabin and what is fixed to it
 var snow := 0.0  # 0: frost only, as on Days 1 to 3. 1: snow on top, for after the storm on Day 4
 
 func _init(w: Node3D) -> void:
@@ -49,6 +50,7 @@ func _ready() -> void:
 	w.position = world.at(WRECK.x, WRECK.y, -0.62)
 	w.rotation = Vector3(0.09, 0.679, 0.05)
 	add_child(w)
+	heli = w
 	for c: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
 		_heli_part(c)
 		if c.name in ["hull", "slideL", "slideR", "doorL", "cabin", "skid_l", "blade_bent"]:

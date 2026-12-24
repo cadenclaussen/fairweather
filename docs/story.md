@@ -127,6 +127,7 @@ Written by Claude and agreed by the user, who changed the radio scene (2026-12-2
 **Night: the stars come out**
 
 9. **The cold.** The most beautiful sky so far, and the deadliest part of the day. The player keeps the fire going for both of them. Wolves howl far away but do not attack until Day 2.
+    - **The ration bar.** Wren finds the last one in the wreck and shares it with Tomas by the fire (agreed by the user, 2026-12-25). As built it comes soon after the fire is lit, because the cut line and the radio are not built.
 10. **The light.** Something blinks across the lake. Tomas says, "Leave it alone." Wren looks at the photo of Ines and wonders if it is her.
 11. **Sleep.** The player can now sleep by the fire, and the day ends.
 
@@ -166,7 +167,7 @@ Written by Claude and made official by the user (2026-12-24). The lookouts have 
 
 **Morning: glowing fog**
 1. **The fog.** The sun hits the lake and golden fog rolls over the meadow. Tomas: "Every clear morning, same time. Pilots hate it." This is the clue for the trap.
-2. **The elk.** An injured elk is somewhere in the fog. Wren follows its breathing and footsteps, and learns that sound changes near the cliff edge.
+2. **The elk.** An injured elk is somewhere in the fog. Wren tracks it by its footprints (user, 2026-12-25), and by its breathing and footsteps, and learns that sound changes near the cliff edge.
 3. **The kill.** He kills it with his knife. It should feel sad, not like a victory. It is the day's meal.
 
 **Midday: the crossing**

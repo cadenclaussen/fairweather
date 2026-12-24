@@ -1,19 +1,24 @@
 extends Node
 ## Day 1 as far as it is built (docs/story.md): find Tomas, fetch the medical kit from the tail, treat him,
-## gather wood, light a fire and keep it going through the cold (scripts/cold.gd).
+## gather wood, light a fire, keep it going through the cold (scripts/cold.gd) and share the last ration bar.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going"]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FETCH, SHARE, NIGHT}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going"]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
+const HUNGRY := 20.0 # seconds by the lit fire before Tomas thinks of food
+const MEAL := 0.4 # how much health half a ration bar gives back
+const SEAT := Vector2(3.1, 1.25) # where Wren sits to share it, between Tomas and the fire
 
 var world: Node3D
 var hud: CanvasLayer
 var player: CharacterBody3D
 var tomas: Node3D
 var kit: Node3D
+var ration: Node3D
+var hungry := 0.0 # seconds they have sat by the fire
 var step := FIND_TOMAS
 var things: Array[Dictionary] = []
 var focus := {}
@@ -38,15 +43,18 @@ func _ready() -> void:
 	tomas = world.tomas
 	kit = world.kit
 	tomas.set_treated(false)
+	ration = preload("res://scripts/ration.gd").new(world)
+	add_child(ration)
 	world.fire.clear()
 	world.evening.hold = world.evening.GOLD # the sun waits until he is treated
 	# where it is, what E does (nothing if empty), and what happens
 	things = [
 		{"at": func() -> Vector3: return tomas.global_position + Vector3.UP * 0.9, "label": _tomas_label, "act": _use_tomas},
 		{"at": func() -> Vector3: return kit.global_position + Vector3.UP * 0.1, "label": func() -> String: return "Take the medical kit" if kit.visible and step <= FIND_KIT else "", "act": _take_kit},
-		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "act": _use_fire}]
+		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "act": _use_fire},
+		{"at": func() -> Vector3: return ration.bar.global_position, "label": func() -> String: return "Take the ration bar" if ration.bar.visible else "", "act": _take_ration}]
 	for b: MeshInstance3D in world.wood.lying:
-		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step == WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
+		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step >= WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
 	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
 	cold = preload("res://scripts/cold.gd").new(world, hud)
 	cold.say = say
@@ -84,7 +92,9 @@ func _go(to: int) -> void:
 func _tomas_label() -> String:
 	if lines or speaking:
 		return "" # let them finish
-	return ["Check on Tomas", "Talk to Tomas", "Bandage his leg", "Talk to Tomas", "Talk to Tomas", "Talk to Tomas"][step]
+	if step == SHARE and world.fire.heat > 0.12:
+		return "Share the ration bar"
+	return {FIND_TOMAS: "Check on Tomas", BRING_KIT: "Bandage his leg"}.get(step, "Talk to Tomas")
 
 func _use_tomas() -> void:
 	match step:
@@ -107,11 +117,15 @@ func _use_tomas() -> void:
 			say("Tomas", "Dry branches. Look under the trees. %s should do it." % ["Five", "Four more", "Three more", "Two more", "One more"][world.wood.carried])
 		LIGHT:
 			say("Tomas", "That's plenty. Put it in the stones.")
-		WARM:
+		_:
 			if world.fire.heat <= 0.0:
 				say("Tomas", "Wren... the fire. I'm freezing.")
-			elif world.fire.fuel < 1.5:
+			elif world.fire.fuel < 1.5 and step != SHARE:
 				say("Tomas", "It's burning down. We need more wood.")
+			elif step == SHARE:
+				_share()
+			elif step == FETCH:
+				say("Tomas", "The ration bar. It'll be on the cabin floor somewhere.")
 			else:
 				say("Tomas", "I'm all right. Sit. Get warm.")
 
@@ -167,7 +181,7 @@ func _treat() -> void:
 
 func _take_branch(b: MeshInstance3D) -> void:
 	world.wood.take(b)
-	if step == WARM:
+	if step >= WARM:
 		if world.wood.carried == world.wood.FULL:
 			hud.aim("Take the wood back to the fire")
 		return
@@ -181,7 +195,7 @@ func _take_branch(b: MeshInstance3D) -> void:
 func _fire_label() -> String:
 	if step == LIGHT:
 		return "Light the fire"
-	if step != WARM or world.wood.carried == 0:
+	if step < WARM or world.wood.carried == 0:
 		return ""
 	if world.fire.heat <= 0.0:
 		return "Light the fire"
@@ -202,7 +216,7 @@ func _use_fire() -> void:
 ## Tomas watches the fire while Wren is near enough to hear him
 func _watch_fire() -> void:
 	var fire: Node3D = world.fire
-	if step != WARM or fire.catching:
+	if step < WARM or fire.catching or busy:
 		return
 	var state := 2 if fire.heat <= 0.0 else (1 if fire.fuel < 1.0 else 0)
 	if state > warned and not lines and not speaking and player.position.distance_to(fire.position) < 30.0:
@@ -210,6 +224,88 @@ func _watch_fire() -> void:
 		warned = state
 	elif state < warned:
 		warned = state
+
+## Once they have sat by the fire for a while, Tomas thinks of food
+func _get_hungry(dt: float) -> void:
+	if step != WARM or busy or lines or speaking or world.fire.heat < 0.5 or player.position.distance_to(tomas.position) > 9.0:
+		return
+	hungry += dt
+	if hungry < HUNGRY:
+		return
+	say("Tomas", "When did you last eat?")
+	say("Wren", "Before we took off.")
+	if ration.bar.visible:
+		say("Tomas", "There was a ration bar in the cabin. See if it's still there.")
+		_go(FETCH)
+	else:
+		say("Wren", "I found a ration bar in the cabin.") # he took it before
+		_go(SHARE)
+
+func _take_ration() -> void:
+	ration.bar.visible = false
+	say("Wren", "One ration bar. That's all there is.")
+	if step == FETCH:
+		_go(SHARE)
+
+func _said() -> void:
+	while lines or speaking:
+		await get_tree().process_frame
+
+## Turns the view to look at this
+func _turn(at: Vector3, seconds: float) -> void:
+	var to: Vector3 = at - player.cam.global_position
+	var yaw := player.rotation.y + angle_difference(player.rotation.y, atan2(-to.x, -to.z))
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(player, "rotation:y", yaw, seconds)
+	t.tween_property(player.cam, "rotation:x", atan2(to.y, Vector2(to.x, to.z).length()), seconds)
+	await t.finished
+
+## They share the last ration bar: he sits down, breaks it, gives Tomas half and eats the other half looking into the fire
+func _share() -> void:
+	busy = true
+	player.held = true
+	hud.cutscene(true)
+	await hud.fade(1.0, 0.7)
+	world.wood.aside = true
+	player.position = world.at(SEAT.x, SEAT.y, 0.03)
+	player.velocity = Vector3.ZERO
+	player._crouch(true) # he stands up by himself afterwards
+	await get_tree().create_timer(0.6).timeout
+	var face: Vector3 = tomas.global_position + Vector3.UP * 0.68
+	var flames: Vector3 = world.fire.global_position + Vector3.UP * 0.25
+	await _turn(face, 0.05)
+	ration.hold(ration.WHOLE)
+	hud.fade(0.0, 0.9)
+	await get_tree().create_timer(1.2).timeout
+	say("Wren", "Here. Half each.")
+	await get_tree().create_timer(0.6).timeout
+	await ration.lower()
+	ration.hold(ration.HALF)
+	await ration.offer()
+	await _said()
+	say("Tomas", "You did all the work. Take the bigger half.")
+	await _said()
+	say("Wren", "They're the same.")
+	ration.lower()
+	await _turn(flames, 1.8) # he takes it while the view is on the fire
+	ration.give(tomas)
+	await _said()
+	ration.hold(ration.HALF)
+	await get_tree().create_timer(1.6).timeout
+	await ration.bite()
+	await get_tree().create_timer(0.9).timeout
+	await ration.bite()
+	await _turn(face, 1.6)
+	say("Tomas", "That's the last of the food.")
+	say("Wren", "What about tomorrow?")
+	say("Tomas", "Tomorrow I'll teach you to set a snare.")
+	await _said()
+	hud.cutscene(false)
+	world.wood.aside = false
+	player.held = false
+	busy = false
+	cold.food += MEAL # the health bar is back on screen, so he sees it rise
+	_go(NIGHT)
 
 ## He dies of cold, or in the fire, and Day 1 starts again (docs/story.md)
 func _die() -> void:
@@ -257,7 +353,7 @@ func _light_fire() -> void:
 	hud.cutscene(false)
 	player.held = false
 	busy = false
-	if step == WARM:
+	if step >= WARM:
 		return # it had gone out
 	_go(WARM)
 	say("Tomas", "There it is. Come in close.")
@@ -272,6 +368,7 @@ func _process(dt: float) -> void:
 	_burns(dt)
 	_speak(dt)
 	_watch_fire()
+	_get_hungry(dt)
 	cold.paused = busy
 	if cold.health <= 0.0 and not busy:
 		_die()

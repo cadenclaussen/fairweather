@@ -18,6 +18,7 @@ var arms: Node3D
 var spots: Array[Vector2] = []
 var stones: Array[Array] = [] # every rock: from the world into its mesh, and the box round it
 var look_again := 0.0
+var aside := false # put down, during a scene that needs his hands
 var shiver := 0.0 # his hands shake in the cold
 var sway := 0.0
 var breath := 0.0
@@ -146,22 +147,8 @@ func _bundle() -> void:
 		s.transform = Transform3D(b, row - b * box.get_center())
 		load_of.add_child(s)
 		sticks.append(s)
-	arms = preload("res://scripts/roll_body.gd").new()
+	arms = preload("res://scripts/arms.gd").new()
 	load_of.add_child(arms)
-	arms.visible = true
-	for m in arms.legs:
-		m.visible = false
-	for m in arms.arms:
-		m.visible = not str(m.name).begins_with("jacket") # it tears in this pose
-		var glove := StandardMaterial3D.new()
-		glove.albedo_color = Color(0.30, 0.21, 0.15)
-		glove.albedo_texture = load("res://assets/textures/brown_leather/brown_leather_diffuse.jpg")
-		glove.normal_enabled = true
-		glove.normal_texture = load("res://assets/textures/brown_leather/brown_leather_nor_gl.jpg")
-		glove.roughness = 0.8
-		glove.uv1_triplanar = true
-		glove.uv1_scale = Vector3.ONE * 7.0
-		m.material_override = glove
 	# the wood lies across his forearms and in his palms, with the fingers curled up round the front.
 	# The two arms are not alike: a perfect mirror image looks like a robot.
 	for i in 2:
@@ -172,73 +159,9 @@ func _bundle() -> void:
 		var elbow := Vector3(-0.30, -0.20, 0.36) if left else Vector3(0.29, -0.17, 0.40)
 		var fingers := Vector3(0.17, 0.18, -1.0).normalized() if left else Vector3(-0.14, 0.22, -1.0).normalized()
 		var back := Vector3(-0.12, -1.0, -0.1).normalized() if left else Vector3(0.10, -1.0, -0.1).normalized()
-		_sleeve(wrist + (elbow - wrist).normalized() * -0.028, elbow)
+		arms.sleeve(wrist + (elbow - wrist).normalized() * -0.028, elbow)
 		arms._arm(side, s, elbow + Vector3(0, 0, 0.12), wrist, fingers, back)
-		_grip(side, s, fingers, -back, 0.90 if left else 0.80)
-
-## Closes the hand round the wood, joint by joint, towards the palm. The little finger closes the most.
-func _grip(side: String, s: float, fingers: Vector3, palm: Vector3, tight: float) -> void:
-	var skel: Skeleton3D = arms.skel
-	var into := skel.global_basis.inverse() * load_of.global_basis
-	for f in range(1, 6):
-		var bends: Array = [0.92, -0.10, -0.05] if f == 1 else [0.46 + 0.025 * f, 0.62 + 0.02 * f, 0.32]
-		# read them all first: moving one joint carries the later ones with it
-		var joints: Array[int] = []
-		var poses: Array[Transform3D] = []
-		for j in range(1, 4):
-			var b: int = arms.bones.find("finger%d-%d%s" % [f, j, side])
-			joints.append(b)
-			poses.append(skel.get_bone_global_pose(b))
-		# each finger bends in its own plane, or neighbours lean into each other
-		var along := (poses[1].origin - poses[0].origin).normalized()
-		var axis := (into * (-fingers * s)).normalized() if f == 1 else along.cross(into * palm).normalized()
-		var bent := Transform3D.IDENTITY
-		for j in 3:
-			var about := axis
-			if f == 1 and j == 0:
-				about = (into * (palm * -s + fingers * s * 0.75)).normalized() # the thumb opens out to the side, away from the fingers
-			var turn := Basis(about, bends[j] * tight)
-			var at := bent * poses[j].origin
-			bent = Transform3D(turn, at - turn * at) * bent
-			skel.set_bone_global_pose(joints[j], bent * poses[j])
-
-## A coat sleeve from the wrist back to the elbow, with a few folds
-func _sleeve(wrist: Vector3, elbow: Vector3) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings := 26
-	var sides := 20
-	for i in rings + 1:
-		var t := i / float(rings)
-		# a cuff, and folds that slide round the arm
-		var wide := lerpf(0.040, 0.056, t) + (0.006 if t < 0.12 else 0.0) - (0.005 if i == 0 else 0.0)
-		for k in sides + 1:
-			var a := k * TAU / sides
-			var fold := (sin(t * 27.0 + sin(a + 0.6) * 2.6) * 0.0034 + sin(t * 49.0 - a * 2.0 + wrist.x * 30.0) * 0.0016) * smoothstep(0.12, 0.3, t)
-			st.set_uv(Vector2(k / float(sides), t * 2.0))
-			st.set_smooth_group(0)
-			st.add_vertex(Vector3(cos(a), sin(a), 0.0) * (wide + fold) + Vector3(0, -sin(t * PI) * 0.012, t * wrist.distance_to(elbow)))
-	for i in rings:
-		for k in sides:
-			var n := i * (sides + 1) + k
-			for j: int in [n, n + 1, n + sides + 1, n + 1, n + sides + 2, n + sides + 1]:
-				st.add_index(j)
-	st.generate_normals()
-	st.generate_tangents()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.085, 0.105, 0.135)
-	m.roughness = 0.95
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.normal_enabled = true
-	m.normal_scale = 0.5
-	m.normal_texture = load("res://assets/textures/curly_teddy_natural/curly_teddy_natural_nor_gl.jpg")
-	m.uv1_scale = Vector3(3, 3, 1)
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.transform = Transform3D(Basis.looking_at(wrist - elbow), wrist)
-	load_of.add_child(mi)
+		arms.grip(side, s, fingers, -back, 0.90 if left else 0.80)
 
 func _process(dt: float) -> void:
 	look_again -= dt
@@ -248,7 +171,7 @@ func _process(dt: float) -> void:
 	if not sticks:
 		return
 	var p: CharacterBody3D = world.player
-	load_of.visible = carried > 0 and p.rolling <= 0.0
+	load_of.visible = carried > 0 and p.rolling <= 0.0 and not aside
 	# the load lags behind when he turns, rocks as he walks, and dips when he bends for another branch
 	var look := Vector2(p.rotation.y, p.cam.rotation.x)
 	var turned := Vector2(angle_difference(looked.x, look.x), look.y - looked.y)

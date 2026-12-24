@@ -333,3 +333,21 @@
   - Tomas's breath was a round ball in front of his face. It now leaves his mouth and spreads unevenly.
 - **Solution**: Rules and numbers are in `survival.md`. `godot/scripts/cold.gd` holds warmth and health, `breath.gd` the breath, `shaders/frost.gdshader` the frost, and `fire.gd` burns down its fuel. `cold_check.gd` checks all the rules, `day_one_check.gd` still plays Day 1 through, and starting again after freezing was checked in the real scene. With the first frost and breath a frame took 0.2 to 1.0 ms longer (17 ms at 1600x900 at sunset). The new frost costs no more: at most 0.8 ms.
 - **Still weak**: Seen only in still pictures, not in motion. The balance is only tried by scripts. No sound. Night has no end yet, so the fire can only be kept going. Tomas does not weaken without a fire. The dialogue is Claude's.
+
+### 32. The ration bar on Day 1
+- **Status**: IN_PROGRESS (made, waiting for the user to play it)
+- **Type**: Feature
+- **Requested**: The user questioned berries as food, since hunting is planned. Claude proposed no berries, a ration bar on Day 1, snares from Day 2 and the elk on Day 3. The user: "yeah also track elk day 3 by footprints as well". The plan is in `survival.md`; this task is only the ration bar.
+- **Acceptance Criteria**:
+  - [x] Tomas mentions food some time after the fire is lit, and the bar can be found in the wreck's cabin, by night too
+  - [x] Taking it before he mentions it works as well
+  - [x] It can only be shared by a burning fire, in a short scene, and the player gets control back
+  - [x] It gives back some health, once
+  - [x] The hand and the bar look natural in pictures
+  - [x] The fire can still be fed at every step after it is lit
+  - [x] Day 1 still plays through from start to end by the script
+  - [ ] The user plays it and says whether it feels right
+- **Failures**:
+  - The first hand held the bar on an open palm and looked like a claw. The fingers and thumb now close round it.
+- **Solution**: `godot/scripts/ration.gd` makes the bar, the hand and Tomas's half. The scene, about 30 seconds, is `_share()` in `day_one.gd`, with three new steps after `WARM`. `scripts/arms.gd` holds the gloves and sleeves, now shared with the branches. `cold.gd` gives health back from `food`. `day_one_check.gd` plays it all, and `tools/ration_shots.sh` takes a picture every second. The cold, branch, evening, crouch and roll checks still pass.
+- **Still weak**: Only seen in still pictures. No sound: the bar does not snap or rustle. Breaking it happens below the view, and Tomas holds his half but is not seen to eat it. The dialogue is Claude's.

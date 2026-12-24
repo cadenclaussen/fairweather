@@ -48,6 +48,7 @@ var noise_tex: ImageTexture
 var player: CharacterBody3D
 var tomas: Node3D
 var kit: Node3D # the medical kit
+var wreck: Node3D
 var day_one: Node
 var clock := 0.0
 var env: Environment
@@ -693,7 +694,8 @@ func _props() -> void:
 		_many(f, spots, true)
 
 func _wreck() -> void:
-	add_child(preload("res://scripts/wreck.gd").new(self))
+	wreck = preload("res://scripts/wreck.gd").new(self)
+	add_child(wreck)
 
 func _fire() -> void:
 	fire = preload("res://scripts/fire.gd").new(self)

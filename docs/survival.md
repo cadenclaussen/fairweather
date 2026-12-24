@@ -28,7 +28,7 @@ As built in the prototype, which does not follow this yet:
 ## The body
 
 - The health bar stays on screen, because it is useful to track (user, 2026-12-24).
-- Only eating gives health back. Sitting by the fire does not (user, 2026-12-25). There is no food in the Godot game yet, so lost health stays lost for now. The HTML prototype still heals him while he is warm and fed.
+- Only eating gives health back. Sitting by the fire does not (user, 2026-12-25). The only food in the Godot game so far is the ration bar on Day 1. The HTML prototype still heals him while he is warm and fed.
 - Warmth, food and stamina have no bars. Signs replace them (suggested by Claude, agreed by the user, 2026-12-24):
 
 | | Starting | Getting bad | Critical |
@@ -49,7 +49,7 @@ As built in Godot (`godot/scripts/cold.gd`), warmth and health only. The numbers
 - Wren speaks once at each stage. The cold waits during cutscenes.
 - Standing in the flames burns away all his health in 4 seconds in a full fire, slower in a small one, and Tomas shouts at him. Rolling through burns him for a moment too (asked for by the user, 2026-12-25; the numbers are Claude's).
 - When health runs out the screen goes dark and Day 1 starts again (`story.md`).
-- Not built: sounds, food, stamina, and Tomas weakening without a fire.
+- Not built: sounds, hunger, stamina, and Tomas weakening without a fire.
 
 As built in the prototype:
 
@@ -73,6 +73,18 @@ As built in Godot: five branches light the fire in the ring of stones by Tomas, 
 - Under about three branches the fire shrinks, and gives less warmth and light. Tomas calls out when it is low and when it is out.
 - E puts wood on while it burns or glows. Once it is out, any number of branches lights it again.
 - Burnt branches turn up again under other trees, where the player is not looking, so the wood never runs out.
+
+## Food
+
+Proposed by Claude and agreed by the user (2026-12-25), who questioned berries: if hunting is coming, food from a bush takes away the reason to hunt.
+
+- There are no berries in the Godot game. They were only in the HTML prototype.
+- **Day 1, the ration bar:** Wren finds the last one in the wreck and shares it with Tomas by the fire. It gives back some health, once. There is nothing else to eat that night, so losing health matters.
+- **Day 2 onwards, snares:** he looks for hare tracks, sets a snare and comes back later. The hare is cooked on the fire. The first snare always catches something, so that a hurt player is never left with no way to heal. After that, where it is set decides.
+- **Day 3, the elk:** one big hunt, not repeated. He tracks it through the fog by its footprints (added by the user) and by sound. It could feed them through Day 4.
+- Hunger is about one real meal a day. It is not a bar to keep topping up.
+
+As built in Godot, the ration bar only. The numbers are Claude's: Tomas thinks of food after 20 seconds together by the lit fire, and half a bar gives back 40% health.
 
 ## Dangers
 

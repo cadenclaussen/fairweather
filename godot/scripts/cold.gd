@@ -1,7 +1,7 @@
 extends Node
 ## The cold (docs/survival.md). `warmth` and `health` run from 1 to 0. Warmth has no bar: breath, frost, shaking hands,
 ## pale colours and slow steps show it. The air cools as the sun goes down, and the fire warms whoever is beside it.
-## Warmth never gives health back: only food will (docs/survival.md).
+## Warmth never gives health back: only food does (`food`, docs/survival.md).
 
 # how low the sun is (evening.now), and how many seconds it takes from warm to frozen
 const AIR := [[0.25, INF], [0.40, 900.0], [0.56, 420.0], [0.72, 330.0], [1.0, 270.0]]
@@ -19,6 +19,7 @@ var world: Node3D
 var hud: CanvasLayer
 var warmth := 1.0
 var health := 1.0
+var food := 0.0 # health still to come from what he has eaten
 var burning := 0.0 # how hard the fire is burning him now
 var glow := 0.0
 var singed := 0.0
@@ -71,6 +72,9 @@ func _process(dt: float) -> void:
 		health = maxf(0.0, health - dt / BURNING * maxf(burning, 0.35))
 		burnt = true
 	if not paused:
+		var gain := minf(food, dt * 0.12)
+		food -= gain
+		health = minf(1.0, health + gain)
 		var near := by_fire()
 		warmth = clampf(warmth + dt * (near / THAW - chill() * (1.0 - near)), 0.0, 1.0)
 		if warmth <= 0.0:

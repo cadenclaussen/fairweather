@@ -82,6 +82,58 @@ func _gather() -> void:
 	if not await _walk([Vector2(4.6, 3.4), home]):
 		failures += 1
 
+## Tomas thinks of food, Wren finds the ration bar and they share it
+func _eat() -> void:
+	d.cold.health = 0.4
+	for i in 30 * 40:
+		if d.step != d.WARM:
+			break
+		await process_frame
+	_expect(d.step == d.FETCH, "Tomas thinks of food after a while by the fire")
+	await _listen()
+	_expect(await _walk([Vector2(4.2, 2.6), Vector2(1.2, 2.4), Vector2(0.4, -1.4)]), "the cabin can be reached")
+	var said: String = await _use(d.ration.bar.global_position)
+	_expect(said.contains("Take the ration bar") and d.step == d.SHARE and not d.ration.bar.visible, "E takes the ration bar (%s)" % said)
+	_expect(await _walk([Vector2(1.2, 2.4), Vector2(3.0, 2.2)]), "and back to Tomas")
+	await _listen()
+	w.wood.carry(2)
+	var fuel: float = w.fire.fuel
+	w.fire.fuel = 0.0
+	w.fire.set_heat(0.0)
+	await process_frame
+	await process_frame
+	await _listen() # Tomas calls out that it is out
+	said = await _use(w.tomas.global_position + Vector3.UP * 0.9)
+	_expect(said.contains("Talk") and d.step == d.SHARE and not d.busy, "it is not shared without a fire (%s)" % said)
+	await _listen()
+	w.fire.fuel = maxf(fuel, 4.0)
+	w.fire.set_heat(1.0)
+	said = await _use(w.tomas.global_position + Vector3.UP * 0.9)
+	_expect(said.contains("Share") and d.busy, "E shares it (%s)" % said)
+	var frames := 0
+	while d.busy:
+		await process_frame
+		frames += 1
+	_expect(d.step == d.NIGHT and not w.player.held and d.cold.health < 0.45, "control comes back after %.1f s" % (frames / 30.0))
+	_expect(d.ration.his != null and not d.ration.hand.visible, "Tomas holds his half")
+	for i in 30 * 6:
+		await process_frame
+	_expect(absf(d.cold.health - 0.8) < 0.01, "and it gives back health, once (%.2f)" % d.cold.health)
+	_expect(w.wood.carried == 2 and w.wood.load_of.visible, "he still has the wood he carried")
+	w.fire.fuel = 3.0
+	said = await _use(w.fire.global_position + Vector3.UP * 0.3)
+	_expect(said.contains("Put wood on"), "the fire can still be fed (%s)" % said)
+	await _listen()
+	# taking the bar before he mentions it
+	d.step = d.WARM
+	d.ration.bar.visible = false
+	d.hungry = 1000.0
+	w.fire.set_heat(1.0)
+	await process_frame
+	await process_frame
+	_expect(d.step == d.SHARE, "taking it before he mentions it works too")
+	await _listen()
+
 func _run() -> void:
 	w = load("res://scenes/wreck_day.tscn").instantiate()
 	root.add_child(w)
@@ -154,6 +206,7 @@ func _run() -> void:
 	_expect(not w.player.crouched and not w.player.held and w.player.position.distance_to(w.fire.position) > 1.0, "he stands up beside it")
 	w.evening._process(3600.0)
 	_expect(w.evening.now == 1.0, "and night comes")
+	await _eat()
 	# the other way round: the kit first
 	await _walk([Vector2(4.6, 3.4), Vector2(3.0, 2.2)])
 	await _listen()
