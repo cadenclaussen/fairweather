@@ -13,6 +13,7 @@ uniform sampler2D noise_t : filter_linear_mipmap, repeat_enable;
 uniform vec3 fire_at = vec3(0.0);
 uniform float snow_line = 185.0; // metres above the lake; the Day 4 storm can bring it down
 uniform float frost = 0.0;
+#include "last_light.gdshaderinc"
 uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; // where the meadow is, from scripts/meadow.gd
 uniform vec2 meadow_at;
 uniform float meadow_size = 260.0;
@@ -162,7 +163,9 @@ void fragment() {
 	SPECULAR = mix(0.25, 0.5, snow);
 	bump *= 1.0 - far;
 	bump = mix(mix(bump, rn * 1.5, rock), sn, snow);
-	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(normalize(wn) + bump), 0.0)).xyz);
+	vec3 lean_n = normalize(normalize(wn) + bump);
+	NORMAL = normalize((VIEW_MATRIX * vec4(lean_n, 0.0)).xyz);
+	EMISSION = last_light(ALBEDO, lean_n, wp.y);
 	// a few snow crystals catch the light close to the eye
 	float g = fract(sin(dot(floor(p * 260.0), vec2(12.9898, 78.233))) * 43758.5453);
 	ROUGHNESS = mix(ROUGHNESS, 0.12, step(0.9965, g) * snow * (1.0 - smoothstep(3.0, 9.0, dist)));

@@ -1,6 +1,6 @@
 extends Node3D
-## The realistic style test: the wreck in late autumn, by night (wreck_night.tscn) or on a golden afternoon (wreck_day.tscn).
-## Everything is placed by code. N switches between day and night.
+## The wreck in late autumn. wreck_day.tscn starts on a golden afternoon, and scripts/evening.gd moves the sun until night.
+## wreck_night.tscn starts at night. Everything is placed by code. N skips ahead: golden light, sunset, dusk, night, afternoon.
 ## The world is centred on the wreck. X is east and Z is south, in metres.
 
 const TEX := "res://assets/textures/%s/%s_%s.jpg"
@@ -31,6 +31,7 @@ const FIR_RADII := [0.135, 0.038, 0.038]
 const Birch := preload("res://scripts/birch.gd")
 
 @export var day := false
+var evening := preload("res://scripts/evening.gd").new()
 var valley_surface: PackedFloat32Array
 var near_h: PackedFloat32Array
 var val_h: PackedFloat32Array
@@ -73,8 +74,11 @@ func _ready() -> void:
 	_tomas()
 	_falling_leaves()
 	add_child(preload("res://scripts/undergrowth.gd").new(self))
-	if not day:
-		_cave_light()
+	evening.after_dark = _cave_light()
+	evening.grounds = [ground_mat, forest.mat] as Array[ShaderMaterial]
+	evening.set_process(not OS.get_cmdline_user_args().has("shots"))
+	evening.show_at(evening.AFTERNOON if day else evening.NIGHT)
+	add_child(evening)
 	# the 3D picture is drawn about 1600 wide and sharpened up to the screen, to stay smooth in full screen
 	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	get_viewport().scaling_3d_scale = clampf(1600.0 / get_window().size.x, 0.5, 1.0)
@@ -89,7 +93,7 @@ func _ready() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_N:
-		get_tree().change_scene_to_file("res://scenes/wreck_%s.tscn" % ("night" if day else "day"))
+		evening.skip()
 
 func _process(dt: float) -> void:
 	var eye := get_viewport().get_camera_3d()
@@ -148,35 +152,27 @@ func tex(n: String, k: String) -> Texture2D:
 	return load(TEX % [n, n, k])
 
 func _sky() -> void:
+	# what changes with the hour is set in scripts/evening.gd
 	var e := Environment.new()
 	var sm := ShaderMaterial.new()
-	sm.shader = load("res://shaders/%s_sky.gdshader" % ("day" if day else "night"))
+	sm.shader = load("res://shaders/sky.gdshader")
 	sm.set_shader_parameter("noise_t", noise_tex)
 	var s := Sky.new()
 	s.sky_material = sm
 	e.background_mode = Environment.BG_SKY
 	e.sky = s
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	e.ambient_light_sky_contribution = 0.35
 	e.ambient_light_color = Color("4a68b0")
-	e.ambient_light_energy = 0.16
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
-	e.tonemap_exposure = 1.5
 	e.glow_enabled = true
 	e.glow_intensity = 0.5
-	e.glow_bloom = 0.03
 	e.glow_hdr_threshold = 1.1
 	e.ssao_enabled = true
 	e.ssao_radius = 0.7
 	e.ssao_intensity = 2.2
 	e.fog_enabled = true
-	e.fog_light_color = Color("1c2c50")
-	e.fog_light_energy = 0.10
-	e.fog_density = 0.00055
 	e.fog_sky_affect = 0.0
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.006
-	e.volumetric_fog_albedo = Color("c8d4ea")
 	e.volumetric_fog_length = 48.0
 	e.volumetric_fog_ambient_inject = 0.05
 	var we := WorldEnvironment.new()
@@ -184,33 +180,14 @@ func _sky() -> void:
 	add_child(we)
 	env = e
 	moon = DirectionalLight3D.new()
-	moon.light_color = Color("a9c1ff")
-	moon.light_energy = 0.17
 	moon.light_angular_distance = 0.5
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 120.0
 	moon.shadow_blur = 1.2
-	moon.rotation = Vector3(deg_to_rad(-34), deg_to_rad(-52), 0)
 	add_child(moon)
-	if day:
-		# the moon's lamp becomes the low sun
-		moon.light_color = Color("ffdcb4")
-		moon.light_energy = 2.6
-		moon.basis = Basis.looking_at(-Vector3(-0.72, 0.40, -0.50))
-		e.ambient_light_sky_contribution = 1.0
-		e.ambient_light_energy = 0.75
-		e.tonemap_exposure = 1.0
-		e.glow_bloom = 0.01
-		e.fog_light_color = Color("c9b89c")
-		e.fog_light_energy = 0.6
-		e.fog_density = 0.00022
-		e.fog_sun_scatter = 0.12
-		e.volumetric_fog_density = 0.0022
-		e.adjustment_enabled = true
-		e.adjustment_contrast = 1.12
-		e.adjustment_saturation = 1.1
-		e.volumetric_fog_albedo = Color("ffe9cc")
-		e.volumetric_fog_anisotropy = 0.6
+	evening.env = e
+	evening.lamp = moon
+	evening.sky = sm
 
 func _land() -> void:
 	var m := ShaderMaterial.new()
@@ -222,7 +199,6 @@ func _land() -> void:
 	m.set_shader_parameter("leaf_h", tex("forest_leaves_03", "displacement"))
 	m.set_shader_parameter("noise_t", noise_tex)
 	m.set_shader_parameter("fire_at", Vector3(FIRE.x, 0, FIRE.y))
-	m.set_shader_parameter("frost", 0.06 if day else 0.2)
 	var low := val_h.duplicate()
 	for j in VAL_H:
 		for i in VAL_W:
@@ -708,7 +684,7 @@ func _tomas() -> void:
 	tomas.fire = at(FIRE.x, FIRE.y, 0.5)
 	add_child(tomas)
 
-func _cave_light() -> void:
+func _cave_light() -> MeshInstance3D:
 	var l := MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = 1.1
@@ -721,3 +697,4 @@ func _cave_light() -> void:
 	l.mesh = s
 	l.position = at(CAVE.x, CAVE.y, 7.0)
 	add_child(l)
+	return l

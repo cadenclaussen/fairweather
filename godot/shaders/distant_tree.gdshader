@@ -6,7 +6,10 @@ uniform sampler2D views : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 detail_center;
 uniform float block_size;
 uniform float detail_radius;
+#include "last_light.gdshaderinc"
 varying vec3 shade;
+varying vec3 lit_n;
+varying float high;
 
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
@@ -33,6 +36,8 @@ void vertex() {
 		VERTEX.y += (0.95 - st.y) * 20.0 * length(MODEL_MATRIX[1].xyz);
 		NORMAL = normalize(right * ((u - 0.5) * 0.85) + vec3(0.0, 0.85, 0.0) + normalize(eye) * 0.45);
 	}
+	lit_n = NORMAL;
+	high = VERTEX.y;
 	shade = vec3(INSTANCE_CUSTOM.y, INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.x);
 }
 
@@ -49,4 +54,5 @@ void fragment() {
 	ROUGHNESS = 0.86;
 	SPECULAR = 0.16;
 	BACKLIGHT = ALBEDO * 0.35;
+	EMISSION = last_light(ALBEDO, normalize(lit_n), high);
 }

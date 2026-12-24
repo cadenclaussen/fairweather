@@ -37,11 +37,12 @@ First-person survival game about five days stranded in the mountains, built in p
 
 ## Godot
 
-- `godot/` holds the Godot 4.8 game. `scenes/wreck_day.tscn` (opens first) and `scenes/wreck_night.tscn` are the realistic style test, both built by `scripts/wreck_night.gd`. N switches between them.
+- `godot/` holds the Godot 4.8 game. `scenes/wreck_day.tscn` (opens first) starts in the afternoon and `scenes/wreck_night.tscn` at night, both built by `scripts/wreck_night.gd`.
+- `scripts/evening.gd` moves the sun from afternoon to night and owns every light, haze and exposure value that changes with the hour. `now` runs from 0 to 1, and the sun waits at `hold` until the story raises it. N skips ahead. Check it with `scripts/evening_check.gd` (usage at its top).
 - The season is late autumn (`docs/world.md`): `scripts/birch.gd` grows the birches, `_grove()` decides where the forest is golden, `_woods()` how thick it is, `OPEN` lists the places with no trees (add new story places there), and `snow_line` in `shaders/ground.gdshader` sets where snow begins.
 - Grass, low plants, loose leaves and the meadow's flowers are `scripts/undergrowth.gd`. What grows where is `growth()` in `shaders/meadow.gdshaderinc`: its leaf patches must match `cover` in `ground.gdshader`, and it keeps the wreck and the fire clear.
 - Models and textures must be free (`docs/look.md`). List each source and licence in `godot/assets/CREDITS.md`.
-- `godot/tools/shots.sh` takes test pictures into `godot/shots/` and prints the frame rate, in a window on the laptop's own screen. `shots.sh heli` takes only the helicopter, `shots.sh day wide` takes the forest and lake by day, `shots.sh wide` by night, adding view names (`shots.sh day wide floor`) takes only those, and `shots.sh cost` shows what each effect costs. A rate of 145 means another window covered Godot's: ignore it.
+- `godot/tools/shots.sh` takes test pictures into `godot/shots/` and prints the frame rate, in a window on the laptop's own screen. `shots.sh heli` takes only the helicopter, `shots.sh day wide` takes the forest and lake by day, `shots.sh wide` by night, `gold`, `sunset` and `dusk` work like `day` and several hours can be taken in one run (it stops after 70 s: about 12 pictures), adding view names (`shots.sh day wide floor`) takes only those, and `shots.sh cost` shows what each effect costs. A rate of 145 means another window covered Godot's: ignore it.
 - `scripts/walk_check.gd` checks walking without a window (usage at its top). It takes about 2 seconds.
 - The crashed helicopter is `scripts/wreck.gd`, with models made by `tools/helicopter/crash.py` (README there). Tomas is `scripts/tomas.gd` and `tools/tomas/`.
 - `scripts/float_check.gd` prints how high each part of the wreck is above the ground (usage at its top). Run it after moving anything.

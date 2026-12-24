@@ -17,16 +17,6 @@
   - The radio could not be used until all waiting dialogue had finished. It now can.
 - **Solution**: `index.html` and `game.js`, with three.js. A scripted player went from the crash to the camp in headless Chrome, and the map and ending were checked in a separate run. Screenshots were looked at. Not checked: how the mouse feels, the sound, the frame rate and the difficulty.
 
-### 2. Docs in the style of Windborne
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested**: Look at the style of Windborne and how it structures its `.md` files, and do the same for this project. Add the context from this conversation to one of those files.
-- **Acceptance Criteria**:
-  - [x] `CLAUDE.md` and `docs/` follow Windborne's structure and rules
-  - [x] The conversation's context is in one file
-  - [x] The user's decisions are kept apart from Claude's suggestions
-- **Solution**: `CLAUDE.md` and seven docs. The conversation is in `prd.md`, "How the idea took shape". Docs were made only for systems that already exist.
-
 ### 3. Plan the game before building the world
 - **Status**: IN_PROGRESS
 - **Type**: Design
@@ -38,35 +28,6 @@
   - [x] Each of the five days is agreed scene by scene (`story.md`)
   - [x] The open questions that affect the world are answered (`world.md`)
   - [ ] The user says the plan is ready to build from
-
-### 4. Plan the map
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested**: "let's move to godot, then plan the map use artifacts"
-- **Acceptance Criteria**:
-  - [x] The move to Godot is recorded
-  - [x] A map of the valley, as an artifact, shows every place the story needs
-  - [x] The user agrees the layout, and it is written in `world.md`
-- **Solution**: https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY, with a copy in `docs/map/index.html`. The user had the meadow moved to the left. A script checked slopes on every route, that the ice is the only way across, and the sight lines.
-
-### 5. Style pictures
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested**: Four style pictures on the same artifact as the map: the lake at sunset, the meadow in fog, the night sky, and Tomas by the fire
-- **Acceptance Criteria**:
-  - [x] The four pictures are on the map's page
-  - [x] The user says what to keep or change (`look.md`)
-- **Solution**: Four low-poly pictures. The user asked for a realistic style instead (task 6).
-
-### 6. Try a more realistic art style
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested**: "can you try a more realistic art style"
-- **Acceptance Criteria**:
-  - [x] The same four moments are made in a more realistic style
-  - [x] They are beside the low-poly pictures on the map's page
-  - [x] The user chooses a style (`look.md`)
-- **Solution**: Four realistic pictures in `docs/map/look/`, beside the low-poly set on the map's page. The user chose "realistic fully".
 
 ### 7. Realistic test in Godot: the wreck at night
 - **Status**: IN_PROGRESS
@@ -285,3 +246,18 @@
   - [x] Everything needed to run both versions is committed and pushed
   - [x] No secrets or private email address in it
 - **Solution**: https://github.com/cadenclaussen/fairweather, branch `main`. Godot's cache (`godot/.godot/`) and the test pictures (`godot/shots/`) are left out, because both can be made again.
+
+### 23. A moving sun
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: The first step of Claude's plan for a playable first evening in Godot: golden afternoon, sunset, then stars, in one scene. The user answered the plan with "first, let's get it on github" (task 22)
+- **Acceptance Criteria**:
+  - [x] The afternoon turns into sunset, dusk and night in one scene, with no sudden jumps in light
+  - [x] The afternoon and the night look as they did (compared with pictures taken before)
+  - [x] The sun can wait for the story, as in `survival.md`
+  - [x] The frame rate stays where it was: a moving sun adds 0.2 to 0.5 ms a frame. Sunset and dusk are faster than the afternoon, because the sun's shadows are off
+  - [ ] The user says whether it looks right
+- **Failures**:
+  - The land turned black at golden hour and sunset. One sum in the new sky could give an impossible number, which spread into the light on the land.
+- **Solution**: `godot/scripts/evening.gd` and one sky, `shaders/sky.gdshader`, in place of the two old ones. The sun sinks into the lowest gap in the ridge, the valley falls into shade first, and the peaks facing the sunset keep a pink light (`last_light.gdshaderinc`). The light across the lake appears after dark. Checked with `evening_check.gd`, `walk_check.gd`, `tree_check.gd` and still pictures of five hours, not watched while playing.
+- **Still weak**: The fire is already burning in the afternoon, until the player can light it. Near the wreck the afternoon runs at 24 to 29 frames a second with Godot's editor open, the same as just before this change but lower than earlier tasks measured.

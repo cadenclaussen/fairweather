@@ -18,6 +18,8 @@ The user asked how every plot point can fit into the five days when a player may
 - The exact time is not shown, only the day. The player judges the time by the sky.
 - On Day 5 the helicopter's landing triggers the fog.
 
+As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes, a length chosen by Claude. The sun can already slow down and wait for a plot point, but there are no plot points yet, so nothing holds it.
+
 As built in the prototype, which does not follow this yet:
 
 - One hour in the game is 60 seconds. The game starts at 16:30 on Day 1, and dawn on Day 2 is 06:30.
