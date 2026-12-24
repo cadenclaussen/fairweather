@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## First-person walking: WASD to move, Shift to run, C to crouch or stand up, mouse to look, Esc to free the mouse.
+## First-person walking: WASD to move, Shift to run, hold C to crouch, mouse to look, Esc to free the mouse.
 
 const WALK := 1.9
 const RUN := 4.2
@@ -38,8 +38,6 @@ func _unhandled_input(e: InputEvent) -> void:
 		cam.rotation.x = clampf(cam.rotation.x - e.relative.y * 0.0022, -1.45, 1.45)
 	elif e is InputEventMouseButton and e.pressed and play:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_C and not held:
-		_crouch(not crouched)
 	elif e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -48,13 +46,16 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _crouch(on: bool) -> void:
 	if not on and test_move(global_transform, Vector3.UP * (TALL - LOW)):
-		return # no room to stand up here
+		return # no room to stand up here: he does as soon as there is
 	crouched = on
 	cap.height = LOW if on else TALL
 	shape.position.y = cap.height / 2.0
 
 func _physics_process(dt: float) -> void:
 	var k := func(a: Key) -> float: return 1.0 if Input.is_physical_key_pressed(a) else 0.0
+	var low := Input.is_physical_key_pressed(KEY_C)
+	if low != crouched and not held:
+		_crouch(low)
 	var dir := Vector3(k.call(KEY_D) - k.call(KEY_A), 0, k.call(KEY_S) - k.call(KEY_W))
 	dir = (global_basis * dir).normalized() * (CROUCH if crouched else (RUN if Input.is_physical_key_pressed(KEY_SHIFT) else WALK))
 	if held:

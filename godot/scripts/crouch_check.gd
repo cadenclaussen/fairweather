@@ -1,5 +1,5 @@
 extends SceneTree
-## Presses C to crouch and stand up, in the open and under a low roof, without a window:
+## Holds C to crouch and lets go to stand up, in the open and under a low roof, without a window:
 ##   Godot --headless --path godot --fixed-fps 60 -s scripts/crouch_check.gd -- shots
 var p: CharacterBody3D
 var failures := 0
@@ -27,10 +27,8 @@ func _wait(n: int) -> void:
 	for i in n:
 		await physics_frame
 
-func _press_c() -> void:
-	_key(KEY_C, true)
-	await _wait(2)
-	_key(KEY_C, false)
+func _c(on: bool) -> void:
+	_key(KEY_C, on)
 	await _wait(60)
 
 func _run() -> void:
@@ -39,8 +37,8 @@ func _run() -> void:
 	await physics_frame
 	p = w.player
 	await _wait(60)
-	await _press_c()
-	_expect(p.crouched and absf(p.cam.position.y - 1.01) < 0.03, "C crouches, eyes at %.2f m" % p.cam.position.y)
+	await _c(true)
+	_expect(p.crouched and absf(p.cam.position.y - 1.01) < 0.03, "holding C crouches, eyes at %.2f m" % p.cam.position.y)
 	_key(KEY_W, true)
 	_key(KEY_SHIFT, true)
 	await _wait(60)
@@ -58,14 +56,16 @@ func _run() -> void:
 	w.add_child(roof)
 	roof.global_position = p.global_position + Vector3.UP * 1.45
 	await _wait(5)
-	await _press_c()
+	await _c(false)
 	_expect(p.crouched, "he stays down under a low roof")
 	roof.queue_free()
-	await _wait(5)
-	await _press_c()
-	_expect(not p.crouched and absf(p.cam.position.y - 1.66) < 0.03, "C stands him up again, eyes at %.2f m" % p.cam.position.y)
+	await _wait(60)
+	_expect(not p.crouched and absf(p.cam.position.y - 1.66) < 0.03, "and stands up by himself once there is room, eyes at %.2f m" % p.cam.position.y)
+	await _c(true)
+	await _c(false)
+	_expect(not p.crouched, "letting go of C stands him up in the open")
 	p.held = true
-	await _press_c()
+	await _c(true)
 	_expect(not p.crouched, "C does nothing in a cutscene")
 	print("failures: ", failures)
 	quit(failures)

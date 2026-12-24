@@ -44,7 +44,7 @@ First-person survival game about five days stranded in the mountains, built in p
 - Grass, low plants, loose leaves and the meadow's flowers are `scripts/undergrowth.gd`. What grows where is `growth()` in `shaders/meadow.gdshaderinc`: its leaf patches must match `cover` in `ground.gdshader`, and it keeps the wreck and the fire clear.
 - Models and textures must be free (`docs/look.md`). List each source and licence in `godot/assets/CREDITS.md`.
 - `godot/tools/shots.sh` takes test pictures into `godot/shots/` and prints the frame rate, in a window on the laptop's own screen. `shots.sh heli` takes only the helicopter, `shots.sh day wide` takes the forest and lake by day, `shots.sh wide` by night, `gold`, `sunset` and `dusk` work like `day` and several hours can be taken in one run (it stops after 70 s: about 12 pictures), adding view names (`shots.sh day wide floor`) takes only those, and `shots.sh cost` shows what each effect costs. A rate of 145 means another window covered Godot's: ignore it.
-- `scripts/player.gd` is walking, running (Shift) and crouching (C). `scripts/crouch_check.gd` checks crouching (usage at its top).
+- `scripts/player.gd` is walking, running (Shift) and crouching (hold C). `scripts/crouch_check.gd` checks crouching (usage at its top).
 - `scripts/walk_check.gd` checks walking without a window (usage at its top). It takes about 2 seconds.
 - The crashed helicopter is `scripts/wreck.gd`, with models made by `tools/helicopter/crash.py` (README there). Tomas is `scripts/tomas.gd` and `tools/tomas/`.
 - `scripts/float_check.gd` prints how high each part of the wreck is above the ground (usage at its top). Run it after moving anything.

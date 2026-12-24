@@ -269,11 +269,11 @@
 ### 28. Crouch with C
 - **Status**: COMPLETED
 - **Type**: Feature
-- **Requested**: "allow the player to crouch by pressing c"
+- **Requested**: "allow the player to crouch by pressing c", then "change it to hold to crouch"
 - **Acceptance Criteria**:
-  - [x] C crouches, and C again stands up
+  - [x] Holding C crouches, and letting go stands up
   - [x] The view moves down and up smoothly
   - [x] The player is really lower (1.1 m instead of 1.75), and slower (1 m/s, no running)
-  - [x] He cannot stand up where there is no room
+  - [x] He stays down where there is no room to stand, and stands up once there is
   - [x] The story can still be played through
 - **Solution**: `_crouch()` in `godot/scripts/player.gd`. C does nothing in a cutscene. Checked with `scripts/crouch_check.gd` and `scripts/day_one_check.gd`. Only in the Godot game, not the HTML prototype. How it feels to play was not checked.
