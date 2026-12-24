@@ -1,16 +1,17 @@
 extends Node
 ## Day 1 as far as it is built (docs/story.md): find Tomas, fetch the medical kit from the tail, treat him,
-## gather wood, light a fire, keep it going through the cold (scripts/cold.gd) and share the last ration bar.
+## gather wood, light a fire, keep it going through the cold (scripts/cold.gd), find the cut fuel line, call for help,
+## and share the last ration bar.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FETCH, SHARE, NIGHT}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going"]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going"]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
-const HUNGRY := 20.0 # seconds by the lit fire before Tomas thinks of food
+const REST := 12.0 # seconds by the lit fire before Tomas thinks of fuel, and after the call before he thinks of food
 const MEAL := 0.4 # how much health half a ration bar gives back
-const SEAT := Vector2(3.1, 1.25) # where Wren sits to share it, between Tomas and the fire
+const SEAT := Vector2(3.1, 1.25) # where Wren sits in the scenes, between Tomas and the fire
 
 var world: Node3D
 var hud: CanvasLayer
@@ -18,7 +19,8 @@ var player: CharacterBody3D
 var tomas: Node3D
 var kit: Node3D
 var ration: Node3D
-var hungry := 0.0 # seconds they have sat by the fire
+var radio: Node3D
+var rested := 0.0 # seconds they have sat by the fire
 var step := FIND_TOMAS
 var things: Array[Dictionary] = []
 var focus := {}
@@ -52,7 +54,8 @@ func _ready() -> void:
 		{"at": func() -> Vector3: return tomas.global_position + Vector3.UP * 0.9, "label": _tomas_label, "act": _use_tomas},
 		{"at": func() -> Vector3: return kit.global_position + Vector3.UP * 0.1, "label": func() -> String: return "Take the medical kit" if kit.visible and step <= FIND_KIT else "", "act": _take_kit},
 		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "act": _use_fire},
-		{"at": func() -> Vector3: return ration.bar.global_position, "label": func() -> String: return "Take the ration bar" if ration.bar.visible else "", "act": _take_ration}]
+		{"at": func() -> Vector3: return ration.bar.global_position, "label": func() -> String: return "Take the ration bar" if ration.bar.visible else "", "act": _take_ration},
+		{"at": world.wreck.line.cut, "label": func() -> String: return "Look for fuel" if step == FUEL else "", "act": _find_cut}]
 	for b: MeshInstance3D in world.wood.lying:
 		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step >= WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
 	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
@@ -94,7 +97,7 @@ func _tomas_label() -> String:
 		return "" # let them finish
 	if step == SHARE and world.fire.heat > 0.12:
 		return "Share the ration bar"
-	return {FIND_TOMAS: "Check on Tomas", BRING_KIT: "Bandage his leg"}.get(step, "Talk to Tomas")
+	return {FIND_TOMAS: "Check on Tomas", BRING_KIT: "Bandage his leg", TELL: "Tell him about the fuel line", RADIO: "Try the radio"}.get(step, "Talk to Tomas")
 
 func _use_tomas() -> void:
 	match step:
@@ -118,12 +121,18 @@ func _use_tomas() -> void:
 		LIGHT:
 			say("Tomas", "That's plenty. Put it in the stones.")
 		_:
-			if world.fire.heat <= 0.0:
+			if step == TELL:
+				_tell()
+			elif world.fire.heat <= 0.0:
 				say("Tomas", "Wren... the fire. I'm freezing.")
-			elif world.fire.fuel < 1.5 and step != SHARE:
+			elif world.fire.fuel < 1.5 and step != SHARE and step != RADIO:
 				say("Tomas", "It's burning down. We need more wood.")
 			elif step == SHARE:
 				_share()
+			elif step == RADIO:
+				_call()
+			elif step == FUEL:
+				say("Tomas", "The fuel line. Behind the engine, where the tail tore off.")
 			elif step == FETCH:
 				say("Tomas", "The ration bar. It'll be on the cabin floor somewhere.")
 			else:
@@ -225,12 +234,18 @@ func _watch_fire() -> void:
 	elif state < warned:
 		warned = state
 
-## Once they have sat by the fire for a while, Tomas thinks of food
-func _get_hungry(dt: float) -> void:
-	if step != WARM or busy or lines or speaking or world.fire.heat < 0.5 or player.position.distance_to(tomas.position) > 9.0:
+## Once they have sat by the fire for a while, Tomas thinks of the fuel, and later of food
+func _rest(dt: float) -> void:
+	if not step in [WARM, HUNGRY] or busy or lines or speaking or world.fire.heat < 0.5 or player.position.distance_to(tomas.position) > 9.0:
 		return
-	hungry += dt
-	if hungry < HUNGRY:
+	rested += dt
+	if rested < REST:
+		return
+	rested = 0.0
+	if step == WARM:
+		say("Tomas", "There might be fuel left in the line. A little of that and wet wood would burn.")
+		say("Tomas", "Look behind the engine, where the tail tore off.")
+		_go(FUEL)
 		return
 	say("Tomas", "When did you last eat?")
 	say("Wren", "Before we took off.")
@@ -240,6 +255,113 @@ func _get_hungry(dt: float) -> void:
 	else:
 		say("Wren", "I found a ration bar in the cabin.") # he took it before
 		_go(SHARE)
+
+## He kneels where the tail tore off, and finds that the hose was cut
+func _find_cut() -> void:
+	busy = true
+	player.held = true
+	hud.cutscene(true)
+	world.wood.aside = true
+	player._crouch(true) # he stands up by himself afterwards
+	var line: Node3D = world.wreck.line
+	var end: Vector3 = line.cut()
+	var by: Vector3 = end + (line.way() * Vector3(1, 0, 1)).normalized() * 0.80
+	by = world.at(by.x, by.z, 0.03)
+	var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(player, "position", by, 1.3)
+	var wide: float = player.cam.fov
+	var to: Vector3 = end - (by + Vector3.UP * 1.01) # from where his eyes will be
+	var turn := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	turn.tween_property(player, "rotation:y", player.rotation.y + angle_difference(player.rotation.y, atan2(-to.x, -to.z)), 1.3)
+	turn.tween_property(player.cam, "rotation:x", atan2(to.y, Vector2(to.x, to.z).length()), 1.3)
+	await turn.finished
+	say("Wren", "Nothing left in it.")
+	await _said()
+	await _turn(end, 1.8, 24.0)
+	say("Wren", "Wait. Everything else is torn.")
+	say("Wren", "This is cut. Clean through.")
+	await _said()
+	await _turn(end, 0.9, wide)
+	_rise()
+	_go(TELL)
+
+func _tell() -> void:
+	say("Wren", "The fuel line's been cut.")
+	say("Tomas", "Torn, you mean.")
+	say("Wren", "Cut. With a blade.")
+	busy = true
+	player.held = true
+	hud.cutscene(true)
+	await _said()
+	var face: Vector3 = tomas.global_position + Vector3.UP * 0.74
+	var wide: float = player.cam.fov
+	_turn(face, 1.4, 30.0)
+	tomas.feel(tomas.SHOCKED)
+	await get_tree().create_timer(1.4).timeout
+	say("Tomas", "...No. No, I checked her myself.")
+	say("Wren", "Who would do that?")
+	await _said()
+	tomas.gaze = tomas.fire # he cannot look at him
+	await get_tree().create_timer(1.2).timeout
+	say("Tomas", "I don't know.")
+	await _said()
+	tomas.feel(tomas.WORN)
+	tomas.gaze = Vector3.ZERO
+	await _turn(face, 1.0, wide)
+	_rise()
+	say("Tomas", "I've got a radio in my coat. It's been static all day. Sit down, we'll try again.")
+	_go(RADIO)
+
+## Tomas calls for help. He knows the kind voice that answers: it is the man who paid him (docs/story.md).
+func _call() -> void:
+	await _sit(func() -> void:
+		radio = preload("res://scripts/hand_radio.gd").new()
+		add_child(radio)
+		radio.position = world.at(2.42, 0.98, 0.0)
+		radio.rotation = Vector3(-0.12, atan2(SEAT.x - 2.42, SEAT.y - 0.98), 0.04))
+	var face: Vector3 = tomas.global_position + Vector3.UP * 0.74
+	var set_at: Vector3 = radio.global_position + Vector3.UP * 0.13
+	var wide: float = player.cam.fov
+	tomas.gaze = set_at
+	await get_tree().create_timer(0.8).timeout
+	say("Tomas", "Mayday, mayday. Helicopter down in the valley. Can anyone hear me?")
+	await _said()
+	_turn(set_at, 1.6, 20.0)
+	await get_tree().create_timer(2.4).timeout
+	say("Radio", "...hear you. We hear you. Thank God.")
+	say("Radio", "Are you hurt?")
+	await get_tree().create_timer(3.4).timeout
+	tomas.feel(tomas.SHOCKED) # he knows that voice
+	await _turn(face, 1.6, 34.0)
+	await _said()
+	await get_tree().create_timer(1.0).timeout
+	say("Tomas", "...My leg's broken.")
+	await _said()
+	tomas.feel(tomas.WORN)
+	say("Radio", "There's a storm over the pass. Nobody can fly through it.")
+	say("Radio", "It'll be five days. Stay warm. Stay with the wreck.")
+	say("Radio", "We'll come for you. I promise.")
+	say("Radio", "Are there any other survivors?")
+	await _said()
+	tomas.gaze = player.cam.global_position # he looks at Wren
+	_turn(face, 3.0, 26.0)
+	await get_tree().create_timer(3.4).timeout
+	say("Tomas", "No.")
+	await _said()
+	say("Radio", "Understood. Five days.")
+	await _said()
+	world.evening.hold = world.evening.NIGHT
+	await _turn(face, 1.6, wide)
+	say("Wren", "Why did you say no?")
+	say("Tomas", "You're not on my list, remember? I'd lose my license.")
+	await _said()
+	tomas.gaze = tomas.fire
+	say("Wren", "We just crashed, Tomas.")
+	await _said()
+	await get_tree().create_timer(1.6).timeout
+	tomas.gaze = Vector3.ZERO
+	_rise()
+	_go(HUNGRY)
 
 func _take_ration() -> void:
 	ration.bar.visible = false
@@ -251,17 +373,8 @@ func _said() -> void:
 	while lines or speaking:
 		await get_tree().process_frame
 
-## Turns the view to look at this
-func _turn(at: Vector3, seconds: float) -> void:
-	var to: Vector3 = at - player.cam.global_position
-	var yaw := player.rotation.y + angle_difference(player.rotation.y, atan2(-to.x, -to.z))
-	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(player, "rotation:y", yaw, seconds)
-	t.tween_property(player.cam, "rotation:x", atan2(to.y, Vector2(to.x, to.z).length()), seconds)
-	await t.finished
-
-## They share the last ration bar: he sits down, breaks it, gives Tomas half and eats the other half looking into the fire
-func _share() -> void:
+## The screen goes dark for a moment, and he is sitting by the fire with Tomas. `change` is done in the dark.
+func _sit(change := Callable()) -> void:
 	busy = true
 	player.held = true
 	hud.cutscene(true)
@@ -270,12 +383,35 @@ func _share() -> void:
 	player.position = world.at(SEAT.x, SEAT.y, 0.03)
 	player.velocity = Vector3.ZERO
 	player._crouch(true) # he stands up by himself afterwards
+	if change:
+		change.call()
 	await get_tree().create_timer(0.6).timeout
+	await _turn(tomas.global_position + Vector3.UP * 0.68, 0.05)
+	hud.fade(0.0, 0.9)
+
+## The scene is over, and the player goes on
+func _rise() -> void:
+	hud.cutscene(false)
+	world.wood.aside = false
+	player.held = false
+	busy = false
+
+## Turns the view to look at this, and zooms in or out if `fov` is given
+func _turn(at: Vector3, seconds: float, fov := 0.0) -> void:
+	var to: Vector3 = at - player.cam.global_position
+	var yaw := player.rotation.y + angle_difference(player.rotation.y, atan2(-to.x, -to.z))
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(player, "rotation:y", yaw, seconds)
+	t.tween_property(player.cam, "rotation:x", atan2(to.y, Vector2(to.x, to.z).length()), seconds)
+	if fov:
+		t.tween_property(player.cam, "fov", fov, seconds)
+	await t.finished
+
+## They share the last ration bar: he sits down, breaks it, gives Tomas half and eats the other half looking into the fire
+func _share() -> void:
+	await _sit(func() -> void: ration.hold(ration.WHOLE))
 	var face: Vector3 = tomas.global_position + Vector3.UP * 0.68
 	var flames: Vector3 = world.fire.global_position + Vector3.UP * 0.25
-	await _turn(face, 0.05)
-	ration.hold(ration.WHOLE)
-	hud.fade(0.0, 0.9)
 	await get_tree().create_timer(1.2).timeout
 	say("Wren", "Here. Half each.")
 	await get_tree().create_timer(0.6).timeout
@@ -300,10 +436,7 @@ func _share() -> void:
 	say("Wren", "What about tomorrow?")
 	say("Tomas", "Tomorrow I'll teach you to set a snare.")
 	await _said()
-	hud.cutscene(false)
-	world.wood.aside = false
-	player.held = false
-	busy = false
+	_rise()
 	cold.food += MEAL # the health bar is back on screen, so he sees it rise
 	_go(NIGHT)
 
@@ -358,7 +491,7 @@ func _light_fire() -> void:
 	_go(WARM)
 	say("Tomas", "There it is. Come in close.")
 	say("Tomas", "It won't last the night on that. Bring more when you're warm.")
-	world.evening.hold = world.evening.NIGHT
+	world.evening.hold = world.evening.DUSK # and waits there until they have called for help
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E and focus and not busy:
@@ -368,7 +501,7 @@ func _process(dt: float) -> void:
 	_burns(dt)
 	_speak(dt)
 	_watch_fire()
-	_get_hungry(dt)
+	_rest(dt)
 	cold.paused = busy
 	if cold.health <= 0.0 and not busy:
 		_die()
@@ -391,6 +524,8 @@ func _speak(dt: float) -> void:
 		speaking = false
 		hud.says("", "")
 		tomas.talking = false
+		if radio:
+			radio.voice = false
 		line_left = 0.35 # a short pause between lines
 	elif lines:
 		speaking = true
@@ -398,4 +533,6 @@ func _speak(dt: float) -> void:
 		saying = l
 		hud.says(l[0], l[1])
 		tomas.talking = l[0] == "Tomas"
+		if radio:
+			radio.voice = l[0] == "Radio"
 		line_left = 1.5 + l[1].length() * 0.055

@@ -18,7 +18,7 @@ The user asked how every plot point can fit into the five days when a player may
 - The exact time is not shown, only the day. The player judges the time by the sky.
 - On Day 5 the helicopter's landing triggers the fog.
 
-As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes. Claude chose the length, and the user played it and found the speed all right (2026-12-24). It waits at golden light until Tomas is treated, and at sunset until the fire is lit. The later plot points of the day are not built, so after that nothing holds it.
+As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes. Claude chose the length, and the user played it and found the speed all right (2026-12-24). It waits at golden light until Tomas is treated, at sunset until the fire is lit, and at dusk until the radio call is over. After that it runs on to full night.
 
 As built in the prototype, which does not follow this yet:
 
@@ -84,7 +84,7 @@ Proposed by Claude and agreed by the user (2026-12-25), who questioned berries: 
 - **Day 3, the elk:** one big hunt, not repeated. He tracks it through the fog by its footprints (added by the user) and by sound. It could feed them through Day 4.
 - Hunger is about one real meal a day. It is not a bar to keep topping up.
 
-As built in Godot, the ration bar only. The numbers are Claude's: Tomas thinks of food after 20 seconds together by the lit fire, and half a bar gives back 40% health.
+As built in Godot, the ration bar only. The numbers are Claude's: Tomas thinks of food after 12 seconds together by the lit fire, once the radio call is over, and half a bar gives back 40% health.
 
 ## Dangers
 

@@ -124,10 +124,12 @@ Written by Claude and agreed by the user, who changed the radio scene (2026-12-2
     >
     > **Tomas:** ...Get some sleep.
 
+    As built, Tomas has a hand radio in his coat, and "...Get some sleep" is left out until sleeping is built, because the ration bar comes next.
+
 **Night: the stars come out**
 
 9. **The cold.** The most beautiful sky so far, and the deadliest part of the day. The player keeps the fire going for both of them. Wolves howl far away but do not attack until Day 2.
-    - **The ration bar.** Wren finds the last one in the wreck and shares it with Tomas by the fire (agreed by the user, 2026-12-25). As built it comes soon after the fire is lit, because the cut line and the radio are not built.
+    - **The ration bar.** Wren finds the last one in the wreck and shares it with Tomas by the fire (agreed by the user, 2026-12-25). It comes after the radio call.
 10. **The light.** Something blinks across the lake. Tomas says, "Leave it alone." Wren looks at the photo of Ines and wonders if it is her.
 11. **Sleep.** The player can now sleep by the fire, and the day ends.
 

@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The few words on screen: what E does, what people say, and the goal, which fades away again.
 
-const NAMES := {"Wren": Color("d8dfe8"), "Tomas": Color("ffc26b")}
+const NAMES := {"Wren": Color("d8dfe8"), "Tomas": Color("ffc26b"), "Radio": Color("9fd6c0")}
 var prompt := Label.new()
 var speech := RichTextLabel.new()
 var goal := Label.new()

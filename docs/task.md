@@ -351,3 +351,34 @@
   - The first hand held the bar on an open palm and looked like a claw. The fingers and thumb now close round it.
 - **Solution**: `godot/scripts/ration.gd` makes the bar, the hand and Tomas's half. The scene, about 30 seconds, is `_share()` in `day_one.gd`, with three new steps after `WARM`. `scripts/arms.gd` holds the gloves and sleeves, now shared with the branches. `cold.gd` gives health back from `food`. `day_one_check.gd` plays it all, and `tools/ration_shots.sh` takes a picture every second. The cold, branch, evening, crouch and roll checks still pass.
 - **Still weak**: Only seen in still pictures. No sound: the bar does not snap or rustle. Breaking it happens below the view, and Tomas holds his half but is not seen to eat it. The dialogue is Claude's.
+
+### 33. The cut fuel line and the radio call
+- **Status**: IN_PROGRESS (made, waiting for the user to play it)
+- **Type**: Feature
+- **Requested**: "yeah", to Claude's proposal: the cut fuel line and the radio call from `story.md` (Day 1, scenes 7 and 8), with the ration bar moved to after the call.
+- **Acceptance Criteria**:
+  - [x] After the fire is lit Tomas asks Wren to look for fuel, and a hose cut clean through can be found where the tail tore off
+  - [x] The cut looks different from the torn wires round it
+  - [x] Tomas is shocked when he is told
+  - [x] The radio call plays as in `story.md`: the kind voice, the storm, five days, "Are there any other survivors?", the look at Wren, and "No."
+  - [x] The sky waits at dusk until the call is over, and then night falls
+  - [x] The ration bar comes after the call
+  - [x] The fire can be fed at every step, and the player always gets control back
+  - [x] Day 1 still plays through from start to end by the script
+  - [ ] The user plays it and says whether it feels right
+- **Failures**:
+  - The hose first looked like chrome with holes in it: `wreck.gd` paints everything under the wreck like the hull. It is now attached after that.
+  - The radio could not be seen among the leaves. It is paler, and the view moves in on it.
+- **Solution**: Four new steps in `day_one.gd` between `WARM` and the ration bar. `fuel_line.gd` makes the hose, with a bright flat end and a last drop of fuel, and `hand_radio.gd` the radio, whose lamp follows the voice. Tomas can now change expression (`feel()`) and look at a chosen place (`gaze`). The call takes 58 seconds. `day_one_check.gd` plays it all, and `tools/call_shots.sh` takes the pictures.
+- **Still weak**: Only seen in still pictures. No sound: the voice on the radio is only words on screen. The dialogue that `story.md` does not give is Claude's.
+
+### 34. Options for the title, Esc and settings screens
+- **Status**: IN_PROGRESS (options made, waiting for the user to pick)
+- **Type**: Design
+- **Requested**: "can you work the in the claude code artifact that is for this project, and determine some ideas for title screen + esc screen /setting screen configurations and have a ton of options for me to pick from, all fitting in with the theme, and not necessarily overcomplicating"
+- **Acceptance Criteria**:
+  - [x] Many options for each of the three screens, drawn on the game's own pictures, on the project's artifact
+  - [x] They fit the theme: no bright red, no exact time shown, no story given away
+  - [x] The user can mark the ones they like and send them back
+  - [ ] The user picks, and the picks are recorded in `docs/look.md`
+- **Solution**: A "Choose the menus" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#menus, with 12 title screens, 12 Esc screens, 8 settings screens, 6 letterings and a list of settings to include. The copy is `docs/map/index.html` with `docs/map/menus/`. All ideas are Claude's. Checked in headless Chrome at laptop and phone width. Nothing is built in the game yet.

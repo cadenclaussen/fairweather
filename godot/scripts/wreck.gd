@@ -6,6 +6,7 @@ const WRECK := Vector2(-1.6, -2.8)
 const TAIL := Vector2(-9, 36)
 var world: Node3D
 var heli: Node3D # the cabin and what is fixed to it
+var line: Node3D = preload("res://scripts/fuel_line.gd").new()
 var snow := 0.0  # 0: frost only, as on Days 1 to 3. 1: snow on top, for after the storm on Day 4
 
 func _init(w: Node3D) -> void:
@@ -76,6 +77,8 @@ func _ready() -> void:
 	lamp.position = l.position + Vector3(0, 0.05, 0)
 	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	w.add_child(lamp)
+	w.add_child(line) # after the loop above, which paints everything in the wreck
+	line.fall = line.cut().y - world.height(line.cut().x, line.cut().z)
 	# torn off and lying in the snow: how far forward of the wreck, how far to its side, turn, height
 	var loose: Node3D = (load(dir + "loose.glb") as PackedScene).instantiate()
 	add_child(loose)

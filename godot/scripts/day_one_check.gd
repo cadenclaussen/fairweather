@@ -82,13 +82,45 @@ func _gather() -> void:
 	if not await _walk([Vector2(4.6, 3.4), home]):
 		failures += 1
 
+## Tomas asks for fuel, Wren finds the cut line, and they call for help
+func _radio() -> void:
+	await _until(d.FUEL)
+	_expect(d.step == d.FUEL, "Tomas asks him to look for fuel")
+	await _listen()
+	_expect(await _walk([Vector2(4.6, 3.4), Vector2(-1.5, 3.6), Vector2(-5.2, 1.6)]), "the torn end can be reached")
+	var said: String = await _use(w.wreck.line.cut())
+	_expect(said.contains("Look for fuel") and d.busy, "E looks for fuel (%s)" % said)
+	await _listen()
+	_expect(d.step == d.TELL and not w.player.held and absf(w.player.cam.fov - 62.0) < 0.1, "he finds the cut, and control comes back")
+	_expect(await _walk([Vector2(-1.5, 3.6), Vector2(4.6, 3.4), Vector2(3.0, 2.2)]), "and back to Tomas")
+	said = await _use(w.tomas.global_position + Vector3.UP * 0.9)
+	_expect(said.contains("Tell him"), "E tells him (%s)" % said)
+	await _listen()
+	_expect(d.step == d.RADIO and not w.player.held, "he has a radio")
+	w.evening._process(3600.0)
+	_expect(w.evening.now < 0.73, "it is still dusk")
+	w.fire.fuel = 5.0
+	w.fire.set_heat(1.0)
+	said = await _use(w.tomas.global_position + Vector3.UP * 0.9)
+	_expect(said.contains("Try the radio") and d.busy, "E tries the radio (%s)" % said)
+	var frames := 0
+	while d.busy:
+		await process_frame
+		frames += 1
+	_expect(d.step == d.HUNGRY and not w.player.held and absf(w.player.cam.fov - 62.0) < 0.1, "the call ends, and control comes back after %.1f s" % (frames / 30.0))
+	w.evening._process(3600.0)
+	_expect(w.evening.now == 1.0, "and night falls")
+
+func _until(step: int) -> void:
+	for i in 30 * 40:
+		if d.step == step:
+			return
+		await process_frame
+
 ## Tomas thinks of food, Wren finds the ration bar and they share it
 func _eat() -> void:
 	d.cold.health = 0.4
-	for i in 30 * 40:
-		if d.step != d.WARM:
-			break
-		await process_frame
+	await _until(d.FETCH)
 	_expect(d.step == d.FETCH, "Tomas thinks of food after a while by the fire")
 	await _listen()
 	_expect(await _walk([Vector2(4.2, 2.6), Vector2(1.2, 2.4), Vector2(0.4, -1.4)]), "the cabin can be reached")
@@ -125,9 +157,9 @@ func _eat() -> void:
 	_expect(said.contains("Put wood on"), "the fire can still be fed (%s)" % said)
 	await _listen()
 	# taking the bar before he mentions it
-	d.step = d.WARM
+	d.step = d.HUNGRY
 	d.ration.bar.visible = false
-	d.hungry = 1000.0
+	d.rested = 1000.0
 	w.fire.set_heat(1.0)
 	await process_frame
 	await process_frame
@@ -205,7 +237,8 @@ func _run() -> void:
 	_expect(w.fire.heat == 1.0 and w.fire_light.light_energy > 3.0, "and grows to a full fire")
 	_expect(not w.player.crouched and not w.player.held and w.player.position.distance_to(w.fire.position) > 1.0, "he stands up beside it")
 	w.evening._process(3600.0)
-	_expect(w.evening.now == 1.0, "and night comes")
+	_expect(is_equal_approx(w.evening.now, w.evening.DUSK), "the sky waits at dusk (%.2f)" % w.evening.now)
+	await _radio()
 	await _eat()
 	# the other way round: the kit first
 	await _walk([Vector2(4.6, 3.4), Vector2(3.0, 2.2)])
