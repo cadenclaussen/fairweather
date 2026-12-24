@@ -56,6 +56,7 @@ var ground_mat: ShaderMaterial
 var groves := FastNoiseLite.new()
 var stands := FastNoiseLite.new()
 var glades := FastNoiseLite.new()
+var rocks: Rocks
 var moon: DirectionalLight3D
 
 func _ready() -> void:
@@ -627,10 +628,18 @@ func _props() -> void:
 	for i in 60:
 		var x := rng.randf_range(-45, 45)
 		var z := rng.randf_range(-45, 45)
-		if Vector2(x - 2, z).length() < 8.0 or Vector2(x - 8.4, z - 12.8).length() < 3.0:
+		var p := Vector2(x, z)
+		if p.distance_to(Vector2(2, 0)) < 8.0 or p.distance_to(Vector2(8.4, 12.8)) < 3.0:
 			continue
-		place(rocks[rng.randi() % rocks.size()], at(x, z, -0.25), rng.randf() * TAU, rng.randf_range(0.25, 0.9))
-	place(meshes(M % ["boulder_01", "boulder_01"])[0], at(12.4, 3.2, -0.2), 0.8, 1.0)
+		# Draw all three before filtering to keep the ferns and branches in place.
+		var mesh: Mesh = rocks.kinds[rng.randi() % rocks.kinds.size()]
+		var yaw := rng.randf() * TAU
+		var size := rng.randf_range(0.25, 0.9)
+		if p.distance_to(Vector2(-9, 36)) < 6.0 or p.distance_to(DayOne.KIT) < 4.0:
+			continue
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(4, 16), DayOne.KIT)) < 3.0:
+			continue
+		rocks.cluster(mesh, p, yaw, size * 1.35)
 	place(meshes(M % ["dead_tree_trunk", "dead_tree_trunk"])[0], at(7.3, 1.6, 0.12), 0.5, 1.0)
 	place(meshes(M % ["tree_stump_01", "tree_stump_01"])[0], at(12.0, -5.0, -0.05), 2.0, 0.8)
 	for b in meshes(M % ["dry_branches_medium_01", "dry_branches_medium_01"]):
