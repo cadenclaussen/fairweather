@@ -132,7 +132,7 @@ func _process(dt: float) -> void:
 	focus = {}
 	var cam: Camera3D = player.cam
 	var best := 0.86 # how near the middle of the view a thing must be
-	for t in things:
+	for t in things if player.rolling <= 0.0 else []: # nothing can be used in the middle of a roll
 		var to: Vector3 = t.at.call() - cam.global_position
 		var facing := to.normalized().dot(-cam.global_basis.z)
 		if to.length() < REACH and facing > best and t.label.call():

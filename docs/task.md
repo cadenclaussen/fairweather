@@ -277,3 +277,20 @@
   - [x] He stays down where there is no room to stand, and stands up once there is
   - [x] The story can still be played through
 - **Solution**: `_crouch()` in `godot/scripts/player.gd`. C does nothing in a cutscene. Checked with `scripts/crouch_check.gd` and `scripts/day_one_check.gd`. Only in the Godot game, not the HTML prototype. How it feels to play was not checked.
+
+### 29. Roll with right click
+- **Status**: IN_PROGRESS (third version made, waiting for the user's opinion)
+- **Type**: Feature
+- **Requested**: "can you add a right click to roll, and rolling works while crouched as well", then "do some research of how to make a first person roll, look at some other games, it has to make sense and actually seem like a roll"
+- **Acceptance Criteria**:
+  - [x] Right click rolls, standing or crouched
+  - [x] After a roll he is crouched if C is held, and standing if not
+  - [x] He stays down if the roll ends where there is no room to stand
+  - [x] The story can still be played through
+  - [ ] The user says it looks like a roll and is not dizzying
+- **Failures**:
+  - The view turned a full circle: "wayyy too trippy". Players of Mirror's Edge complained of the same.
+  - The view only dipped and leaned 8 degrees: "definitely doesn't work". Nothing in it showed a roll.
+  - Tipping the horizon for sideways rolls looked wrong in pictures. They now go over one shoulder with a slight lean.
+- **Solution**: From DICE's talk on Mirror's Edge: animate what the movement is like from the eyes, not what the head does, and keep the body in view. The hands go down on the ground, the dark of his coat hides the moment he is upside down, then the boots swing over against the sky and the view comes level. Backwards runs the other way round. The camera is `_tumble()` in `godot/scripts/player.gd`; the body is `godot/scripts/roll_body.gd` (parts of Tomas's model, bent in code) and the dark `godot/shaders/tuck.gdshader`. It takes 0.95 s and goes about 4 m (3 m at first; the user asked for "a bit more"). Checked frame by frame in pictures forwards, right and backwards, and with `roll_check.gd`, `crouch_check.gd` and `day_one_check.gd`. How it feels in motion was not checked.
+- **Still weak**: Wren has Tomas's hands, trousers and boots, and his jacket in another colour, until Wren has a look of his own. The body is only seen in a roll. There is no sound.
