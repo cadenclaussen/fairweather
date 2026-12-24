@@ -307,3 +307,29 @@
   - Scanned branches were too dark to find among the leaves. The ones to pick up are larger and paler.
 - **Solution**: `godot/scripts/fire.gd` is the fire, and `heat` (0 to 1) sets all of it: simulated flames (Unity Labs, CC0), wood that chars and glows, coals, sparks, smoke, and a light that wavers. `scripts/wood.gd` lays 14 branches under the trees 9 to 27 m from the fire and one in the camp, and shows the ones he carries. Lighting it is a short scene of about 10 seconds in `day_one.gd`: he kneels, puts the wood in, it catches, and it grows to a full fire about 8 seconds after he has control back. `day_one_check.gd` plays it all, and `tools/fire_shots.sh` takes pictures. The flames, wood, coals, sparks and smoke cost 0.8 to 1.4 ms a frame (at night, 1.2 and 2.5 m away). The old fire was not timed beside it.
 - **Still weak**: Only seen in still pictures, not in motion. No sound. How he lights it is not shown or said. The knife is not used to cut branches, as `story.md` has it. Skipping with N still brings night without a fire. The dialogue is Claude's.
+
+### 31. The cold, and a fire that needs feeding
+- **Status**: IN_PROGRESS (made, waiting for the user to play it)
+- **Type**: Feature
+- **Requested**: "yes", to Claude's proposal: "the cold: visible breath, frost creeping in from the edges of the screen, and the fire warming you and needing more wood. That's what makes the fire matter."
+- **Acceptance Criteria**:
+  - [x] Wren's breath shows once the air cools, and Tomas's too
+  - [x] Frost grows in from the edges of the screen as he gets colder, and melts by the fire
+  - [x] The later signs in `survival.md` follow: shaking hands, then pale colours, slow steps and falling health, with a health bar on screen
+  - [x] The fire burns down, shrinks and goes out, and can be fed or lit again
+  - [x] There is always more wood to find
+  - [x] Freezing to death starts Day 1 again
+  - [x] A normal playthrough reaches the fire without being hurt by the cold
+  - [x] Standing in the fire hurts fast, and Tomas shouts ("standing in the fire should cause you to rapidly take fire, and an excalamtion from tomas", taken to mean damage)
+  - [x] Rolling through the fire hurts for a moment ("rolling through the fire should make you take damage for a tick or two")
+  - [x] The cost in frame time is measured
+  - [ ] The user plays it and says whether it feels right
+- **Failures**:
+  - The first frost looked like blur with scratches. The crystals are now thicker and catch the light, with less blur behind them.
+  - The user: "i dont really like how the frost on the side of the screen looks, everything else is good". The long crossing crystals looked like scratches. It is now a white rime of tiny crystals that stays near the edges and only brightens what is behind it.
+  - The user: "it takes a little bit too long to re-heat up". The fire now warms him twice as fast, and from a little further away.
+  - The user: "you should not be able to gain health by sitting by the fire, you can only gain health by eating food". Warmth no longer heals him.
+  - The user: branches sometimes lie inside rocks. 3 of the 15 did at the start, and about 1 in 15 of those laid later. They are now turned or moved until no part touches a rock (`branch_check.gd`).
+  - Tomas's breath was a round ball in front of his face. It now leaves his mouth and spreads unevenly.
+- **Solution**: Rules and numbers are in `survival.md`. `godot/scripts/cold.gd` holds warmth and health, `breath.gd` the breath, `shaders/frost.gdshader` the frost, and `fire.gd` burns down its fuel. `cold_check.gd` checks all the rules, `day_one_check.gd` still plays Day 1 through, and starting again after freezing was checked in the real scene. With the first frost and breath a frame took 0.2 to 1.0 ms longer (17 ms at 1600x900 at sunset). The new frost costs no more: at most 0.8 ms.
+- **Still weak**: Seen only in still pictures, not in motion. The balance is only tried by scripts. No sound. Night has no end yet, so the fire can only be kept going. Tomas does not weaken without a fire. The dialogue is Claude's.

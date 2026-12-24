@@ -28,6 +28,7 @@ As built in the prototype, which does not follow this yet:
 ## The body
 
 - The health bar stays on screen, because it is useful to track (user, 2026-12-24).
+- Only eating gives health back. Sitting by the fire does not (user, 2026-12-25). There is no food in the Godot game yet, so lost health stays lost for now. The HTML prototype still heals him while he is warm and fed.
 - Warmth, food and stamina have no bars. Signs replace them (suggested by Claude, agreed by the user, 2026-12-24):
 
 | | Starting | Getting bad | Critical |
@@ -39,6 +40,16 @@ As built in the prototype, which does not follow this yet:
 - Wren needs one proper meal a day. Without it he starts the next day weaker, colder and slower.
 - Something in the story must tell the player to get food, such as Tomas saying to go and gather some (user).
 - Suggested by Claude, not discussed: a small icon beside the health bar shows why it is dropping, Wren speaks once at each stage, every sign has both a picture and a sound, and a setting brings the bars back.
+
+As built in Godot (`godot/scripts/cold.gd`), warmth and health only. The numbers are Claude's:
+
+- The air cools as the sun sinks. From warm to frozen takes 7 minutes at sunset and 4.5 at night. In the early afternoon nothing is lost.
+- A full fire warms him from frozen to warm in 20 seconds within 3.5 m (40 was a little too long: user, 2026-12-25), and less and less out to 7 m.
+- Frost starts below 72% warmth, shivering below 50%, and pale colours and slow steps below about 20%. At nothing, health runs out in 90 seconds.
+- Wren speaks once at each stage. The cold waits during cutscenes.
+- Standing in the flames burns away all his health in 4 seconds in a full fire, slower in a small one, and Tomas shouts at him. Rolling through burns him for a moment too (asked for by the user, 2026-12-25; the numbers are Claude's).
+- When health runs out the screen goes dark and Day 1 starts again (`story.md`).
+- Not built: sounds, food, stamina, and Tomas weakening without a fire.
 
 As built in the prototype:
 
@@ -56,7 +67,12 @@ As built in the prototype:
 - You can only sleep (R) at night, beside a lit fire, after using the radio. You wake if it goes out.
 - A fire filled to the top at nightfall still dies before dawn.
 
-As built in Godot: five branches light the fire in the ring of stones by Tomas, and Wren carries no more than those five. It then stays lit. Feeding it comes with the cold (proposed by Claude, agreed by the user, 2026-12-25).
+As built in Godot: five branches light the fire in the ring of stones by Tomas, and Wren carries no more than those five. The cold and feeding the fire were proposed by Claude and agreed by the user (2026-12-25). The numbers are Claude's:
+
+- One branch burns for 75 seconds, so five last about 6 minutes. The ring holds ten.
+- Under about three branches the fire shrinks, and gives less warmth and light. Tomas calls out when it is low and when it is out.
+- E puts wood on while it burns or glows. Once it is out, any number of branches lights it again.
+- Burnt branches turn up again under other trees, where the player is not looking, so the wood never runs out.
 
 ## Dangers
 

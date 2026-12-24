@@ -1,9 +1,12 @@
 extends Node3D
 ## The camp fire: a ring of stones, the wood in it, flames, coals, sparks, smoke and the light it gives.
 ## `heat` runs from 0 (cold) to 1 (burning well) and sets all of it. lay() puts branches in, and kindle() lets it catch.
+## From then on it burns its `fuel`, counted in branches, and shrinks and goes out unless feed() adds more.
 
 const PIECES := 10 # every branch is broken in two
 const CATCHING := 15.0 # seconds from the first smoke to a full fire
+const BRANCH := 75.0 # seconds one branch burns
+const MOST := 10.0 # branches it can hold
 const DIR := "res://assets/effects/"
 # x, z, width, height, first frame, frames a second, and how hot the fire is before this flame shows
 const FLAMES := [
@@ -14,6 +17,12 @@ var world: Node3D
 var heat := 0.0
 var laid := 0
 var catching := false
+var burning := false # it only burns down once it has been lit with kindle()
+var fuel := 0.0
+var shown := 0.0 # the fuel the wood was last drawn for
+var charred := 0.0 # the hottest this wood has been
+var used := 0.0 # the hottest this ring has been: ash and soot stay
+var set_down: Array[Array] = [] # how each piece lies: its basis, its middle, and the middle of its mesh
 var clock := 0.0
 var light := OmniLight3D.new()
 var flames: Array[MeshInstance3D] = []
@@ -57,20 +66,48 @@ func _ready() -> void:
 ## Puts out the fire and takes the wood away, leaving the cold ring
 func clear() -> void:
 	catching = false
+	burning = false
+	fuel = 0.0
+	used = 0.0
 	lay(0)
 	set_heat(0.0)
 
 ## Shows the wood of this many branches
 func lay(branches: int) -> void:
 	laid = branches
+	if heat <= 0.0:
+		charred = 0.0
+		set_heat(0.0)
+	_draw_wood(branches)
+
+## Each piece gets thinner and shorter as it burns, and sinks into the coals
+func _draw_wood(branches: float) -> void:
+	shown = branches
 	for i in pieces.size():
-		pieces[i].visible = i < branches * 2
+		var k := clampf(branches * 2.0 - i, 0.0, 1.0)
+		pieces[i].visible = k > 0.04
+		var b: Basis = set_down[i][0] * Basis.from_scale(Vector3(k, k, lerpf(0.45, 1.0, k)) if k > 0.04 else Vector3.ONE)
+		pieces[i].transform = Transform3D(b, set_down[i][1] * Vector3(1.0, lerpf(0.35, 1.0, k), 1.0) - b * set_down[i][2])
 
 func kindle() -> void:
 	catching = true
+	burning = true
+	fuel = laid
+
+## Puts one more branch on while it burns or glows
+func feed() -> void:
+	fuel = minf(MOST, fuel + 1.0)
+	laid = ceili(fuel)
+	_draw_wood(fuel)
+
+## How hot this much wood burns
+func _most_heat() -> float:
+	return clampf(0.35 + fuel * 0.2, 0.0, 1.0) if fuel > 0.0 else 0.0
 
 func set_heat(to: float) -> void:
 	heat = to
+	charred = maxf(charred, heat)
+	used = maxf(used, heat)
 	for i in flames.size():
 		var from: float = FLAMES[i][6]
 		var up := smoothstep(from, from + 0.40, heat)
@@ -78,24 +115,33 @@ func set_heat(to: float) -> void:
 		flames[i].scale = Vector3(FLAMES[i][2] * lerpf(0.30, 1.0, up), FLAMES[i][3] * lerpf(0.16, 1.0, up), 1.0)
 		(flames[i].material_override as ShaderMaterial).set_shader_parameter("heat", smoothstep(0.0, 0.25, up))
 	for m in hot:
-		m.set_shader_parameter("burnt", smoothstep(0.05, 0.75, heat))
+		m.set_shader_parameter("burnt", smoothstep(0.05, 0.75, charred))
 		m.set_shader_parameter("heat", smoothstep(0.12, 1.0, heat))
-	coals.visible = heat > 0.12
-	coals.position.y = lerpf(-0.10, 0.0, smoothstep(0.12, 0.8, heat))
+	coals.visible = used > 0.12
+	coals.position.y = lerpf(-0.10, 0.0, smoothstep(0.12, 0.8, used))
 	sparks.emitting = heat > 0.35
 	sparks.amount_ratio = smoothstep(0.35, 1.0, heat)
 	smoke.emitting = heat > 0.0
 	# wood smokes most just before it catches
 	smoke_mat.set_shader_parameter("amount", lerpf(1.0, 0.34, smoothstep(0.25, 0.8, heat)) * smoothstep(0.0, 0.05, heat))
 	light.visible = heat > 0.04
-	world.ground_mat.set_shader_parameter("fire_heat", smoothstep(0.1, 1.0, heat))
+	world.ground_mat.set_shader_parameter("fire_heat", smoothstep(0.1, 1.0, used))
 
 func _process(dt: float) -> void:
 	clock += dt
 	if catching:
 		# slow at first, then faster as one branch lights the next
 		set_heat(minf(1.0, heat + dt / CATCHING * lerpf(0.65, 1.7, heat)))
-		catching = heat < 1.0
+		catching = heat < _most_heat()
+	elif burning:
+		fuel = maxf(0.0, fuel - dt / BRANCH)
+		laid = ceili(fuel)
+		if absf(fuel - shown) > 0.02 or fuel == 0.0 and shown > 0.0:
+			_draw_wood(fuel)
+		var to := _most_heat()
+		if heat != to:
+			set_heat(move_toward(heat, to, dt * (0.07 if to > heat else 0.022)))
+		burning = fuel > 0.0 or heat > 0.0
 	if heat <= 0.0:
 		return
 	for f in flames:
@@ -148,6 +194,7 @@ func _wood() -> void:
 		mi.transform = Transform3D(b, (foot + top) * 0.5 - b * box.get_center())
 		add_child(mi)
 		pieces.append(mi)
+		set_down.append([b, (foot + top) * 0.5, box.get_center()])
 
 func _coals() -> void:
 	var lump := SphereMesh.new()

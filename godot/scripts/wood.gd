@@ -6,6 +6,8 @@ const FAR := 27.0
 const APART := 4.0
 const STAY := 1 # how many are left lying in the camp itself
 const FULL := 5 # as many as a fire takes
+const ROOM := 0.06 # metres kept free between a branch and a rock
+const ENOUGH := 9 # when fewer are left to find, more turn up under other trees
 
 var world: Node3D
 var lying: Array[MeshInstance3D] = []
@@ -13,6 +15,10 @@ var carried := 0
 var load_of := Node3D.new() # what is in his arms, seen from the eyes
 var sticks: Array[MeshInstance3D] = []
 var arms: Node3D
+var spots: Array[Vector2] = []
+var stones: Array[Array] = [] # every rock: from the world into its mesh, and the box round it
+var look_again := 0.0
+var shiver := 0.0 # his hands shake in the cold
 var sway := 0.0
 var breath := 0.0
 var dip := 0.0
@@ -24,9 +30,22 @@ func _init(w: Node3D) -> void:
 
 func _ready() -> void:
 	lying = world.branches
-	var spots := _under_trees(lying.size() - STAY)
-	for i in spots.size():
-		_lay(lying[STAY + i], spots[i], i)
+	for m: MeshInstance3D in world.rocks.find_children("*", "MeshInstance3D", true, false):
+		var box := m.mesh.get_aabb().grow(ROOM / m.global_basis.get_scale().x)
+		stones.append([m.global_transform.affine_inverse(), box])
+	# the ones in the camp move aside if a rock is in the way
+	for b: MeshInstance3D in lying.slice(0, STAY):
+		var from := b.position
+		var k := 0
+		while _hits_rock(b) and k < 60:
+			k += 1
+			var p := Vector2(from.x, from.z) + Vector2.from_angle(k * 2.4) * 0.35 * sqrt(k)
+			b.position = world.at(p.x, p.y, 0.03)
+	spots = _under_trees(40)
+	var next := STAY
+	for p in spots:
+		if next < lying.size() and _lay(lying[next], p, next - STAY):
+			next += 1
 
 ## Beside the trunks nearest the camp, on ground that is easy to walk on
 func _under_trees(count: int) -> Array[Vector2]:
@@ -52,14 +71,50 @@ func _under_trees(count: int) -> Array[Vector2]:
 			break
 	return out
 
-func _lay(b: MeshInstance3D, p: Vector2, i: int) -> void:
+## Whether any part of this branch is in a rock, or almost touching one
+func _hits_rock(b: MeshInstance3D) -> bool:
+	var box := b.mesh.get_aabb()
+	var reach := (b.global_basis * box.size).length() * 0.5
+	for s in stones:
+		var into: Transform3D = s[0] * b.global_transform
+		var rock: AABB = s[1]
+		if not rock.grow(reach * s[0].basis.get_scale().x).has_point(into * box.get_center()):
+			continue
+		for x in 15:
+			for y in 3:
+				for z in 15:
+					if rock.has_point(into * (box.position + box.size * Vector3(x / 14.0, y / 2.0, z / 14.0))):
+						return true
+	return false
+
+## Lays a branch here, turned so that it touches no rock. False if there is no room for it.
+func _lay(b: MeshInstance3D, p: Vector2, i: int) -> bool:
 	# dry wood is paler than the wet ground, so it can be found among the leaves
 	var dry: StandardMaterial3D = b.mesh.surface_get_material(0).duplicate()
 	dry.albedo_color = Color(1.65, 1.55, 1.42)
 	b.material_override = dry
 	var up := Vector3(world.height(p.x - 0.3, p.y) - world.height(p.x + 0.3, p.y), 0.6, world.height(p.x, p.y - 0.3) - world.height(p.x, p.y + 0.3)).normalized()
 	b.position = world.at(p.x, p.y, 0.08)
-	b.basis = Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, i * 2.4) * Basis.from_scale(Vector3.ONE * (1.55 + 0.12 * (i % 4)))
+	for turn in 8:
+		b.basis = Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, i * 2.4 + turn * PI / 8.0) * Basis.from_scale(Vector3.ONE * (1.55 + 0.12 * (i % 4)))
+		if not _hits_rock(b):
+			return true
+	return false
+
+## Lays one that has been burnt under another tree, somewhere he is not looking
+func _more() -> void:
+	var gone: Array[MeshInstance3D] = lying.filter(func(b: MeshInstance3D) -> bool: return not b.visible)
+	if lying.size() - gone.size() >= ENOUGH or not gone:
+		return
+	var eye: Camera3D = world.player.cam
+	var free := spots.filter(func(p: Vector2) -> bool:
+		var to: Vector3 = world.at(p.x, p.y) - eye.global_position
+		return to.length() > 9.0 and to.normalized().dot(-eye.global_basis.z) < 0.3 and not lying.any(func(b: MeshInstance3D) -> bool: return b.visible and Vector2(b.position.x, b.position.z).distance_to(p) < 1.0))
+	free.shuffle()
+	for p: Vector2 in free:
+		if _lay(gone[0], p, randi() % 16):
+			gone[0].visible = true
+			return
 
 func where(b: MeshInstance3D) -> Vector3:
 	return b.global_transform * b.mesh.get_aabb().get_center()
@@ -186,6 +241,10 @@ func _sleeve(wrist: Vector3, elbow: Vector3) -> void:
 	load_of.add_child(mi)
 
 func _process(dt: float) -> void:
+	look_again -= dt
+	if look_again < 0.0:
+		look_again = 1.0
+		_more()
 	if not sticks:
 		return
 	var p: CharacterBody3D = world.player
@@ -200,4 +259,5 @@ func _process(dt: float) -> void:
 	breath += dt
 	var step := sin(p.bob * 0.5)
 	load_of.position = Vector3(step * 0.007 * sway + lag.x * 0.25, -0.245 - dip + absf(step) * 0.009 * sway + sin(breath * 1.5) * 0.003 - lag.y * 0.2, -0.56)
+	load_of.position += Vector3(sin(breath * 47.0), sin(breath * 61.0 + 1.0), 0.0) * 0.0011 * shiver
 	load_of.rotation = Vector3(-dip * 0.8 - lag.y * 0.5, -lag.x * 0.6, -0.035 + step * 0.012 * sway + lag.x * 0.35)

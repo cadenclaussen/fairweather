@@ -3,6 +3,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, specul
 // Smoke particles. They take the light around them from every side, so the fire lights them from below and the sky from above.
 uniform sampler2D sheet : source_color, filter_linear_mipmap;
 uniform float amount = 1.0;
+uniform float clear_of_eyes = 0.0; // metres: nearer than this it fades away
 const vec2 GRID = vec2(8.0);
 varying flat vec2 cell;
 varying flat vec2 cell2;
@@ -25,6 +26,7 @@ void fragment() {
 	vec4 a = mix(texture(sheet, (cell + UV) / GRID), texture(sheet, (cell2 + UV) / GRID), part);
 	ALBEDO = COLOR.rgb * mix(0.7, 1.15, a.r);
 	ALPHA = clamp(a.a * COLOR.a * amount, 0.0, 1.0);
+	if (clear_of_eyes > 0.0) ALPHA *= smoothstep(clear_of_eyes * 0.5, clear_of_eyes * 1.6, -VERTEX.z);
 	ROUGHNESS = 1.0;
 }
 

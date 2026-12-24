@@ -28,6 +28,7 @@ var body: Node3D = preload("res://scripts/roll_body.gd").new()
 var roll_dir := Vector3.ZERO
 var bob := 0.0
 var play := true
+var pace := 1.0 # the cold slows him down
 var held := false # during a cutscene: no walking and no looking round
 
 func _ready() -> void:
@@ -93,7 +94,7 @@ func _physics_process(dt: float) -> void:
 	var low := rolling > 0.0 or Input.is_physical_key_pressed(KEY_C)
 	if low != crouched and not held:
 		_crouch(low)
-	var dir := _way() * (CROUCH if crouched else (RUN if Input.is_physical_key_pressed(KEY_SHIFT) else WALK))
+	var dir := _way() * (CROUCH if crouched else (RUN if Input.is_physical_key_pressed(KEY_SHIFT) else WALK)) * pace
 	if rolling > 0.0:
 		dir = roll_dir * lerpf(ROLL_SPEED, WALK, done)
 	if held:

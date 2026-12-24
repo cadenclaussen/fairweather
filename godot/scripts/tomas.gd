@@ -119,6 +119,12 @@ func _detail(m: StandardMaterial3D, set_name: String, s: float) -> void:
 func _bone(n: String, q: Quaternion) -> void:
 	skel.set_bone_pose_rotation(rest[n][0], (rest[n][1] as Quaternion) * q)
 
+## Where his breath leaves him, with -Z pointing out of his mouth
+func mouth_at() -> Transform3D:
+	var head: Vector3 = global_transform.affine_inverse() * (skel.global_transform * skel.get_bone_global_pose(rest["head"][0]).origin)
+	var turn := Basis(Vector3.UP, PI + look.x * 0.65)
+	return Transform3D(turn, head + turn * Vector3(0, 0.015, -0.10))
+
 func _process(dt: float) -> void:
 	clock += dt
 	# breathing, slower and deeper than normal

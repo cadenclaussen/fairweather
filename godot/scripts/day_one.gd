@@ -1,10 +1,10 @@
 extends Node
 ## Day 1 as far as it is built (docs/story.md): find Tomas, fetch the medical kit from the tail, treat him,
-## gather wood and light a fire.
+## gather wood, light a fire and keep it going through the cold (scripts/cold.gd).
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
 enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", ""]
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going"]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -20,6 +20,12 @@ var focus := {}
 var lines: Array = []
 var line_left := 0.0
 var speaking := false
+var cold: Node
+var warned := 0 # 1 once Tomas has said that the fire is low, 2 once it is out
+var saying: Array = [] # the line being said now
+var shouts := 0
+var shout_wait := 0.0 # seconds before Tomas shouts about the fire again
+var over := false # Wren has died
 var busy := false # while something is being done, nothing can be used
 
 func _init(w: Node3D) -> void:
@@ -38,9 +44,13 @@ func _ready() -> void:
 	things = [
 		{"at": func() -> Vector3: return tomas.global_position + Vector3.UP * 0.9, "label": _tomas_label, "act": _use_tomas},
 		{"at": func() -> Vector3: return kit.global_position + Vector3.UP * 0.1, "label": func() -> String: return "Take the medical kit" if kit.visible and step <= FIND_KIT else "", "act": _take_kit},
-		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return "Light the fire" if step == LIGHT else "", "act": _light_fire}]
+		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "act": _use_fire}]
 	for b: MeshInstance3D in world.wood.lying:
-		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and step == GATHER else "", "act": _take_branch.bind(b)})
+		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step == WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
+	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
+	cold = preload("res://scripts/cold.gd").new(world, hud)
+	cold.say = say
+	add_child(cold)
 	hud.black.modulate.a = 1.0
 	hud.fade(0.0, 4.0)
 	say("Wren", "...Tomas?")
@@ -48,6 +58,23 @@ func _ready() -> void:
 
 func say(who: String, what: String) -> void:
 	lines.append([who, what])
+
+## Says this at once. A line it cuts off is said again afterwards.
+func _shout(who: String, what: String) -> void:
+	if speaking:
+		lines.push_front(saying)
+	speaking = false
+	line_left = 0.0
+	lines.push_front([who, what])
+
+## Tomas shouts when Wren steps into the fire, and again if he stays in it or comes back
+func _burns(dt: float) -> void:
+	shout_wait -= dt
+	if cold.burning <= 0.0 or shout_wait > 0.0:
+		return
+	shout_wait = 3.5
+	_shout("Tomas", ["Wren! Get out of the fire!", "Wren! What are you doing?!", "Get away from there!"][shouts % 3])
+	shouts += 1
 
 func _go(to: int) -> void:
 	step = to
@@ -81,7 +108,12 @@ func _use_tomas() -> void:
 		LIGHT:
 			say("Tomas", "That's plenty. Put it in the stones.")
 		WARM:
-			say("Tomas", "I'm all right. Sit. Get warm.")
+			if world.fire.heat <= 0.0:
+				say("Tomas", "Wren... the fire. I'm freezing.")
+			elif world.fire.fuel < 1.5:
+				say("Tomas", "It's burning down. We need more wood.")
+			else:
+				say("Tomas", "I'm all right. Sit. Get warm.")
 
 func _take_kit() -> void:
 	var met := step == FIND_KIT
@@ -135,12 +167,64 @@ func _treat() -> void:
 
 func _take_branch(b: MeshInstance3D) -> void:
 	world.wood.take(b)
+	if step == WARM:
+		if world.wood.carried == world.wood.FULL:
+			hud.aim("Take the wood back to the fire")
+		return
 	var left: int = world.wood.FULL - world.wood.carried
 	if left > 0:
 		hud.aim("%d more" % left)
 		return
 	say("Wren", "That's enough.")
 	_go(LIGHT)
+
+func _fire_label() -> String:
+	if step == LIGHT:
+		return "Light the fire"
+	if step != WARM or world.wood.carried == 0:
+		return ""
+	if world.fire.heat <= 0.0:
+		return "Light the fire"
+	return "Put wood on the fire" if world.fire.fuel <= world.fire.MOST - 1.0 else ""
+
+func _use_fire() -> void:
+	if world.fire.heat <= 0.0:
+		_light_fire()
+		return
+	busy = true
+	while world.wood.carried > 0 and world.fire.fuel <= world.fire.MOST - 1.0:
+		world.wood.carry(world.wood.carried - 1)
+		world.wood.dip = 0.12
+		world.fire.feed()
+		await get_tree().create_timer(0.28).timeout
+	busy = false
+
+## Tomas watches the fire while Wren is near enough to hear him
+func _watch_fire() -> void:
+	var fire: Node3D = world.fire
+	if step != WARM or fire.catching:
+		return
+	var state := 2 if fire.heat <= 0.0 else (1 if fire.fuel < 1.0 else 0)
+	if state > warned and not lines and not speaking and player.position.distance_to(fire.position) < 30.0:
+		say("Tomas", ["", "Wren! The fire's getting low!", "Wren! The fire's gone out!"][state])
+		warned = state
+	elif state < warned:
+		warned = state
+
+## He dies of cold, or in the fire, and Day 1 starts again (docs/story.md)
+func _die() -> void:
+	busy = true
+	over = true
+	player.held = true
+	lines.clear()
+	line_left = 0.0
+	if not cold.burnt:
+		say("Wren", "Ines...")
+	await hud.fade(1.0, 1.5 if cold.burnt else 5.0)
+	hud.aim("You burned to death" if cold.burnt else "The cold took you")
+	await get_tree().create_timer(5.0).timeout
+	if get_tree().current_scene == world:
+		get_tree().reload_current_scene()
 
 ## He kneels by the stones, puts the wood in and lights it, and gets up once it has caught
 func _light_fire() -> void:
@@ -161,8 +245,9 @@ func _light_fire() -> void:
 	t.tween_property(player, "rotation:y", yaw, 1.3)
 	t.tween_property(cam, "rotation:x", atan2(to.y, Vector2(to.x, to.z).length()), 1.3)
 	await t.finished
-	for i in world.wood.FULL:
-		world.wood.carry(world.wood.FULL - 1 - i)
+	var n: int = world.wood.carried
+	for i in n:
+		world.wood.carry(n - 1 - i)
 		fire.lay(i + 1)
 		await get_tree().create_timer(0.32).timeout
 	say("Wren", "Come on. Catch.")
@@ -172,8 +257,11 @@ func _light_fire() -> void:
 	hud.cutscene(false)
 	player.held = false
 	busy = false
+	if step == WARM:
+		return # it had gone out
 	_go(WARM)
 	say("Tomas", "There it is. Come in close.")
+	say("Tomas", "It won't last the night on that. Bring more when you're warm.")
 	world.evening.hold = world.evening.NIGHT
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -181,7 +269,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		focus.act.call()
 
 func _process(dt: float) -> void:
+	_burns(dt)
 	_speak(dt)
+	_watch_fire()
+	cold.paused = busy
+	if cold.health <= 0.0 and not busy:
+		_die()
 	focus = {}
 	var cam: Camera3D = player.cam
 	var best := 0.86 # how near the middle of the view a thing must be
@@ -205,6 +298,7 @@ func _speak(dt: float) -> void:
 	elif lines:
 		speaking = true
 		var l: Array = lines.pop_front()
+		saying = l
 		hud.says(l[0], l[1])
 		tomas.talking = l[0] == "Tomas"
 		line_left = 1.5 + l[1].length() * 0.055

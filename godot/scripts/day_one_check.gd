@@ -145,6 +145,7 @@ func _run() -> void:
 	while d.busy:
 		await process_frame
 	_key(KEY_W, false)
+	_expect(d.cold.health == 1.0 and d.cold.warmth > 0.3, "the cold has not hurt him by the time the fire is lit (warmth %.2f)" % d.cold.warmth)
 	_expect(w.fire.laid == 5 and w.wood.carried == 0, "the wood is in the ring and not in his arms")
 	_expect(d.step == 5 and w.fire.heat > 0.1 and w.fire.heat < 0.6, "it has caught, but is still small (%.2f)" % w.fire.heat)
 	for i in 30 * 14:

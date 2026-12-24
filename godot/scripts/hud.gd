@@ -8,6 +8,11 @@ var goal := Label.new()
 var dot := Label.new()
 var black := ColorRect.new()
 var goal_left := 0.0
+var ice := ColorRect.new() # frost over the view, under everything else
+var ice_mat := ShaderMaterial.new()
+var flare := ColorRect.new() # the heat when he stands in the fire
+var health := Control.new()
+var left := ColorRect.new() # what is left of it
 var bars: Array[ColorRect] = [] # black strips above and below, which show that this is a cutscene
 
 func _ready() -> void:
@@ -18,6 +23,28 @@ func _ready() -> void:
 	black.color = Color.BLACK
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	black.modulate.a = 0.0
+	ice_mat.shader = load("res://shaders/frost.gdshader")
+	ice_mat.set_shader_parameter("grown", load("res://assets/made/frost.png"))
+	ice.material = ice_mat
+	ice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ice.visible = false
+	_place(ice, [0.0, 0.0, 1.0, 1.0])
+	add_child(ice)
+	var hot := ShaderMaterial.new()
+	hot.shader = load("res://shaders/burn.gdshader")
+	flare.material = hot
+	flare.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flare.visible = false
+	_place(flare, [0.0, 0.0, 1.0, 1.0])
+	add_child(flare)
+	_place(health, [0.03, 0.945, 0.15, 0.951])
+	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c: ColorRect in [ColorRect.new(), left]:
+		c.color = Color(0.92, 0.95, 1.0, 0.8) if c == left else Color(0.0, 0.0, 0.0, 0.45)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(c, [0.0, 0.0, 1.0, 1.0])
+		health.add_child(c)
+	add_child(health)
 	for i in 2:
 		var bar := ColorRect.new()
 		bar.color = Color.BLACK
@@ -66,6 +93,18 @@ func ask(what: String) -> void:
 func says(who: String, what: String) -> void:
 	speech.text = "[center][color=#%s]%s[/color]   %s[/center]" % [NAMES[who].to_html(false), who, what] if what else ""
 
+func frost(much: float, pale: float) -> void:
+	ice.visible = much > 0.004
+	ice_mat.set_shader_parameter("amount", much)
+	ice_mat.set_shader_parameter("pale", pale)
+
+func burn(much: float) -> void:
+	flare.visible = much > 0.0
+	(flare.material as ShaderMaterial).set_shader_parameter("amount", much)
+
+func show_health(h: float) -> void:
+	left.anchor_right = h
+
 func aim(what: String) -> void:
 	goal.text = what
 	goal_left = 7.0
@@ -76,6 +115,7 @@ func cutscene(on: bool) -> void:
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	t.tween_property(bars[0], "anchor_bottom", 0.09 if on else 0.0, 0.8)
 	t.tween_property(bars[1], "anchor_top", 0.91 if on else 1.0, 0.8)
+	t.tween_property(health, "modulate:a", 0.0 if on else 1.0, 0.4)
 	t.tween_property(dot, "modulate:a", 0.0 if on else 0.5, 0.4)
 
 func fade(to: float, seconds: float) -> void:
