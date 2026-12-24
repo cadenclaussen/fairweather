@@ -7,6 +7,12 @@ var failures := 0
 func _initialize() -> void:
 	_run()
 
+func _process(_dt: float) -> bool:
+	if Time.get_ticks_msec() > 60000: # an error above would otherwise leave it running for ever
+		print("WRONG  stopped after a minute")
+		quit(1)
+	return false
+
 func _expect(ok: bool, what: String) -> void:
 	print("ok    " if ok else "WRONG ", what)
 	failures += 0 if ok else 1
@@ -30,6 +36,7 @@ func _press_c() -> void:
 func _run() -> void:
 	var w: Node3D = (load("res://scenes/wreck_night.tscn") as PackedScene).instantiate()
 	root.add_child(w)
+	await physics_frame
 	p = w.player
 	await _wait(60)
 	await _press_c()

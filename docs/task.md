@@ -59,7 +59,7 @@
 - **Solution**: A free Huey model, scaled to real size, repainted yellow and wrecked by `godot/tools/helicopter/crash.py`, placed by `godot/scripts/wreck.gd`. The nose is crushed, one door is torn off and one hangs open, the windows are cracked or broken, a rotor blade is bent to the ground and another snapped. The torn tail lies about 40 m uphill, as in Day 1 of `story.md`. Checked in day and night pictures and with `walk_check.gd`.
 - **Failures**: Free helicopter models with windows painted black, or with a real rescue service's logos, were passed over.
   - The snapped blade floated a metre above the ground (found by the user). Fixed, and `godot/scripts/float_check.gd` now measures every part of the wreck.
-- **Still weak**: The cabin is about 1.5 m high, so the player cannot walk in until crouching exists. No medical kit lies by the tail yet.
+- **Still weak**: The cabin is about 1.5 m high, so the player cannot walk in upright. Crouching (task 28) is not enough: walking straight at it from six sides, the crouched player was stopped at the outside. No medical kit lies by the tail yet.
 
 ### 10. Make the Godot forest a golden late-autumn one
 - **Status**: IN_PROGRESS
@@ -265,3 +265,15 @@
   - [x] The lake can be seen from wherever the kit is picked up
   - [ ] The user says whether it looks right
 - **Solution**: `_see_lake()` in `godot/scripts/day_one.gd`, about 7 seconds: black strips slide in, the view turns to the lake and closes in a little, Wren speaks, and the view widens again as control comes back. The line "The medical kit." is gone, so that his only words are about the lake. Wind, fire and water keep moving. `day_one_check.gd` checks the turn and the return of control, and pictures from four spots round the kit all show the lake.
+
+### 28. Crouch with C
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "allow the player to crouch by pressing c"
+- **Acceptance Criteria**:
+  - [x] C crouches, and C again stands up
+  - [x] The view moves down and up smoothly
+  - [x] The player is really lower (1.1 m instead of 1.75), and slower (1 m/s, no running)
+  - [x] He cannot stand up where there is no room
+  - [x] The story can still be played through
+- **Solution**: `_crouch()` in `godot/scripts/player.gd`. C does nothing in a cutscene. Checked with `scripts/crouch_check.gd` and `scripts/day_one_check.gd`. Only in the Godot game, not the HTML prototype. How it feels to play was not checked.
