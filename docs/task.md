@@ -691,6 +691,8 @@
   - [x] Boots stand on the ground: not in it, not above it, not through each other or the trousers, and not sliding
   - [x] The whole scene is filmed and looked at, and `crossing_check.gd` passes
   - [ ] The user likes it
+- **Failures**: The first version was only looked at from far away. The palms faced outwards, because the arm code was written for Wren, who faces the other way. The rifles were not held, the soles were 2.7 cm in the ground, and the boot tops came through the trousers.
+- **Solution**: `men.gd` written again. Gloved hands closed round the rifles, boots set on the ground with bent knees, and the second man crouches with a hand on Tomas's shoulder while Tomas looks at him. Claude also added collars over their noses, so that they do not have Tomas's face. The view is a little higher, closer and to the side, so nothing is in line with them. Looked at up close from several sides and in the scene; the crossing, Day 2, knife and roll checks pass.
 
 ### 59. Snow steps a little too crunchy
 - **Status**: IN_PROGRESS
