@@ -5,7 +5,7 @@ extends Node
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
 enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", ""]
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "That is as far as the story goes for now. Esc can restart the day"]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -54,6 +54,7 @@ var over := false # Wren has died
 var safe := Vector3.ZERO # where he last stood inside HOME
 var calls := 0
 var saved_step := -1
+var talked := false # they have said something since the last save
 var save_wait := 0.0
 var call_wait := 0.0
 var busy := false # while something is being done, nothing can be used
@@ -121,10 +122,22 @@ func _burns(dt: float) -> void:
 ## Saves at each new step and every few seconds, but never in a scene, a roll or a fall
 func _keep(dt: float) -> void:
 	save_wait -= dt
-	if (step != saved_step or save_wait <= 0.0) and can_save():
+	if (step != saved_step or talked or save_wait <= 0.0) and can_save():
+		if step != saved_step or talked:
+			hud.kept_left = 2.5 # not every few seconds, only when something has happened
 		saved_step = step
+		talked = false
 		save_wait = Save.EVERY
 		Save.keep(self)
+
+## Saves now if it can: when the game is paused or closed
+func keep_now() -> void:
+	if can_save():
+		Save.keep(self)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		keep_now()
 
 func can_save() -> bool:
 	return not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0
@@ -794,6 +807,7 @@ func _speak(dt: float) -> void:
 		if radio:
 			radio.voice = false
 		line_left = 0.35 # a short pause between lines
+		talked = talked or lines.is_empty()
 	elif lines:
 		speaking = true
 		var l: Array = lines.pop_front()

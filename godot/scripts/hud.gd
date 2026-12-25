@@ -9,6 +9,8 @@ var goal := Label.new()
 var dot := Label.new()
 var black := ColorRect.new()
 var goal_left := 0.0
+var kept := Label.new() # says that the game has been saved
+var kept_left := 0.0
 var ice := ColorRect.new() # frost over the view, under everything else
 var ice_mat := ShaderMaterial.new()
 var flare := ColorRect.new() # the heat when he stands in the fire
@@ -64,6 +66,9 @@ func _ready() -> void:
 	dot.modulate.a = 0.5
 	_label(goal, serif, 27, [0.0, 0.125, 1.0, 0.185])
 	goal.modulate.a = 0.0
+	_label(kept, plain, 17, [0.86, 0.935, 0.98, 0.965])
+	kept.text = "Saved"
+	kept.modulate.a = 0.0
 	speech.bbcode_enabled = true
 	speech.scroll_active = false
 	speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,5 +133,7 @@ func fade(to: float, seconds: float) -> void:
 	await create_tween().tween_property(black, "modulate:a", to, seconds).finished
 
 func _process(dt: float) -> void:
+	kept_left = maxf(0.0, kept_left - dt)
+	kept.modulate.a = 0.75 * clampf(minf(kept_left, 2.5 - kept_left) / 0.4, 0.0, 1.0)
 	goal_left = maxf(0.0, goal_left - dt)
 	goal.modulate.a = clampf(minf(goal_left, 7.0 - goal_left) / 1.2, 0.0, 1.0)

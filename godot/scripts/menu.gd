@@ -133,6 +133,10 @@ func _title_page() -> void:
 	line.add_child(_choice("Settings", 34, _settings))
 	line.add_child(_choice("Quit", 34, get_tree().quit))
 	_place(line, [0.0, 0.85, 1.0, 0.91], p)
+	var kept := _words(Save.where(), plain, 18)
+	kept.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kept.modulate.a = 0.75
+	_place(kept, [0.0, 0.925, 1.0, 0.955], p)
 
 func _esc_page() -> void:
 	var p := _page(ESC)
@@ -346,6 +350,8 @@ func begin() -> void:
 	Settings.apply(world)
 
 func _pause() -> void:
+	if world.day_one:
+		world.day_one.keep_now()
 	_stop()
 	_focus(1.0, 0.35)
 	_show(ESC)

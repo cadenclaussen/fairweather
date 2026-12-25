@@ -23,6 +23,16 @@ static func read() -> Dictionary:
 static func exists() -> bool:
 	return not read().is_empty()
 
+## Where Continue goes on, in words
+static func where() -> String:
+	var all := read()
+	if not all:
+		return ""
+	var one: GDScript = load("res://scripts/day_one.gd")
+	var step: int = _steps()[all.now.step]
+	var t := Time.get_datetime_dict_from_unix_time(FileAccess.get_modified_time(file) + Time.get_time_zone_from_system().bias * 60)
+	return "Day %d: %s   ·   Saved %d %s, %02d:%02d" % [2 if step >= one.MORNING else 1, one.GOALS[step], t.day, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.month - 1], t.hour, t.minute]
+
 static func _write(all: Dictionary) -> void:
 	# written beside the old one and then put in its place, so that a crash cannot leave half a save
 	var f := FileAccess.open(file + ".new", FileAccess.WRITE)

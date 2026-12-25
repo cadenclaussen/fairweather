@@ -602,6 +602,19 @@
 - **Failures**: On the bare earth by the fire, a low thump under each step "sounds like someone is banging on a door" (user, 2026-12-25). The thump is gone.
   - "honestly the footsteps sounds are just horrible, can you please just make them simpler and better" (user, 2026-12-25): steps built from filtered and layered pieces are gone. Now `footsteps()` only cuts single steps out of a real walk on grass (all of Day 1) and in snow (the morning of Day 2).
 
+### 52. Saving seems not to work
+- **Status**: IN_PROGRESS (made, waiting for the user to try it)
+- **Type**: Bug
+- **Requested**: "also the saving is not working properly, it should auto-save but it isn't, i have to restart the day every time i restart my game, not just restart from the very last thing or the auto-saving every 8 seconds or right after dialogue also aren't working"
+- **Acceptance Criteria**:
+  - [x] Found out why, on a copy of the user's own save
+  - [x] It also saves after dialogue, when the game is paused and when the window is closed
+  - [x] The player sees that the game has been saved, and where Continue goes on
+  - [x] The end of the story so far says so
+  - [ ] The user can go on from where they were
+- **Solution**: Nothing was being lost: the user's save was right (Day 2, after the meal), the game saved every 8 seconds, and Continue came back to the right place from 22 of the 23 steps (all but the very first). But that save is past the last thing built, so Continue led to a place with nothing to do and no goal. Now the goal there says so, the title says where Continue goes on and when it was saved, "Saved" shows after each step or conversation, and it also saves on pause and when the window is closed. Checked with `tools/save_check.sh`.
+- **Still weak**: The editor's Stop button ends the game at once, so up to 8 seconds are lost. A scene that is left halfway starts again from its beginning.
+
 ### 59. Snow steps a little too crunchy
 - **Status**: IN_PROGRESS
 - **Type**: Bug

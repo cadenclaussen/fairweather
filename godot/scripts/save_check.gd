@@ -37,6 +37,7 @@ func _run(second: bool) -> void:
 	var w: Node3D = current_scene
 	if second:
 		_expect(_words(m) == ["Continue", "New game", "Settings", "Quit"], "after closing the game the title has Continue")
+		_expect(Save.where().begins_with("Day 1: Build up the fire, then sleep"), "and says where it goes on (%s)" % Save.where())
 		await _wait(70)
 		await m._start()
 		await _wait(3)
@@ -76,6 +77,26 @@ func _run(second: bool) -> void:
 		d.step = d.GATHER
 		await _wait(5)
 		_expect(Save.read().now.step == "GATHER", "and is saved as the story goes on")
+		_expect(d.hud.kept_left > 0.0, "and the screen says so")
+		# between the saves every few seconds
+		var where: Vector3 = current_scene.at(9.0, 5.0, 0.05)
+		d.lines.clear()
+		d.speaking = false
+		await _wait(5)
+		d.save_wait = 1000.0
+		d.player.position = where
+		d.say("Wren", "Hm.")
+		await _wait(120)
+		_expect(Save.read().now.at.distance_to(where) < 0.5, "it saves after they have talked")
+		d.player.position = current_scene.at(7.0, 3.0, 0.05)
+		await _wait(10)
+		_menu()._pause()
+		_menu()._resume()
+		_expect(Save.read().now.at.distance_to(d.player.position) < 0.1, "it saves when the game is paused")
+		d.player.position = where
+		await _wait(10)
+		d.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+		_expect(Save.read().now.at.distance_to(d.player.position) < 0.1, "it saves when the window is closed")
 		d.cold.health = 0.0
 		await _wait(420)
 		_expect(current_scene.day_one.step == 0, "dying on Day 1 starts the day again")
