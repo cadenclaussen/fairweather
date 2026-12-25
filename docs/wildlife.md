@@ -7,6 +7,11 @@ The animals of the valley. Built in Godot on 2026-12-25.
 - **Sixteen kinds of animals** (user, 2026-12-25), from a list Claude suggested: all of them.
 - **The bear can kill Wren** (user, 2026-12-25). It is challenging but can be killed, attacks the way real bears do, and bleeds where the knife cuts it, like the wolves.
 - **Its fur is warm** (user, 2026-12-25): if he kills the bear he gets its fur, and loses heat half as fast.
+- **Three dens, spread over the map, where they make sense, and each fur makes the cold weaker** (user, 2026-12-25). Where they are, and how much each fur helps, are Claude's choices.
+- **Dens look like real ones** (user, 2026-12-25): built into walls and hills, not standing about in the wild.
+- **The bear is realistic in size, looks and movement** (user, 2026-12-25).
+- **The bear has a day of its own** (suggested by Claude, agreed by the user, 2026-12-26): asleep in the den at night with its nose showing, out at dawn, and walks of 40 to 60 m along fixed trails by day. He can meet it away from the den, or sneak past while it sleeps.
+- **It moves only where a bear could** (user, 2026-12-26): never off a cliff or up a hill that is too steep, also while it chases him and goes round him.
 - **The others have a full set of moves and look good** (user, 2026-12-25).
 
 Everything below was chosen by Claude while building, and is to be changed once the user has played it.
@@ -34,7 +39,7 @@ Everything below was chosen by Claude while building, and is to be changed once 
 | Owl | From dusk | Glides past him without a sound |
 | Grouse | Among the plants | Sits until he nearly treads on it, then bursts up |
 | Geese | High up, every few minutes by day | An uneven V going south over the ridges, never over the lake |
-| Black bear | A den 156 m south-east of the wreck, off every path of the story | See below |
+| Black bear | Three dens, one bear at each, off every path of the story | See below |
 | Mountain goats | The cliffs above the wreck, seen from the camp | Stand where he cannot climb |
 | Deer | The slope above the wreck, on Day 1 and the morning of Day 2 | Graze, lift their heads together, run together |
 | Elk | A bull and eight others on the slopes 200 m beyond the lookouts' camp, on Day 2 | Graze, and the bull calls. Prepares the hunt of Day 3 (`story.md`) |
@@ -49,9 +54,30 @@ It warns first, and means it. The numbers are in `survival.md`, "The bear".
 2. **15 m:** it huffs, clacks its teeth and slaps the ground. If he backs away without running, it lets him go.
 3. **The bluff:** it charges once and stops 3 m short.
 4. **If he runs, comes closer or stays**, it attacks.
-5. **34 m from its den** it gives up, and goes home.
+5. **34 m from where it noticed him** it gives up, and goes back. So it does after 7 seconds in which it gets no nearer to him, if he stands where it cannot go.
 
-The den is a black hole under a fallen log between boulders, with roots hanging over it, bare earth in front and claw marks on the nearest trunks.
+**Its day** (Claude's numbers):
+
+- **By day** it does one to three things in front of its den (eats, digs, sniffs, sits, scratches, yawns), then walks out along one of three trails and back, stopping on the way. The trails are 40 to 55 m long and always the same.
+- **When it gets dark** it walks home, goes in head first, turns round inside and sleeps with its nose in the mouth of the den. Its breath shows, and it snores.
+- **Asleep** it hears him: crouching from 1 to 2 m, standing still 2 m, walking about 7 m, running about 14 m. First it lifts its head and huffs. If he goes on it wakes and comes out. A cut while it sleeps is a deep one, and it comes out angry.
+- **In the morning** it is still in bed. It gets up 8 to 25 seconds after he comes within 70 m, and yawns and shakes itself.
+
+**Where it can go:** up slopes of at most 40 degrees and down 39, slower uphill, never through trunks, rocks or water, and it breaks off a charge at an edge.
+
+**What it looks like:** a big male black bear in autumn, about 1.05 m at the shoulder and 1.9 m long, and 2.2 m when it stands up. Black, with a tan muzzle and a pale mark on the chest. No hump, and the rump is as high as the shoulder. Real ones are 0.6 to 1.05 m at the shoulder and 1.2 to 1.9 m long, so this is as big as they get.
+
+**How it moves:** real bears do not trot, so neither does it. It walks on flat feet, walks faster in the same order of steps, and then canters (Shine and others, 2017, measured on grizzlies). Its shoulders and hips roll, its head hangs low and swings, and its fat follows a moment later. Alone it sniffs the wind, digs for roots, sits, scratches and yawns. Its attacks have its weight behind them. When it dies its front legs give way first.
+
+### The dens
+
+| Den | Where | What holds up its roof |
+|-----|-------|------------------------|
+| 1 | The slope 210 m south-east of the wreck | The roots of a big fir |
+| 2 | The lower slope of the fifth mountain, 440 m west of the wreck | Only the bank it is dug into, with a stump above |
+| 3 | The forest 460 m east of the lookouts' camp | A slab of rock |
+
+Real black bears dig into hillsides of 30 to 60 degrees, often at the foot of a big tree, or use hollows under rocks. The mouth is hardly bigger than the bear, a short tunnel leads to a chamber, they carry boughs and leaves in, and up to a ton of earth comes out (National Park Service; a study of 65 dens in Idaho; British Columbia). So each den is cut into a slope of 35 to 40 degrees: a back wall of bare earth, a mouth 0.86 m wide and 0.76 m high, a tunnel that bends out of sight, leaves and sticks in it, torn roots over it, and the earth spread below. That the earth lies as a fan is Claude's guess, because no source describes it. The nearest trunks are clawed. Wren cannot crawl in.
 
 ## Open questions
 

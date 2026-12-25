@@ -189,3 +189,25 @@ func _circle() -> void:
 		cam.global_position = f.global_position + Vector3(3.5, 2.6, 5.5)
 		cam.look_at(f.global_position + Vector3.UP * 0.4)
 		await _snap("", 1)
+
+## The men as they walk over the ice, from close by: from ahead, from half ahead, from the side and from behind, through one step
+func _walkers() -> void:
+	_begin(d.RACE, d.race.START)
+	d.hud.visible = false
+	w.fire.visible = false
+	var first := true
+	for side: Array in [["ahead", 0.0], ["half", 0.75], ["side", 1.57], ["behind", 2.7]]:
+		for k in 4:
+			d.race.walked = 330.0 + k * 1.42 / 4.0
+			d.race._walk_men(0.0)
+			var m: Node3D = d.race.men[0]
+			var at: Vector3 = (m.position + d.race.men[1].position) / 2.0
+			var way := Vector3(sin(m.rotation.y), 0, cos(m.rotation.y)).rotated(Vector3.UP, side[1])
+			w.lake.on = false
+			w.player.position = at + way * 6.2 + Vector3.UP * 0.05
+			w.player.cam.fov = 36.0
+			for i in 40 if first else 3:
+				await process_frame
+			first = false
+			d._turn(at + Vector3.UP * 0.92, 0.01)
+			await _snap("%s%d" % [side[0], k], 4)

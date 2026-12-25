@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays Day 1 as far as it is built, by walking and pressing keys, without a window:
 ##   Godot --headless --path godot --fixed-fps 30 -s scripts/day_one_check.gd
 var failures := 0
+var early := [] # headings that came while somebody was still talking
 var w: Node3D
 var d: Node
 
@@ -84,6 +85,25 @@ func _gather() -> void:
 
 ## Tomas asks for fuel, Wren finds the cut line, and they call for help
 func _radio() -> void:
+	await _listen()
+	for i in 5:
+		await process_frame
+	_expect(d.hud.goal.text == "Stay by the fire with Tomas" and d.places.goal() != null, "he is told to stay by the fire (%s)" % d.hud.goal.text)
+	var here: Vector3 = w.player.position
+	w.player.position = w.at(5.0, 24.0, 0.1)
+	var called := ""
+	for i in 30 * 30:
+		await process_frame
+		if d.speaking and d.saying[1] in d.COME:
+			called = d.saying[1]
+			break
+	_expect(called != "" and d.step == d.WARM, "if he wanders off, Tomas calls him to the fire (%s)" % called)
+	w.wood.carry(2)
+	w.player._roll()
+	_expect(w.player.rolling == 0.0, "with branches in his arms he cannot roll")
+	w.wood.carry(0)
+	w.player.position = here
+	w.player.velocity = Vector3.ZERO
 	await _until(d.FUEL)
 	_expect(d.step == d.FUEL, "Tomas asks him to look for fuel")
 	await _listen()
@@ -210,6 +230,9 @@ func _run() -> void:
 	root.add_child(w)
 	await process_frame
 	d = w.day_one
+	process_frame.connect(func() -> void: # a heading must wait until nobody is talking
+		if is_instance_valid(d) and d.hud.goal_left > 6.98 and d.hud.goal.text in d.GOALS and (d.speaking or d.lines):
+			early.append(d.hud.goal.text))
 	_expect(absf(w.evening.now - w.evening.AFTERNOON) < 0.01, "it starts late in the afternoon (%.2f)" % w.evening.now)
 	_expect(d.hud.black.size == d.hud.ice.size and d.hud.black.size.x > 0.0, "the black covers the whole screen when it fades")
 	var splint: Node3D = w.tomas.find_child("stick1", true, false)
@@ -290,5 +313,6 @@ func _run() -> void:
 	_expect(d.step == 2, "finding the kit before Tomas works too")
 	var silent := ["step_grass", "box", "tear", "cloth", "branch", "wood", "catch", "flare", "metal", "click", "paper", "wrapper", "chew"].filter(func(n: String) -> bool: return not w.sound.heard.has(n))
 	_expect(silent.is_empty(), "everything he does is heard %s" % [silent])
+	_expect(early.is_empty(), "no heading came before it was explained %s" % [early])
 	print("failures: ", failures)
 	quit(failures)

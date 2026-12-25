@@ -18,6 +18,7 @@ uniform vec3 blood_at = vec3(0.0); // where the hare died on Day 2
 uniform float blood = 0.0; // how much of its blood the ground has taken
 uniform float hoar = 0.0; // the white frost of a clear morning
 #include "last_light.gdshaderinc"
+#include "den.gdshaderinc"
 uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; // where the meadow is, from scripts/meadow.gd
 uniform vec2 meadow_at;
 uniform float meadow_size = 260.0;
@@ -62,6 +63,9 @@ void fragment() {
 	float lumps = n1 * 0.45 + n2 * 0.38 + n3 * 0.17;
 	float slope = 1.0 - normalize(wn).y;
 	float rock = smoothstep(0.26, 0.42, slope + (n2 - 0.5) * 0.18);
+	// a den: COLOR is only set on its walls. r is the light that gets in, g is 0 where it was dug, b is 0 where it lies on leaves
+	float bare = max(dug(p, n2), 1.0 - COLOR.g);
+	rock *= 1.0 - bare;
 	float melt = 1.0 - smoothstep(1.2, 3.1, length(p - fire_at.xz) + (n2 - 0.5) * 1.6);
 	vec3 w = pow(abs(normalize(wn)), vec3(6.0)); w /= w.x + w.y + w.z;
 	w = max(w - 0.04, 0.0); w /= w.x + w.y + w.z; // a side that hardly shows is not read
@@ -85,6 +89,7 @@ void fragment() {
 	vec2 gx = dFdx(p), gy = dFdy(p);
 	float meadow = textureLod(meadow_t, (p - meadow_at) / (meadow_size + 1.0) + 0.5, 0.0).r;
 	float cover = smoothstep(0.36, 0.60, n1 * 0.6 + n2 * 0.4) * (1.0 - smoothstep(0.1, 0.6, meadow));
+	cover = max(cover * (1.0 - bare), (1.0 - COLOR.b) * 0.85);
 	float second = 0.0, lh = 0.0;
 	if (far < 0.999 && cover > 0.001 && rock < 0.999 && snow < 0.999) {
 		// height of each leaf against the ground around it (the blurred copy), so single leaves stand out and not whole mounds
@@ -139,6 +144,14 @@ void fragment() {
 	bump *= 1.0 - away;
 	// under the meadow: dead thatch, dark near by where the grass stands over it, and the colour of the grass itself far off
 	mc = mix(mc, mix(mix(vec3(0.105, 0.088, 0.034), vec3(0.075, 0.082, 0.024), smoothstep(0.4, 0.6, n3)) * mix(1.0, thatch, 0.7), mix(vec3(0.19, 0.17, 0.055), vec3(0.32, 0.225, 0.090), smoothstep(0.35, 0.6, n1 * 0.6 + n2 * 0.4)), far), meadow);
+	if (bare > 0.001) {
+		vec3 crumbs = vec3(0.0), push = vec3(0.0);
+		lay(soil_c, soil_n, w, 0.55, dx, dy, textureLod(noise_t, q * 0.09, 2.0).r * 9.0, 1.0, crumbs, push);
+		float grit = clamp(dot(crumbs, vec3(0.3, 0.5, 0.2)) / dot(textureLod(soil_c, vec2(0.5), 10.0).rgb, vec3(0.3, 0.5, 0.2)), 0.35, 1.8);
+		float damp = textureLod(noise_t, wp.xz * 0.21 + wp.y * 0.37, 1.0).r;
+		mc = mix(mc, mix(vec3(0.050, 0.034, 0.020), vec3(0.105, 0.075, 0.046), smoothstep(0.3, 0.7, damp)) * mix(1.0, grit, 0.8), bare);
+		bump = mix(bump, push * 1.3 * (1.0 - away), bare * (1.0 - leafy));
+	}
 	vec3 dc = mix(mc, lc, leafy) * mix(mix(0.75, 1.15, n3), 0.95, away * 0.75);
 	// frost sits on the open patches of moss
 	dc = mix(dc, vec3(0.50, 0.55, 0.60), frost * (1.0 - leafy) * smoothstep(0.35, 0.7, n2) * smoothstep(0.35, 0.65, n3));
@@ -183,7 +196,7 @@ void fragment() {
 		base = mix(base, base * vec3(0.20, 0.020, 0.011) + vec3(0.008, 0.0, 0.0), film);
 		base = mix(base, vec3(0.040, 0.0022, 0.0014), pooled * 0.88);
 	}
-	ALBEDO = mix(base, sc * vec3(0.93, 0.96, 1.0), snow);
+	ALBEDO = mix(base, sc * vec3(0.93, 0.96, 1.0), snow) * COLOR.r;
 	ROUGHNESS = mix(mix(0.9, 0.62, snow), 0.20, max(film * 0.55, pooled));
 	SPECULAR = mix(0.25, 0.5, max(snow, pooled));
 	bump *= 1.0 - pooled * 0.6;

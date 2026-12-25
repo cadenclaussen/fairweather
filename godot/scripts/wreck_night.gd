@@ -61,6 +61,9 @@ var groves := FastNoiseLite.new()
 var stands := FastNoiseLite.new()
 var glades := FastNoiseLite.new()
 var rocks: Rocks
+const Den := preload("res://scripts/den.gd")
+var dens: Array[Den] = []
+var dug := false # the forest was laid out before the dens were, so it is grown on the old hillside
 var moon: DirectionalLight3D
 
 func _ready() -> void:
@@ -81,6 +84,9 @@ func _ready() -> void:
 	bases = TreeBases.new(_soil, noise_tex)
 	add_child(bases)
 	_forest()
+	dug = true
+	for d in dens:
+		d.dress()
 	rng.state = 6887469726334070075 # so that changing the forest does not move the rocks and ferns
 	_props()
 	_wreck()
@@ -155,12 +161,20 @@ func _triangle(h: PackedFloat32Array, w: int, u: float, v: float) -> float:
 	return h[k + w + 1] * (x + z - 1.0) + h[k + 1] * (1.0 - z) + h[k + w] * (1.0 - x)
 
 func _soil(x: float, z: float) -> float:
+	if dug:
+		for d in dens:
+			if d.has(x, z):
+				return d.height(x, z)
 	var y := _triangle(valley_surface, VAL_W, (x - VAL_X) / VAL_STEP, minf((z - VAL_Z) / VAL_STEP, VAL_H - 1.001))
 	if maxf(absf(x), absf(z)) < 80.0:
 		y = maxf(y, _triangle(near_h, NEAR_N, (x + 80) / NEAR_STEP, (z + 80) / NEAR_STEP))
 	return y
 
 func height(x: float, z: float) -> float:
+	if dug:
+		for d in dens:
+			if d.has(x, z):
+				return d.height(x, z)
 	if absf(x) < 79.0 and absf(z) < 79.0:
 		return _grid(near_h, NEAR_N, NEAR_N, -80, -80, NEAR_STEP, x, z)
 	return _grid(val_h, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, x, z)
@@ -238,7 +252,21 @@ func _land() -> void:
 				low[j * VAL_W + i] -= 3.0
 	valley_surface = low
 	_terrain(near_h, NEAR_N, NEAR_N, -80, -80, NEAR_STEP, m, true)
-	_terrain(low, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, m, false)
+	# each den has finer ground of its own, and the valley goes under it
+	var drawn := low.duplicate()
+	var marks: Array[Vector4] = []
+	for q: Array in Den.SITES:
+		var d := Den.new(self, q[0], q[1])
+		dens.append(d)
+		add_child(d)
+		d.ground()
+		marks.append(d.mark())
+		for j in VAL_H:
+			for i in VAL_W:
+				if d.has(VAL_X + i * VAL_STEP, VAL_Z + j * VAL_STEP):
+					drawn[j * VAL_W + i] -= 6.0
+	m.set_shader_parameter("den_at", marks)
+	_terrain(drawn, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, m, false)
 	lake = preload("res://scripts/lake.gd").new(self)
 	add_child(lake)
 
@@ -327,6 +355,9 @@ func _clear(x: float, z: float) -> bool:
 ## The lane the crash tore through the trees, from the tail down past the wreck. It opens the climb, and from the tail it shows the lake.
 ## Trees in it are left out one by one, after all the random numbers are drawn, so the rest of the forest does not move.
 func _torn(p: Vector3, tall: float) -> bool:
+	for d in dens: # nor may any stand in the mouth of a den
+		if d.clears(p):
+			return true
 	var from: Vector2 = DayOne.KIT + Vector2(1.0, -1.7)
 	var way := Vector2(0.122, -0.993)
 	var to := Vector2(p.x, p.z) - from
@@ -535,6 +566,10 @@ func _forest() -> void:
 			t = _plant_fir(t, id)
 			snowy = not detailed and h > 150.0 + rng.randf() * 20.0
 		forest.plant(t, id, snowy)
+	for d in dens:
+		if d.kind == "tree": # the one the den is dug under
+			var p := d.flat(Den.TREE.x, Den.TREE.y)
+			forest.plant(_plant_fir(Transform3D(Basis(Vector3.UP, 1.0).scaled(Vector3.ONE * Den.TREE_SIZE), Vector3(p.x, 0, p.y)), 0), 0, false)
 	forest.finish()
 
 ## A tree that is never seen and only casts a shadow, for the trees further off

@@ -115,7 +115,7 @@ func get_ready_to_slide() -> void:
 		slider = preload("res://scripts/slide_body.gd").new()
 		add_child(slider)
 
-## Hold R on white ice: he pushes off like a skater, goes the way he looks, and brakes by himself before thin ice or the shore
+## Hold R on white ice: he pushes off like a skater, goes the way he looks, over narrow dark cracks, and brakes by himself before wider ones and the shore
 func _slide(dt: float) -> void:
 	var wants := Settings.down("slide") and not held and not crouched and rolling <= 0.0
 	if not sliding:
@@ -153,7 +153,8 @@ func _slide(dt: float) -> void:
 
 ## Rolls the way he is walking, or forwards if he is standing still
 func _roll() -> void:
-	if rolling > 0.0 or held or not is_on_floor():
+	var wood: Node = get_parent().get("wood")
+	if rolling > 0.0 or held or not is_on_floor() or wood and wood.carried > 0: # not with his arms full (the user, 2026-12-25)
 		return
 	roll_dir = _way()
 	if not roll_dir:

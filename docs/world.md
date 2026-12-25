@@ -25,7 +25,7 @@ The user wanted a beautiful forest, and the frozen lake had pulled everything to
 - **The lake:** frozen, because cold air sinks into the valley. In real life most leaves would have dropped before the ice held a person; the game cheats a little.
 - **The peaks:** snowy, as before.
 - **The cold:** crisp golden days and deadly nights. A golden forest looks safe, which serves "beauty is the warning" better than a snowy one.
-- **Days 1 to 3** are golden, with a thin white cover on the morning of Day 2 (user, 2026-12-25). **On Day 4** the storm buries the forest in snow. **On Day 5** gold leaves show through the fresh snow, which also helps Wren pull the sled.
+- **Days 1 to 3** are golden, with a thin white cover on the morning of Day 2 (user, 2026-12-25). **On Day 4** the storm buries the forest in snow. **On Days 5 and 6** gold leaves show through the fresh snow, which also helps Wren pull the sled on Day 6.
 
 ## The border (user agreed, 2026-12-24)
 

@@ -1,6 +1,6 @@
 extends SceneTree
-## Checks the wild animals in the real valley, without a window. Four runs, side by side:
-##   for k in small big days bear; do Godot --headless --path godot --fixed-fps 60 -s scripts/wild_check.gd -- $k & done; wait
+## Checks the wild animals in the real valley, without a window. Five runs, side by side:
+##   for k in small big days bear dens; do Godot --headless --path godot --fixed-fps 60 -s scripts/wild_check.gd -- $k & done; wait
 const Critter := preload("res://scripts/critter.gd")
 const Fowl := preload("res://scripts/fowl.gd")
 var failures := 0
@@ -319,7 +319,7 @@ func _bear() -> void:
 			b.cut_by(2.0, true)
 	await _wait(2.5)
 	kept = wild.keep()
-	_expect(kept.bear.has("at"), "it is dead, and that is saved")
+	_expect(kept.dead.has(0), "it is dead, and that is saved")
 	d.over = false
 	wild.resume(kept)
 	wild.look = 0.0
@@ -364,12 +364,53 @@ func _fur() -> void:
 	_expect(d.busy, "and does")
 	await _wait(6.0)
 	var warm := _loses()
-	_expect(wild.fur and not d.busy and absf(warm / bare - 0.5) < 0.01, "with it he loses heat half as fast (%.4f, before %.4f)" % [warm, bare])
+	_expect(wild.furs == 1 and not d.busy and absf(warm / bare - 0.5) < 0.01, "with it he loses heat half as fast (%.4f, before %.4f)" % [warm, bare])
 	_expect(d.knife.sleeve.material_override.next_pass != null and not wild._can_skin(), "it shows on his sleeves, and can be taken only once")
 	var kept: Dictionary = wild.keep()
 	wild.resume({})
-	_expect(not wild.fur and d.cold.coat == 1.0 and d.knife.sleeve.material_override.next_pass == null, "an older save has none")
+	_expect(wild.furs == 0 and d.cold.coat == 1.0 and d.knife.sleeve.material_override.next_pass == null, "an older save has none")
 	wild.resume(kept)
 	wild.look = 0.0
 	await _wait(1.0)
-	_expect(wild.fur and d.cold.coat == 0.5, "the saved game keeps it")
+	_expect(wild.furs == 1 and d.cold.coat == 0.5, "the saved game keeps it")
+	wild.resume({"bear": kept.dead[0], "fur": true, "wound": 0.0})
+	_expect(wild.furs == 1 and wild.dead[0].skinned, "and so does one from when there was only one den")
+	wild.resume(kept)
+	wild.look = 0.0
+	await _wait(1.0)
+
+## A bear at each den, each with a fur of its own that makes the cold slower
+func _dens() -> void:
+	d.cold.set_process(false)
+	for i in wild.dens.size():
+		var at: Vector3 = wild.dens[i].front
+		_to(at.x + 40.0, at.z)
+		await _wait(1.5)
+		var b: Node3D = wild.bear
+		_expect(b != null and wild.here == i and b.state != b.DEAD and b.global_position.distance_to(at) < 12.0, "den %d has a living bear, %.0f m from the wreck" % [i + 1, at.length()])
+		if b == null:
+			continue
+		for k in 20:
+			if b.state != b.DEAD:
+				b.cut_by(2.0, true)
+		await _wait(2.5)
+		var p: Vector3 = b.middle() + Vector3(2.0, 0, 0)
+		_to(p.x, p.z)
+		_expect(wild._can_skin(), "its fur can be taken")
+		w.player.held = false
+		await wild._take_fur()
+		var worn: float = d.cold.coat
+		d.cold.coat = 1.0 # both at the same hour
+		var bare := _loses()
+		d.cold.coat = worn
+		var share := _loses() / bare
+		_expect(wild.furs == i + 1 and absf(share - 1.0 / (i + 2)) < 0.01, "with %d he loses heat %.2f times as fast" % [i + 1, share])
+		_expect(not wild._can_skin(), "and only once")
+	var kept: Dictionary = wild.keep()
+	wild.resume({})
+	_expect(wild.furs == 0 and d.cold.coat == 1.0, "a new day without them has none")
+	wild.resume(kept)
+	_expect(wild.furs == 3 and d.cold.coat == 0.25, "the saved game keeps all three")
+	_to(wild.dens[1].front.x + 40.0, wild.dens[1].front.z)
+	await _wait(1.5)
+	_expect(wild.bear != null and wild.here == 1 and wild.bear.state == wild.bear.DEAD, "and the dead ones lie at their own dens")

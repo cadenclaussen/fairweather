@@ -184,6 +184,34 @@ func surface(uv: Vector2) -> Vector3:
 				out += skel.get_bone_global_pose(i) * hide.skin.get_bind_pose(b) * (flesh[Mesh.ARRAY_VERTEX][v] as Vector3) * much * part[1]
 	return skel.global_transform * out
 
+## Its upper side as it lies now, near this place in the world, as triangles in the space of `into`: for a hand on it.
+## The hairs give way under a glove, so only a third of their length counts.
+func hide_near(at: Vector3, far: float, into: Transform3D) -> PackedVector3Array:
+	var points: PackedVector3Array = flesh[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = flesh[Mesh.ARRAY_NORMAL]
+	var bones_of: PackedInt32Array = flesh[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = flesh[Mesh.ARRAY_WEIGHTS]
+	var each := bones_of.size() / points.size()
+	var moves: Array[Transform3D] = []
+	for b in hide.skin.get_bind_count():
+		var i := skel.find_bone(hide.skin.get_bind_name(b)) if hide.skin.get_bind_name(b) else hide.skin.get_bind_bone(b)
+		moves.append(into * skel.global_transform * skel.get_bone_global_pose(i) * hide.skin.get_bind_pose(b))
+	var now := PackedVector3Array()
+	for v in points.size():
+		var p := Vector3.ZERO
+		for k in each:
+			if weights[v * each + k] > 0.0:
+				p += moves[bones_of[v * each + k]] * (points[v] + normals[v] * 0.35 * 0.33) * weights[v * each + k]
+		now.append(p)
+	var out := PackedVector3Array()
+	var corners: PackedInt32Array = flesh[Mesh.ARRAY_INDEX]
+	var middle := into * at
+	for t in range(0, corners.size(), 3):
+		if now[corners[t]].distance_to(middle) < far:
+			for k in 3:
+				out.append(now[corners[t + k]])
+	return out
+
 ## The three corners round a place and how much of each, or the nearest corner
 func _find(uv: Vector2) -> Array:
 	var at: PackedVector2Array = flesh[Mesh.ARRAY_TEX_UV2]

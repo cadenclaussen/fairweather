@@ -10,7 +10,11 @@ const SIZE := Vector2(800, 690)
 const CELL := 2.5
 const WHITE := 0.30 # up to here it holds
 const CLEAR := 0.80 # from here on it is as weak as it gets
-const RATES := [0.05, 0.07, 0.13, 0.42] # strain a second on the clearest ice: standing, crouching, walking, running
+const RATES := [0.05, 0.07, 0.13, 0.42, 0.12] # strain a second on the clearest ice: standing, crouching, walking, running, sliding
+const GAP := 11.0 # metres of dark ice he slides over, if there is white ice behind it
+const LAND := 4.0 # and so much of that
+const PLATE := 58.0 # how big the white plates are in the evening, in metres, and how wide the widest cracks between them
+const CRACK := 6.0
 const EASES := 0.22 # and how fast it goes again on white ice
 const SOUNDS := [0.16, 0.42, 0.66, 0.84] # groans at the first, cracks at the others
 # always white: the way in the west (docs/map/index.html), and the lookouts' way, which their flags mark (places.gd)
@@ -71,24 +75,52 @@ func _ready() -> void:
 func _show() -> void:
 	mat.set_shader_parameter("thin_t", ImageTexture.create_from_image(Image.create_from_data(wide, map.size() / wide, false, Image.FORMAT_RF, map.to_byte_array())))
 
-## After a day of sun, on the way back (docs/story.md): only the lookouts' way is still white all along. Everywhere else
-## the white ice has gone thin, with islands left in it to rest on.
+## After a day of sun, on the way back (docs/story.md): only the lookouts' way is still white all along. Everywhere else the
+## ice has broken up into wide white plates, with dark cracks between them. No crack is wider than he can cross on foot, and he
+## slides straight over them: small dark patches everywhere, and one very long one, were only annoying (the user, 2026-12-25).
 func soften() -> void:
 	if softer:
 		return
 	softer = true
 	var n := FastNoiseLite.new()
-	n.seed = 8
-	n.frequency = 0.017
-	n.fractal_octaves = 2
+	n.seed = 9
+	n.frequency = 0.02
 	for j in map.size() / wide:
 		for i in wide:
 			var p := FROM + Vector2(i + 0.5, j + 0.5) * CELL
+			var h: float = world.height(p.x, p.y)
+			if h >= TOP:
+				continue
+			# how far it is to the nearest edge of its plate, in metres, along ragged lines
+			var q := p + Vector2(n.get_noise_2d(p.x * 2.2, p.y * 2.2), n.get_noise_2d(p.x * 2.2 + 900.0, p.y * 2.2)) * 6.0
+			var edge := _from_crack(q)
+			var half := lerpf(1.0, CRACK * 0.5, clampf(0.5 + n.get_noise_2d(p.x + 300.0, p.y) * 1.4, 0.0, 1.0))
+			var worn := 0.74 * (1.0 - smoothstep(half * 0.55, half + 1.6, edge))
+			worn *= smoothstep(16.0, 44.0, _from_way(p, [EAST])) * smoothstep(-1.0, -5.0, h)
 			var k := j * wide + i
-			var worn := 0.33 + n.get_noise_2d(p.x, p.y) * 0.75
-			if worn > map[k] and world.height(p.x, p.y) < TOP:
-				map[k] = lerpf(map[k], minf(worn, 0.74), smoothstep(16.0, 44.0, _from_way(p, [EAST])) * smoothstep(-1.0, -5.0, world.height(p.x, p.y)))
+			map[k] = lerpf(map[k], worn, smoothstep(-300.0, -250.0, p.x)) # where the river runs in it stays as it was
 	_show()
+
+## The middle of the plate in this square of a grid
+func _plate(c: Vector2i) -> Vector2:
+	return (Vector2(c) + Vector2(0.5, 0.5) + 0.36 * Vector2(sin(c.x * 127.1 + c.y * 311.7), sin(c.x * 269.5 + c.y * 183.3))) * PLATE
+
+## How far this is from the line where two plates meet, in metres
+func _from_crack(p: Vector2) -> float:
+	var c := Vector2i((p / PLATE).floor())
+	var near: Array[Vector2] = []
+	var mine := Vector2.INF
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var at := _plate(c + Vector2i(i, j))
+			near.append(at)
+			if at.distance_squared_to(p) < mine.distance_squared_to(p):
+				mine = at
+	var out := INF
+	for at in near:
+		if at != mine:
+			out = minf(out, ((at + mine) * 0.5 - p).dot((at - mine).normalized()))
+	return out
 
 ## How far this is from the nearer of the two safe ways, in metres
 func _from_way(p: Vector2, ways := [WEST, EAST]) -> float:
@@ -111,18 +143,32 @@ func thin(x: float, z: float) -> float:
 func is_ice(p: Vector3) -> bool:
 	return p.y < TOP + 0.25 and world.height(p.x, p.z) < TOP and Rect2(FROM, SIZE).has_point(Vector2(p.x, p.z))
 
-## How many metres of white ice lie this way, up to `most`
+## How many metres of ice this way he can slide over, up to `most`: white ice, and dark cracks in it no wider than GAP
 func white_ahead(p: Vector3, way: Vector3, most: float) -> float:
 	if not on or not is_ice(p):
 		return 0.0
 	var far := 0.0
-	while far < most:
+	var good := 0.0 # the end of the last white ice
+	var from := -1.0 # where the crack began that he is looking over
+	while far < most + GAP + LAND:
 		var x := p.x + way.x * far
 		var z := p.z + way.z * far
-		if thin(x, z) > WHITE or world.height(x, z) > TOP:
+		if world.height(x, z) > TOP:
+			break
+		if thin(x, z) > WHITE:
+			if from < 0.0: # it begins here
+				from = far
+			if far - from > GAP:
+				break
+		elif from < 0.0:
+			good = far + 1.0
+		elif thin(x + way.x * LAND, z + way.z * LAND) <= WHITE and world.height(x + way.x * LAND, z + way.z * LAND) < TOP:
+			good = far + 1.0 # behind a crack, with enough of it to land on
+			from = -1.0
+		if good >= most:
 			break
 		far += 1.0
-	return far
+	return minf(good, most)
 
 ## The nearest place to here where the ice is white, a little way in
 func white_near(p: Vector3) -> Vector3:
@@ -151,7 +197,7 @@ func _process(dt: float) -> void:
 		strain = maxf(0.0, strain - EASES * dt)
 	elif not p.held:
 		var speed := Vector2(p.velocity.x, p.velocity.z).length()
-		var how := 3 if speed > 2.4 or p.rolling > 0.0 else 1 if p.crouched else 2 if speed > 0.4 else 0
+		var how := 4 if p.sliding else 3 if speed > 2.4 or p.rolling > 0.0 else 1 if p.crouched else 2 if speed > 0.4 else 0
 		strain += soft * float(RATES[how]) * dt
 	while reached > 0 and strain < SOUNDS[reached - 1] - 0.12:
 		reached -= 1

@@ -46,8 +46,42 @@ func _thin_way(from: Vector2, to: Vector2) -> Array:
 		out.append(Vector2(p) * 2.0)
 	return out
 
+## Every dark place on the evening's ice: how far is the nearest white ice? Twice that is the longest dark way he has to take.
+func _dark() -> void:
+	var l: Node3D = w.lake
+	var many := 0
+	var dark := 0
+	var worst := 0.0
+	var where := Vector2.ZERO
+	for j in range(-880, -225, 4):
+		for i in range(-248, 330, 4):
+			var p := Vector2(i, j)
+			if w.height(p.x, p.y) > -1.0:
+				continue
+			many += 1
+			if l.thin(p.x, p.y) <= l.WHITE:
+				continue
+			dark += 1
+			var near := 0.0
+			var found := false
+			while not found and near < 40.0:
+				near += 0.5
+				for k in 24:
+					var q := p + Vector2.from_angle(k * TAU / 24.0) * near
+					found = found or l.thin(q.x, q.y) <= l.WHITE
+			if near > worst:
+				worst = near
+				where = p
+	var began := Time.get_ticks_msec()
+	l.softer = false
+	l.soften()
+	print("      the evening's ice is made in %d ms" % (Time.get_ticks_msec() - began))
+	print("      %d%% of the ice is dark, and from the worst place %s it is %.1f m to white ice" % [100 * dark / many, where, worst])
+	_expect(worst * 2.0 < 12.0 and dark > many / 14, "no dark stretch is too wide to walk over, and there are some")
+
 func _over() -> void:
 	await _at(27)
+	_dark()
 	_expect(d.step == d.RACE and d.race.men.size() == 2, "the men are on their way back")
 	_expect(d.places.goal() != null, "the strip leads to the fire")
 	w.player.position = w.at(d.crossing.BEACH.x, d.crossing.BEACH.y, 0.05)

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Pictures of the end of Day 2 into godot/shots/race_*.png, in a window on the laptop's own screen.
-# race_shots.sh ice | coming | wolves | tomas. cuts: a wolf cut until it is dead, and what its wounds cost. circle: one wolf walking round him, from outside. rate: the frame rate with and without the wolves.
+# race_shots.sh ice | coming | wolves | tomas. cuts: a wolf cut until it is dead, and what its wounds cost. walkers: the men on the ice from close by. circle: one wolf walking round him, from outside. rate: the frame rate with and without the wolves.
 cd "$(dirname "$0")/.." || exit 1
 S=$(tools/laptop_screen.sh) || { echo "no laptop screen"; exit 1; }
 rm -f "shots/race_$1"_*.png

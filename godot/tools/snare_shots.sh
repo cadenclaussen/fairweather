@@ -1,6 +1,6 @@
 #!/bin/sh
 # Pictures of the morning of Day 2 into godot/shots/snare_*.png, in a window on the laptop's own screen.
-# snare_shots.sh props: the things themselves. teach, set, take or eat: a picture every 2 seconds of that scene.
+# snare_shots.sh props: the things themselves. hold: his hand on the hare from close by. teach, set, take or eat: a picture every 2 seconds of that scene.
 cd "$(dirname "$0")/.." || exit 1
 S=$(tools/laptop_screen.sh) || { echo "no laptop screen"; exit 1; }
 rm -f "shots/snare_$1"_*.png

@@ -71,7 +71,15 @@ func _run() -> void:
 				break
 		seen.append(snappedf(e.now, 0.01))
 	_expect(seen[0] < 0.42 and seen[3] == 1.0, "N skips from mark to mark: %s" % [seen])
+	e.hold = 1.0
 	e.skip()
-	_expect(is_equal_approx(e.now, e.AFTERNOON), "and from night back to the afternoon")
+	for i in 300:
+		e._process(1.0 / 30.0)
+	_expect(e.morning and is_equal_approx(e.now, e.GOLD), "from night to the morning, and the sun stays there")
+	e.skip()
+	_expect(not e.morning and is_equal_approx(e.now, e.AFTERNOON) and e.hold == 1.0, "and then back to the afternoon, with the story's hour as it was")
+	for i in 60:
+		e._process(1.0 / 30.0)
+	_expect(e.now > e.AFTERNOON, "from where the sun goes on")
 	print("failures: ", failures)
 	quit(failures)

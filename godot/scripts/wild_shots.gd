@@ -99,6 +99,21 @@ func _den() -> void:
 	await _wait(0.2)
 	await _snap("den2")
 
+## The other two dens
+func _dens() -> void:
+	for i in 3:
+		wild.here = i
+		var f: Vector3 = wild.den.front
+		var out: Vector3 = (f - wild.den.position).normalized()
+		_stand(f.x + out.x * 30, f.z + out.z * 30)
+		w.player.set_physics_process(false)
+		_look(f + out * 3.0 + Vector3.UP * 1.7, wild.den.position + Vector3.UP * 0.8, 55.0)
+		await _wait(1.5)
+		await _snap("dens%d" % i)
+		_look(wild.den.position + out * 4.2 + out.cross(Vector3.UP) * 1.6 + Vector3.UP * 1.5, wild.den.position + Vector3.UP * 0.7, 55.0)
+		await _wait(0.3)
+		await _snap("dens%d_close" % i)
+
 func _bear() -> void:
 	var f: Vector3 = wild.den.front
 	var out: Vector3 = (f - wild.den.position).normalized()
@@ -235,8 +250,7 @@ func _sky() -> void:
 func _fur() -> void:
 	var f: Vector3 = wild.den.front
 	_stand(f.x - 20, f.z - 20)
-	wild.dead_bear = {"at": f, "turn": 1.0}
-	wild.fur = true
+	wild.dead = {0: {"at": f, "turn": 1.0, "skinned": true}}
 	wild._bear()
 	await _wait(1.0)
 	_look(_open(f, 4.0) + Vector3.UP * 1.7, f + Vector3.UP * 0.3, 55.0)
@@ -245,7 +259,7 @@ func _fur() -> void:
 	w.player.rotation.y = 2.4
 	w.player.cam.make_current()
 	w.player.cam.rotation.x = -0.25
-	wild._wear(true)
+	wild._wear(1)
 	d_knife()
 	await _wait(1.2)
 	await _snap("fur_knife")

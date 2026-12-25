@@ -7,10 +7,9 @@ extends Node3D
 const Critter := preload("res://scripts/critter.gd")
 const Fowl := preload("res://scripts/fowl.gd")
 const Bear := preload("res://scripts/bear.gd")
-const Den := preload("res://scripts/den.gd")
 const Pelt := preload("res://scripts/pelt.gd")
-const WARM := 0.5 # with the bear's fur he loses his warmth half as fast (user, 2026-12-25)
-const DEN := Vector2(80, 134)
+# Where the dens are: SITES in den.gd. Picked with a search: hillsides of 30 to 40 degrees with a flatter foot, trees around, off the
+# story's paths, and to be reached on foot.
 const GOATS := Vector2(29, 161) # on the cliffs above the wreck
 const MARMOTS := [Vector2(-34, 92), Vector2(44, 108)]
 const DEER := Vector2(8, 70) # the open slope above the wreck: in the meadow the grass would hide them
@@ -28,11 +27,16 @@ var player: CharacterBody3D
 var ground: Array = [] # critters
 var birds: Array = []
 var groups := {} # those with places of their own: name -> [critters]
-var bear: Bear
-var den: Node3D
-var dead_bear := {} # where it lies, if he has killed it
+var bear: Bear # the one at the nearest den. The dens are so far apart that he never meets two
+var dens: Array[Node3D] = []
+var here := 0 # which of the dens the bear belongs to
+var den: Node3D: # that den
+	get:
+		return dens[here]
+var up := {} # the dens whose bear has got up this morning
+var dead := {} # the bears he has killed: number of the den -> {"at", "turn", "skinned"}
 var coming: Array = [] # made, but not in the world yet: one a frame
-var fur := false # he wears its fur
+var furs := 0 # how many he wears
 var look := 1.0 # seconds until it looks again who is missing
 var frame := 0
 var wait := {"squirrel": 3.0, "chipmunk": 6.0, "hare": 12.0, "ermine": 50.0, "fox": 40.0, "grouse": 8.0, "chickadee": 5.0, "goose": 45.0, "owl": 6.0, "scraps": 60.0}
@@ -48,8 +52,7 @@ func _init(d: Node) -> void:
 func _ready() -> void:
 	rng.randomize()
 	Pelt.wear(false) # another game may have been played before
-	den = Den.new(world, DEN)
-	add_child(den)
+	dens.assign(world.dens)
 
 func busy() -> bool:
 	return day != null and (day.busy or player.held)
@@ -357,6 +360,12 @@ func _flock() -> void:
 	var all := []
 	for i in rng.randi_range(4, 6):
 		var to := perch(at, 12.0, i % 3 == 0)
+		for again in 6: # the trunk may stand where he is looking, even if the middle of the flock does not
+			if not _seen(to[0]):
+				break
+			to = perch(at, 12.0, i % 3 == 0)
+		if _seen(to[0]):
+			continue
 		var b := _bird("chickadee", to[0])
 		b.sit(to[0], to[1])
 		all.append(b)
@@ -398,8 +407,8 @@ func flush(b: Node3D) -> void:
 
 ## Something has died there. On Day 1 it is the wreck they have seen.
 func _carrion() -> Vector3:
-	if dead_bear:
-		return dead_bear.at
+	if dead.has(here):
+		return dead[here].at
 	return world.at(2, 14) if not second_day() else world.at(58, -46) # what the wolves have left (docs/story.md)
 
 func _ravens() -> void:
@@ -449,25 +458,42 @@ func _owl_flies(b: Node3D) -> void:
 # ---------- the bear
 
 func _bear() -> void:
-	var d := player.global_position.distance_to(den.global_position)
+	var p := player.global_position
+	if night() > 0.5:
+		up.clear()
+	if bear == null:
+		for i in dens.size():
+			if p.distance_to(dens[i].global_position) < p.distance_to(den.global_position):
+				here = i
+	var d := p.distance_to(den.global_position)
 	if bear == null and d < 150.0:
+		var body: Dictionary = dead.get(here, {})
 		bear = Bear.new(world, den.front)
-		bear.position = Vector3(dead_bear.at) if dead_bear else den.front
+		bear.hole = den.global_position
+		bear.lair = den
+		bear.position = Vector3(body.at) if body else den.front
 		add_child(bear)
-		bear.rotation.y = dead_bear.turn if dead_bear else rng.randf() * TAU
+		bear.rotation.y = body.turn if body else rng.randf() * TAU
+		if not body:
+			# at night it sleeps, and on a new morning it has not got up yet
+			bear.settle(bear.bedtime() or world.evening.morning and world.evening.noon < 0.2 and not up.has(here))
+			var number := here
+			bear.rose.connect(func() -> void: up[number] = true)
+		elif bear.position.y < world._soil(bear.position.x, bear.position.z) - 0.3:
+			bear.beast.roof = bear.position.y # it died in its den
 		bear.beast.land()
-		if dead_bear:
+		if body:
 			bear.lie_dead()
-			if fur:
+			if body.skinned:
 				bear.skin_it()
 			return
 		bear.says.connect(func(what: String) -> void: world.sound.bear(what, bear.global_position + Vector3.UP * 1.2))
 		bear.hits.connect(_hit)
 		bear.beaten.connect(func() -> void:
-			dead_bear = {"at": bear.global_position, "turn": bear.rotation.y}
+			dead[here] = {"at": bear.global_position, "turn": bear.rotation.y, "skinned": false}
 			if day.can_save():
 				day.keep_now())
-	elif bear and d > 190.0 and not fighting():
+	elif bear and minf(d, p.distance_to(bear.global_position)) > 190.0 and not fighting():
 		bear.queue_free()
 		bear = null
 
@@ -482,7 +508,7 @@ func things() -> Array[Dictionary]:
 	return [{"at": func() -> Vector3: return bear.middle() if bear else den.global_position, "reach": 3.2, "label": func() -> String: return "Take the bear's fur" if _can_skin() else "", "act": _take_fur}]
 
 func _can_skin() -> bool:
-	return bear != null and not fur and bear.state == bear.DEAD and bear.beast.fallen >= 1.0 and not day.race.fighting()
+	return bear != null and dead.has(here) and not dead[here].skinned and bear.state == bear.DEAD and bear.beast.fallen >= 1.0 and not day.race.fighting()
 
 ## He skins it while the screen is dark
 func _take_fur() -> void:
@@ -496,17 +522,19 @@ func _take_fur() -> void:
 	world.sound.later(2.3, "cloth", Vector3.INF, 5.0)
 	await get_tree().create_timer(3.0).timeout
 	bear.skin_it()
-	_wear(true)
+	dead[here].skinned = true
+	_wear(furs + 1)
 	await day.hud.fade(0.0, 1.0)
 	player.held = false
 	day.busy = false
-	day.say("Wren", "It's heavy. But it's warm.")
+	day.say("Wren", ["It's heavy. But it's warm.", "Another one. Even warmer.", "Three of them. Let it freeze."][mini(furs, 3) - 1])
 	day.keep_now()
 
-func _wear(on: bool) -> void:
-	fur = on
-	day.cold.coat = WARM if on else 1.0
-	Pelt.wear(on)
+## Every fur keeps him warm for as long again as he lasts without any: he loses his warmth 1/2, 1/3 and 1/4 as fast
+func _wear(many: int) -> void:
+	furs = many
+	day.cold.coat = 1.0 / (1.0 + many)
+	Pelt.wear(many > 0)
 
 func _hit(harm: float, side: float, how: String) -> void:
 	if day.over or busy():
@@ -560,11 +588,13 @@ func _shine() -> void:
 # ---------- the saved game
 
 func keep() -> Dictionary:
-	return {"bear": dead_bear, "fur": fur, "wound": bear.wound if bear and not dead_bear else 0.0}
+	return {"dead": dead.duplicate(true)}
 
 func resume(s: Dictionary) -> void:
-	dead_bear = s.get("bear", {})
-	_wear(s.get("fur", false))
+	dead = s.get("dead", {}).duplicate(true)
+	if s.get("bear", {}): # saved when there was only one den
+		dead[0] = {"at": s.bear.at, "turn": s.bear.turn, "skinned": s.get("fur", false)}
+	_wear(dead.values().filter(func(b: Dictionary) -> bool: return b.skinned).size())
 	if bear: # this day has begun again, or another save was loaded
 		bear.queue_free()
 		bear = null

@@ -48,12 +48,14 @@ func shown() -> Array:
 func goal() -> Variant:
 	var w: Node3D = day.world
 	var at: Vector3
+	if day.next_goal and day.next_goal == day.GOALS[day.step]:
+		return null # nobody has told him yet
 	match day.step:
 		day.FIND_TOMAS, day.BRING_KIT, day.TELL, day.RADIO, day.SHARE:
 			at = day.tomas.global_position
 		day.FIND_KIT:
 			at = day.kit.global_position
-		day.LIGHT:
+		day.LIGHT, day.WARM, day.HUNGRY, day.NIGHT:
 			at = w.fire.global_position
 		day.FUEL:
 			at = w.wreck.line.cut.call()
@@ -78,10 +80,10 @@ func _process(_dt: float) -> void:
 		if not found.has(n) and here().distance_to(ALL[n][0]) < ALL[n][1]:
 			found[n] = true
 			day.hud.aim(n)
-	if not found.has("knife") and day.step >= day.COOK and day.hud.goal_left <= 0.0 and not day.busy:
+	if not found.has("knife") and day.step >= day.COOK and day.hud.goal_left <= 0.0 and not day.next_goal and not day.busy:
 		found["knife"] = true
 		day.hud.aim("%s   Use your knife" % Settings.key_name("cut"))
-	if not found.has("hint") and not day.race.fighting() and day.step >= day.FIND_KIT and day.hud.goal_left <= 0.0 and not day.busy:
+	if not found.has("hint") and not day.race.fighting() and day.step >= day.FIND_KIT and day.hud.goal_left <= 0.0 and not day.next_goal and not day.busy:
 		found["hint"] = true
 		day.hud.aim("%s   Look at the map" % Settings.key_name("map"))
 

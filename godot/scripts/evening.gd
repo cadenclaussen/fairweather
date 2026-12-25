@@ -50,6 +50,7 @@ var shown := -1.0
 var eyes := 1.0
 var morning := false # the same low sun, but from the other side, and frost on everything
 var frosted: Array[ShaderMaterial] = []
+var peek := false # it is only morning because N was pressed, and the story knows nothing of it: the sun stands still
 var noon := 0.0 # on Day 2: how far the sun has gone from where it rises (0) to where it sets (1)
 var melted := 0.0 # how much of the frost is gone
 
@@ -57,6 +58,8 @@ func _process(dt: float) -> void:
 	if resting:
 		dt *= HURRY
 	resting = false
+	if peek and morning:
+		return
 	if skip_to >= 0.0:
 		now = move_toward(now, skip_to, dt * 0.05)
 		if now == skip_to:
@@ -69,6 +72,7 @@ func _process(dt: float) -> void:
 
 ## The sun is up on a new, clear day. It stays where it is: the later days are not built yet.
 func dawn() -> void:
+	peek = false
 	morning = true
 	noon = 0.0
 	melted = 0.0
@@ -94,15 +98,24 @@ func afternoon(at: float) -> void:
 	hold = at
 	show_at(at)
 
-## Runs on to the next mark. After the night it starts again at the afternoon.
+## Runs on to the next mark. After the night comes the morning, and then the afternoon again. `hold` stays as the story has it.
 func skip() -> void:
+	if morning and noon == 0.0:
+		peek = false
+		morning = false
+		skip_to = -1.0
+		show_at(AFTERNOON)
+		return
 	for m: float in MARKS:
 		if m > maxf(now, skip_to) + 0.001:
 			skip_to = m
 			return
 	skip_to = -1.0
-	morning = false
-	show_at(AFTERNOON)
+	peek = true
+	morning = true
+	noon = 0.0
+	melted = 0.0
+	show_at(GOLD)
 
 func height() -> float:
 	return lerpf(HIGH, LOW, now) + 12.0 * _noonday()

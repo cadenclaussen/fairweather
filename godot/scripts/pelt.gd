@@ -1,6 +1,6 @@
 extends RefCounted
-## The fur of the bear, which Wren wears over his coat once he has taken it (wildlife.gd): seen on his sleeves. With it he loses
-## his warmth half as fast (`coat` in cold.gd). Everything is static, because every scene of his arms makes its own sleeves.
+## The fur of the bear, which Wren wears over his coat once he has taken it (wildlife.gd): seen on his sleeves. Each one
+## slows his loss of warmth (`coat` in cold.gd). Everything is static, because every scene of his arms makes its own sleeves.
 
 const LAYERS := 11
 static var worn := false

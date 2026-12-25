@@ -2,9 +2,9 @@
 
 Ideas and work for later. Move an item to `task.md` when it starts. All of these are Claude's suggestions unless marked otherwise.
 
-### B1. Days 2 to 5
+### B1. Days 3 to 6
 - **Type**: Feature
-- **Description**: The rest of Day 2, the weather station, the storm and the rescue, from `story.md`. Day 1 also needs changing to match the agreed plot. Fix what the playtest finds first.
+- **Description**: The weather station, the storm, the open day and the rescue, from `story.md`. Fix what the playtest finds first.
 
 ### B3. The storm and the falling snowline
 - **Type**: Feature
@@ -16,7 +16,7 @@ Ideas and work for later. Move an item to `task.md` when it starts. All of these
 
 ### B5. Reasons to visit the other mountains
 - **Type**: Design
-- **Description**: Optional shelters, supplies and secrets, so a second playthrough finds new things.
+- **Description**: Optional shelters, supplies and secrets, so a second playthrough finds new things. Needed for Day 5, which is only for exploring (user, 2026-12-25).
 
 ### B6. Choosing an engine
 - **Type**: Design

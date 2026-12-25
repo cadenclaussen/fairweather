@@ -25,7 +25,6 @@ var seen := {} # what he has looked at in the camp, and what he has said on the 
 var falls := 0 # how often he has gone through the ice today
 var hole := Vector3.ZERO
 var drowned := false
-var untold := 0.0 # seconds until he is told again how to slide
 var walked := 0.0 # seconds on the ice since he noticed that nothing lives in it
 const SHORE := Vector2(-58, -212) # where he comes out of the woods, on the way there
 const BEACH := Vector2(233, -815) # and below the camp, on the way back
@@ -64,6 +63,8 @@ func resume(s: Dictionary) -> void:
 	begin()
 	w.lake.hole(hole, falls > 0)
 	camp.scarf.visible = not seen.has("scarf")
+	if seen.has("scarf"):
+		camp.tip_over()
 	d.race.resume(s.get("race", {}))
 
 func goal() -> Variant:
@@ -142,18 +143,11 @@ func to_ice(at: Vector2, look: Vector3, change := Callable(), fov := 0.0) -> voi
 	await d.hud.fade(0.0, 1.2)
 	d._rise()
 
-## He learns to slide the first time he stands on the ice, and is told again if he has not tried it
-func _teach_slide(dt: float) -> void:
-	if d.player.slid > 6.0 or seen.has("slid"):
+## He learns to slide as soon as he stands on the ice: the key stays on screen until he has done it (the user, 2026-12-25)
+func _teach_slide(out: bool) -> void:
+	if d.player.slid > 6.0:
 		seen["slid"] = true
-		return
-	untold -= dt
-	if untold < 0.0 and seen.has("ice") and w.lake.white_ahead(d.player.position, -d.player.global_basis.z, 8.0) >= 7.0 and not d.lines and not d.speaking:
-		untold = 22.0
-		if not seen.has("smooth"):
-			seen["smooth"] = true
-			d.say("Wren", "It's smooth as glass. Ines and I used to slide on ice like this.")
-		d.hud.aim("Hold %s   Slide on white ice" % d.Settings.key_name("slide"))
+	d.hint = "Hold %s   Slide on white ice" % d.Settings.key_name("slide") if out and not seen.has("slid") else ""
 
 ## The view zooms in on this for a moment, and back
 func _glance(at: Vector3, fov: float, words: Array) -> void:
@@ -180,8 +174,9 @@ func _process(dt: float) -> void:
 	var far := _here().distance_to(camp.CAMP)
 	if out and not seen.has("ice"):
 		seen["ice"] = true
+		d.say("Wren", "Smooth as glass. Ines and I used to slide on ice like this.")
 		d.say("Wren", "White ice holds. Dark ice doesn't. Easy.")
-	_teach_slide(dt)
+	_teach_slide(out)
 	if w.lake.strain > 0.3 and not seen.has("thin"):
 		seen["thin"] = true
 		d._shout("Wren", "Too thin. Slowly. Back to the white.")
@@ -273,7 +268,7 @@ func _over(at: Vector3, back: float, from: Vector3, seconds := 1.4) -> void:
 	await t.finished
 
 ## The one bright red thing in the valley. The player knows it from the photo. All in one movement, and never dark: he tips
-## the crate back, takes hold of it, draws it out and lifts it (take_scarf.gd).
+## the crate over, takes hold of it and lifts it (take_scarf.gd).
 func _scarf() -> void:
 	seen["scarf"] = true
 	var wide: float = d.player.cam.fov
@@ -288,9 +283,16 @@ func _scarf() -> void:
 	await d.two._lean(hands.to_global(hands.EYE), hands.to_global(hands.AT), hands.FOV)
 	await move.call("push", 1.0, 0.8).finished
 	w.sound.play("wood", camp.lid.global_position)
-	await move.call("tip", 1.0, 1.0).finished
+	var over: Tween = hands.create_tween()
+	over.tween_property(hands, "tip", hands.LETS_GO, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	over.tween_callback(func() -> void: move.call("push", 0.0, 0.8))
+	over.tween_property(hands, "tip", 1.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await over.finished
+	w.sound.play("thud", camp.lid.global_position, 2.0)
+	w.sound.play("wood", camp.lid.global_position, 2.0)
+	camp.tip_over()
 	w.sound.hush = 1.0
-	await _pause(0.9)
+	await _pause(1.3)
 	camp.scarf.awake = true
 	await move.call("reach", 1.0, 1.0).finished
 	w.sound.play("cloth", Vector3.INF, -3.0)
@@ -298,14 +300,8 @@ func _scarf() -> void:
 	await _pause(0.25)
 	w.sound.later(0.3, "cloth")
 	move.call("lift", 1.0, 2.0)
-	await _pause(0.7)
-	d._turn(hands.to_global(hands.SEEN), 1.5)
-	await _pause(0.5) # it is out from under the crate, which comes down again
-	move.call("tip", 0.0, 0.7)
-	await _pause(0.7)
-	w.sound.play("wood", camp.lid.global_position, -4.0)
-	await move.call("push", 0.0, 0.7).finished
-	await move.call("cradle", 1.0, 1.7).finished
+	await _pause(0.6)
+	await d._turn(hands.to_global(hands.SEEN), 1.6)
 	await _pause(0.9)
 	d.say("Wren", "Ines.")
 	await d._said()
@@ -405,7 +401,8 @@ func _coming(cam: Camera3D) -> void:
 	await d.hud.fade(1.0, 0.25)
 	var on: Vector3 = r.men[0].position
 	var from: Vector3 = camp.glasses.position
-	cam.global_position = from.lerp(on, 0.78)
+	# half from the side, as he saw them at the wreck, not straight from ahead: there everybody is wide
+	cam.global_position = on + (from.lerp(on, 0.78) - on).rotated(Vector3.UP, 0.75)
 	cam.global_position.y = 7.0
 	cam.fov = 3.0
 	cam.look_at(on + Vector3.UP * 0.9)

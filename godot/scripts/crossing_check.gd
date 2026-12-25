@@ -168,11 +168,9 @@ func _slide() -> void:
 	d.crossing.seen = {"fish": true}
 	w.player.position = _ground(Vector2(-58, -236), 0.05)
 	_look(_ground(Vector2(-54, -300), 1.6))
-	for i in 30 * 14:
+	for i in 10:
 		await process_frame
-		if d.hud.goal.text.contains("Slide"):
-			break
-	_expect(d.hud.goal.text == "Hold R   Slide on white ice", "standing on the ice he learns the key (%s)" % d.hud.goal.text)
+	_expect(d.hud.prompt.text == "Hold R   Slide on white ice", "as soon as he stands on the ice he learns the key (%s)" % d.hud.prompt.text)
 	var from := _flat()
 	var top := 0.0
 	var arms := false
@@ -183,6 +181,7 @@ func _slide() -> void:
 		arms = arms or w.player.slider.hands[0].is_visible_in_tree()
 	_key(KEY_R, false)
 	_expect(top > 7.5 and top < 9.1 and from.distance_to(_flat()) > 25.0, "in 5 s he slides %.0f m, at %.1f m a second at most" % [from.distance_to(_flat()), top])
+	_expect(not d.hud.prompt.text.contains("Slide"), "and once he has slid, it is gone")
 	_expect(arms and w.sound.heard.has("push") and d.crossing.seen.has("slid"), "his arms are seen, and it is heard")
 	for i in 60 * 5:
 		await physics_frame
@@ -214,7 +213,7 @@ func _slide() -> void:
 		out += 1
 		far = maxf(far, p.distance_to(_flat()))
 	print("      %d times straight at the thin ice, %.0f m at most, strain %.2f" % [out, far, worst])
-	_expect(out >= 4 and worst < 0.05 and far > 8.0, "he stops by himself before the thin ice")
+	_expect(out >= 4 and worst < 0.35 and far > 8.0, "he stops by himself before wide thin ice, and a narrow crack holds")
 	# not on land, and not in a scene
 	w.player.position = w.at(3.4, 6.0, 0.05)
 	_key(KEY_R, true)

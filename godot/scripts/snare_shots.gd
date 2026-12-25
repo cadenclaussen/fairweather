@@ -56,7 +56,10 @@ func _run() -> void:
 		if OS.get_cmdline_user_args().has(p):
 			part = p
 			await _scene()
-	if part == "props":
+	if OS.get_cmdline_user_args().has("hold"):
+		part = "hold"
+		await _hold()
+	elif part == "props":
 		await _props()
 	quit()
 
@@ -116,3 +119,31 @@ func _props() -> void:
 	await _snap("raw", 20)
 	s.cook(true)
 	await _look(w.at(3.4, 1.0, 0.03), w.fire.global_position + Vector3.UP * 0.4, "cooked", 40.0, true)
+
+## His left hand on the hare, from close by and from every side
+func _hold() -> void:
+	d.step = d.CHECK
+	d.two.resume()
+	var s: Node3D = d.two.snare
+	var hare: Node3D = s.hare
+	var neck: Vector3 = hare.neck()
+	var tracks: Node3D = d.two.tracks
+	var kill: Node3D = load("res://scripts/kill.gd").new(s, hare)
+	kill.transform = Transform3D(Basis(tracks.way.cross(Vector3.UP), Vector3.UP, -tracks.way), w.at(neck.x, neck.z))
+	root.add_child(kill)
+	w.player.position = w.at(neck.x + 3.0, neck.z + 3.0, 0.03)
+	hare.held = 1.0
+	kill.hold = 1.0
+	d.hud.visible = false
+	for i in 60:
+		await process_frame
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.near = 0.01
+	cam.make_current()
+	var on: Vector3 = kill.holding.global_transform * Vector3(0, 0, -0.09)
+	for v: Array in [["eyes", Vector3(0.12, 0.55, 0.42), 24.0], ["left", Vector3(-0.42, 0.14, 0.05), 32.0], ["right", Vector3(0.42, 0.20, 0.05), 32.0], ["fingers", Vector3(0.10, 0.16, -0.42), 32.0], ["low", Vector3(-0.30, 0.05, -0.30), 32.0], ["top", Vector3(0.02, 0.5, 0.03), 24.0]]:
+		cam.fov = v[2]
+		cam.global_position = kill.global_basis * v[1] + on
+		cam.look_at(on)
+		await _snap(v[0], 6)

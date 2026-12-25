@@ -3,6 +3,7 @@ uniform sampler2D valley_t : filter_nearest, repeat_disable; // heights of the v
 uniform sampler2D wreck_t : filter_nearest, repeat_disable; // heights round the wreck, every half metre
 uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; // r how much meadow, g how tall, b how damp
 uniform sampler2D noise_t : filter_linear_mipmap, repeat_enable;
+#include "res://shaders/den.gdshaderinc"
 uniform vec2 meadow_at;
 uniform float meadow_size = 260.0;
 uniform vec3 player_at = vec3(0.0, -999.0, 0.0);
@@ -36,6 +37,7 @@ vec4 growth(vec2 p, float h, vec3 lie) {
 	float open = (1.0 - smoothstep(0.18, 0.34, 1.0 - lie.y)) * smoothstep(0.25, 0.9, h) * (1.0 - smoothstep(130.0, 170.0, h));
 	float worn = smoothstep(2.6, 5.5, length(p - vec2(-1.2, -2.8))) * smoothstep(0.9, 3.4, length(p - vec2(4.0, -0.2))); // the wreck and the fire
 	vec2 on_bed = mat2(vec2(cos(bed.z), -sin(bed.z)), vec2(sin(bed.z), cos(bed.z))) * (p - bed.xy);
+	worn *= 1.0 - dug(p, n2);
 	worn *= 1.0 - bed.w * step(abs(on_bed.x), 1.02) * step(abs(on_bed.y), 0.52);
 	float n3 = textureLod(noise_t, p * 0.045 + 0.7, 0.0).r;
 	float woods = mix(1.0, 0.34, leaf) * smoothstep(0.28, 0.55, n3) + 0.08;

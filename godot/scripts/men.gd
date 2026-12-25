@@ -7,8 +7,10 @@ extends Node3D
 const Roll := preload("res://scripts/roll_body.gd")
 const Hand := preload("res://scripts/hand.gd")
 const DIR := "res://assets/characters/tomas/"
-const COAT := [Color(0.24, 0.27, 0.23), Color(0.40, 0.33, 0.24)]
-const TROUSERS := [Color(0.22, 0.22, 0.24), Color(0.25, 0.27, 0.20)]
+const COAT := [Color(0.38, 0.44, 0.34), Color(0.66, 0.53, 0.37)] # light enough to tell them apart at dusk, far away
+const TROUSERS := [Color(0.33, 0.33, 0.36), Color(0.38, 0.40, 0.30)]
+const SLIM := -0.011 # their coats are cut closer than Tomas's: from ahead that one looks fat (the user, 2026-12-25)
+const STRIDE := 1.42 # metres for two steps
 const HAT := [Color(0.06, 0.06, 0.065), Color(0.16, 0.15, 0.12)]
 const COLLAR := [Color(0.10, 0.11, 0.11), Color(0.20, 0.21, 0.17)]
 const SOLE := 0.0266 # how far the boots reach below the model's zero
@@ -55,6 +57,7 @@ func _ready() -> void:
 			m.mesh = load(DIR + part + ".res") # mended by tools/tomas/clothes.gd
 		if part == "jacket":
 			mat.albedo_color = COAT[which]
+			m.mesh = _slim(m.mesh)
 		elif part == "pants":
 			mat.albedo_color = TROUSERS[which]
 			mat.grow = true # over the boots
@@ -86,6 +89,29 @@ func _ready() -> void:
 		loose = _fingers(h)
 		h.free()
 	_pose()
+
+static var slimmed: Mesh
+
+## The coat cut closer. Corners that lie on each other move together, or it would tear along its seams.
+static func _slim(coat: Mesh) -> Mesh:
+	if slimmed:
+		return slimmed
+	var out := ArrayMesh.new()
+	for k in coat.get_surface_count():
+		var a := coat.surface_get_arrays(k)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var ways := {}
+		for i in v.size():
+			var at := v[i].snapped(Vector3.ONE * 0.0005)
+			ways[at] = ways.get(at, Vector3.ZERO) + n[i]
+		for i in v.size():
+			v[i] += (ways[v[i].snapped(Vector3.ONE * 0.0005)] as Vector3).normalized() * SLIM
+		a[Mesh.ARRAY_VERTEX] = v
+		var eight: bool = (a[Mesh.ARRAY_BONES] as PackedInt32Array).size() / v.size() == 8
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if eight else 0)
+	slimmed = out
+	return out
 
 func _exit_tree() -> void:
 	if is_instance_valid(aims):
@@ -166,10 +192,8 @@ func _pose() -> void:
 	var low := 0.0
 	for i in 2:
 		var f: Vector3 = FEET[which][i]
-		var step := fposmod(gait / 1.42 + 0.5 * i, 1.0)
-		var up := sin(PI * clampf((step - 0.58) / 0.42, 0.0, 1.0)) * walks
-		var ahead := 0.41 - 0.82 * step / 0.58 if step < 0.58 else lerpf(-0.41, 0.41, smoothstep(0.58, 1.0, step))
-		f = f.lerp(Vector3((0.09 if i == 0 else -0.09), ahead, 0.08), walks)
+		var stride := _step(fposmod(gait / STRIDE + 0.5 * i, 1.0))
+		f = f.lerp(Vector3(0.082 if i == 0 else -0.082, stride.x, 0.10), walks)
 		var out := f.z * (1.0 if i == 0 else -1.0)
 		var way := Vector3(sin(out), 0, cos(out))
 		var heel := _ground(f.x - way.x * 0.06, f.y - way.z * 0.06)
@@ -180,16 +204,21 @@ func _pose() -> void:
 		var x := (across * 0.10 + Vector3.UP * tilt).normalized()
 		var y := z.cross(x).normalized()
 		var on := Vector3(f.x, lerpf(heel, toe, 0.27), f.y)
-		feet.append(Transform3D(Basis(y.cross(z), y, z), on + y * (aims._at("foot.L").y + SOLE) + Vector3.UP * 0.13 * up))
+		var tip := Basis(Vector3.RIGHT, -stride.z * walks) # the heel comes down first, and the toes leave last
+		feet.append(Transform3D(Basis(y.cross(z), y, z) * tip, on + y * (aims._at("foot.L").y + SOLE + stride.y * walks)))
 		low += on.y / 2.0
 	# the hips, a little lower than when he stands to attention, and the back bent bit by bit
 	var hips := aims._at("spine05")
-	var shift := Vector3(sway, low + SOLE - 0.022 - 0.42 * down - walks * (0.045 + 0.02 * cos(gait / 1.42 * TAU * 2.0)), lerpf(0.0, -0.10, down))
-	var at := Transform3D(Basis.IDENTITY, shift) * _about(hips, Vector3.RIGHT, 0.20 * down)
+	# walking, they carry him over the leg he stands on: up and to its side, and turned with the leg that swings
+	var beat := gait / STRIDE * TAU
+	var shift := Vector3(lerpf(sway, 0.024 * sin(beat), walks), low + SOLE - 0.022 - 0.42 * down - walks * (0.020 + 0.019 * cos(beat * 2.0 - 0.5)), lerpf(0.0, -0.10, down))
+	var twist := cos(beat) * walks
+	var at := Transform3D(Basis.IDENTITY, shift) * _about(hips, Vector3.UP, -0.13 * twist) * _about(hips, Vector3.RIGHT, 0.20 * down) * _about(hips, Vector3.BACK, -0.045 * sin(beat) * walks)
 	var backs := {}
 	var m := at
 	for n: String in SPINE:
-		m = m * _about(aims._at(n), Vector3.RIGHT, (0.04 + 0.68 * down + breath) / 5.0) * _about(aims._at(n), Vector3.BACK, sway * 0.5)
+		m = m * _about(aims._at(n), Vector3.RIGHT, (0.04 + 0.68 * down + breath + 0.075 * walks) / 5.0) * _about(aims._at(n), Vector3.BACK, (sway * 0.5 * (1.0 - walks) + 0.045 * sin(beat) * walks / 5.0))
+		m = m * _about(aims._at(n), Vector3.UP, (0.13 + 0.12) * twist / 5.0) # the shoulders go the other way
 		backs[n] = m
 	for i in skel.get_bone_count():
 		var n := skel.get_bone_name(i)
@@ -203,14 +232,38 @@ func _pose() -> void:
 		aims._place(["foot", "toe"], side, feet[i] * Transform3D(Basis(Vector3.UP, -s * 0.0), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -aims._at("foot" + side)))
 	_head(m, down)
 	if which == 0:
-		_rifle(m * Vector3(0.000, 1.255, 0.255), Vector3(0.76, -0.55, 0.34), Vector3(0.25, 0.55, 0.80), NECK)
+		# walking, he carries it steeper and closer, and it rocks with his shoulders
+		var rock := 0.05 * sin(beat * 2.0) * walks
+		_rifle(m * Vector3(0.000, 1.255 - 0.03 * walks, 0.255 - 0.02 * walks), m.basis * Vector3(0.76, lerpf(-0.55, -0.80, walks) + rock, 0.34), Vector3(0.25, 0.55, 0.80), NECK)
 		_hold(".R", NECK, Vector3(0.05, -0.75, -0.65))
 		_hold(".L", WOOD, Vector3(-0.15, 0.95, -0.30))
 	else:
 		var shoulder := m * aims._at("upperarm01.R")
-		_rifle(shoulder + Vector3(-0.135 - 0.02 * down, -0.555, 0.05 + 0.06 * down), Vector3(-0.10, -0.10 + 0.12 * down, 1.0), Vector3.UP, WOOD)
+		var swings := 0.10 * twist # with the left leg, and only a little: it is heavy
+		_rifle(shoulder + Vector3(-0.135 - 0.02 * down + 0.03 * walks, -0.555, 0.05 + 0.06 * down + swings), Vector3(-0.10, -0.10 + 0.12 * down - 0.14 * walks + 0.05 * twist, 1.0), Vector3.UP, WOOD)
 		_hold(".R", WOOD, Vector3(1, 0, 0))
 		_free_hand(m, down)
+
+## One foot at this moment of a stride, from 0 to 1: how far ahead of him its ankle is, how much higher than when it stands
+## flat, and how far its toes are up. On the ice until 0.62: it lands on the heel, lies flat, and rolls off over the ball.
+func _step(t: float) -> Vector3:
+	const ON := 0.62
+	const FIRST := 0.40 # where it lands
+	const HEEL := -0.055 # from the ankle, along the sole
+	const BALL := 0.135
+	var tall: float = aims._at("foot.L").y + SOLE
+	var rolled := func(u: float) -> Vector3:
+		var toes := 0.32 * (1.0 - smoothstep(0.0, 0.10, u)) - 0.85 * smoothstep(0.34, ON, u) * smoothstep(0.30, ON, u)
+		var on := HEEL if toes > 0.0 else BALL
+		# the sole turns round the heel or the ball, and the ankle goes with it
+		return Vector3(FIRST - u * STRIDE + on - on * cos(toes) - tall * sin(toes), tall * cos(toes) - on * sin(toes) - tall, toes)
+	if t <= ON:
+		return rolled.call(t)
+	var u := (t - ON) / (1.0 - ON)
+	var a: Vector3 = rolled.call(ON)
+	var b: Vector3 = rolled.call(0.0)
+	var e := smoothstep(0.0, 1.0, u)
+	return Vector3(lerpf(a.x, b.x, lerpf(u, e, 0.75)), lerpf(a.y, b.y, smoothstep(0.0, 0.75, u)) + 0.035 * sin(PI * u), lerpf(a.z, b.z, smoothstep(0.0, 0.85, u)))
 
 func _about(on: Vector3, axis: Vector3, angle: float) -> Transform3D:
 	var b := Basis(axis, angle)
@@ -221,7 +274,7 @@ func _head(m: Transform3D, down: float) -> void:
 	for n: String in ["neck01", "head"]:
 		var i := skel.find_bone(n)
 		var at := skel.get_bone_global_pose(i)
-		var nod := (0.20 if which == 0 else 0.26) * (1.0 - absf(turn)) - 0.10 * down
+		var nod := (0.20 if which == 0 else 0.26) * (1.0 - absf(turn)) - 0.10 * down - 0.17 * walks # they look ahead
 		at.basis = Basis(Vector3.UP, turn * 0.5) * Basis(m.basis.x.normalized(), nod * 0.5) * at.basis
 		skel.set_bone_global_pose(i, at)
 
@@ -251,7 +304,8 @@ func _set_hand(side: String, at: Transform3D, fingers: Dictionary) -> void:
 ## The second man's left hand: at his side, and then on Tomas's shoulder
 func _free_hand(m: Transform3D, down: float) -> void:
 	var shoulder := m * aims._at("upperarm01.L")
-	var side := Transform3D(_turned(Vector3(-0.05, -1.0, 0.18), Vector3(-1, 0, -0.1)), shoulder + Vector3(0.105, -0.485, 0.05))
+	var a := -0.42 * cos(gait / STRIDE * TAU) * walks # it swings with the right leg
+	var side := Transform3D(_turned(Vector3(-0.05, -1.0, 0.18 + a), Vector3(-1, 0, -0.1)), shoulder + Vector3(0.105 - 0.03 * walks, -0.485 + 0.10 * a * a + 0.05 * maxf(0.0, a), 0.05 + 0.46 * a))
 	var on := side
 	if touch != Vector3.INF:
 		var to := global_transform.affine_inverse() * touch

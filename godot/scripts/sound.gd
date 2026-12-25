@@ -233,6 +233,8 @@ func bear(what: String, where: Vector3) -> void:
 	match what:
 		"slap":
 			play("thud", where, 2.0)
+		"snore":
+			play("bear_huff", where, -9.0)
 		_:
 			var n := "bear_" + what
 			if TAKES.has(n):

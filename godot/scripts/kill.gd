@@ -26,6 +26,9 @@ var draw := 0.0
 var lift := 0.0
 var clock := 0.0
 const STEPS := 12
+const PLACE := Vector2(-5.6, 0.9) # on its shoulder: where the left hand lies
+const PALM := 0.0155 # how thick the hand is below its bones, with the glove
+var rests := Vector3.ZERO # from there to his wrist
 
 func _init(s: Node3D, h: Node3D) -> void:
 	snare = s
@@ -36,7 +39,7 @@ func _ready() -> void:
 	cutting = Hand.new(true)
 	add_child(holding)
 	add_child(cutting)
-	holding.drape([[-0.12, -0.05, 0.15], [0.02, 0.20, 0.18], [0.05, 0.22, 0.18], [0.08, 0.24, 0.20], [0.08, 0.26, 0.20]], 0.9)
+	_lay_hand()
 	grip = cutting.hold(0.0125, 0.62)
 	knife = snare.make_knife()
 	knife.transform = grip
@@ -73,17 +76,66 @@ func _cut(t: float) -> Vector3:
 	var i := mini(int(t * STEPS), STEPS - 1)
 	return _on(hare.cut_at(i / float(STEPS))).lerp(_on(hare.cut_at((i + 1) / float(STEPS))), t * STEPS - i)
 
+## How the left hand is turned: fingers away from him, palm down, and tipped back or forward as the hare's side slopes
+func _flat() -> Basis:
+	var fingers := Vector3(0.30, slope, -0.95).normalized()
+	var down := Vector3(0.04, -1.0, 0.0)
+	down = (down - fingers * down.dot(fingers)).normalized()
+	var b := Basis(down, down.cross(fingers) * -1.0, -fingers)
+	return b if b.determinant() > 0.0 else Basis(down, down.cross(fingers), -fingers)
+var slope := -0.02
+
+## Lays the left hand on the hare: the palm on its side, not in it, and every finger down until it touches (hand.gd)
+func _lay_hand() -> void:
+	var into := global_transform.affine_inverse()
+	var side: PackedVector3Array = hare.hide_near(hare.surface(PLACE), 0.24, into)
+	# how high it is, on a grid of 4 mm round the hand
+	const EACH := 0.004
+	const MANY := 96
+	var corner := to_local(hare.surface(PLACE)) - Vector3(1, 0, 1) * EACH * MANY * 0.5
+	var grid := PackedFloat32Array()
+	grid.resize(MANY * MANY)
+	grid.fill(-0.02)
+	for t in range(0, side.size(), 3):
+		var a := side[t]
+		var ab := side[t + 1] - a
+		var ac := side[t + 2] - a
+		var whole := ab.x * ac.z - ab.z * ac.x
+		if absf(whole) < 0.0000001:
+			continue
+		var box := AABB(a, Vector3.ZERO).expand(side[t + 1]).expand(side[t + 2])
+		for j in range(maxi(0, ceili((box.position.z - corner.z) / EACH)), mini(MANY - 1, floori((box.end.z - corner.z) / EACH)) + 1):
+			for i in range(maxi(0, ceili((box.position.x - corner.x) / EACH)), mini(MANY - 1, floori((box.end.x - corner.x) / EACH)) + 1):
+				var x := corner.x + i * EACH - a.x
+				var z := corner.z + j * EACH - a.z
+				var u := (x * ac.z - z * ac.x) / whole
+				var v := (ab.x * z - ab.z * x) / whole
+				if u >= 0.0 and v >= 0.0 and u + v <= 1.0:
+					grid[j * MANY + i] = maxf(grid[j * MANY + i], a.y + ab.y * u + ac.y * v)
+	var high := func(p: Vector3) -> float:
+		var i := clampi(roundi((p.x - corner.x) / EACH), 0, MANY - 1)
+		var j := clampi(roundi((p.z - corner.z) / EACH), 0, MANY - 1)
+		return grid[j * MANY + i]
+	var on := _on(PLACE)
+	var ahead := Vector3(0.30, 0.0, -0.95).normalized()
+	slope = clampf((high.call(on + ahead * 0.03) - high.call(on - ahead * 0.045)) / 0.075, -0.5, 0.5)
+	var b := _flat()
+	var wrist := on - b * Vector3(0.012, 0.0, -0.080)
+	# as low as the palm goes: under the wrist, the heel, both edges and the knuckles
+	var lift := -INF
+	for q: Vector3 in [Vector3(0, 0, -0.02), Vector3(0, 0.028, -0.045), Vector3(0, -0.028, -0.045), Vector3(0, 0, -0.06), Vector3(0, 0.034, -0.088), Vector3(0, -0.034, -0.085), Vector3(0, 0, -0.092)]:
+		var p := wrist + b * q
+		lift = maxf(lift, high.call(p) + PALM - p.y)
+	wrist.y += lift
+	rests = wrist - on
+	holding.rest_on(high, Transform3D(b, wrist), 0.65)
+
 func _place() -> void:
 	var shake := Vector3(sin(clock * 9.0), sin(clock * 11.3 + 1.0), sin(clock * 7.7 + 2.0)) * 0.0007
 	# the left hand lies over its shoulder, and moves with its breath and its struggle
 	var h := _ease(hold)
-	var fingers := Vector3(0.30, -0.02, -0.95).normalized()
-	var down := Vector3(0.04, -1.0, 0.0)
-	down = (down - fingers * down.dot(fingers)).normalized()
-	var b := Basis(down, down.cross(fingers) * -1.0, -fingers)
-	b = b if b.determinant() > 0.0 else Basis(down, down.cross(fingers), -fingers)
-	var on := _on(Vector2(-5.6, 0.9)) + Vector3.UP * 0.020
-	var wrist := on - b * Vector3(0.012, 0.0, -0.080)
+	var b := _flat()
+	var wrist := _on(PLACE) + rests
 	wrist += Vector3(-0.16, 0.05, 0.42) * (1.0 - h) + Vector3.UP * 0.07 * sin(h * PI)
 	wrist += Vector3(0.25, 1.0, 0.2) * hare.stir * 0.005 * h + shake * 0.6
 	holding.visible = hold > 0.0

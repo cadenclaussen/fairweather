@@ -57,7 +57,7 @@ func _build(path: String, called: String) -> void:
 		many.add_surface(Mesh.PRIMITIVE_TRIANGLES, s, [], {}, null, "", Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	many.generate_lods(60.0, 25.0, rest)
 	var m := many.get_mesh()
-	for k: String in ["bones", "fur", "fine", "kind", "wings", "scale", "nose", "gloss", "bars"]:
+	for k: String in ["bones", "fur", "fine", "kind", "wings", "scale", "nose", "gloss", "bars", "rooted"]:
 		if head.has(k):
 			m.set_meta(k, head[k])
 	var e := ResourceSaver.save(m, TO + called + ".res", ResourceSaver.FLAG_COMPRESS)

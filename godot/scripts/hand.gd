@@ -132,3 +132,23 @@ func drape(bends: Array, spread := 0.0) -> void:
 			_spin(f, j, across * s, bends[f - 1][j - 1])
 	for j in range(1, 4):
 		_spin(1, j, across * s, bends[0][j - 1])
+
+## Rests the hand on something that is not flat: every finger bends, joint by joint, until it touches. `high` gives how high
+## the thing is over a place, and `into` turns this hand's space into the space of that. Call it once, from the open hand.
+func rest_on(high: Callable, into: Transform3D, spread := 0.9) -> void:
+	_measure()
+	var across := (_at_joint(2, 1) - _at_joint(5, 1)).normalized()
+	var clear := func(p: Vector3) -> float:
+		var q := into * p
+		return q.y - high.call(q) - FAT
+	for f in range(1, 6):
+		if f > 1: # side by side first
+			var d := (_at_joint(f, 2) - _at_joint(f, 1)).normalized()
+			var flat := (d - across * d.dot(across) * (1.0 - spread)).normalized()
+			_spin(f, 1, d.cross(flat), d.angle_to(flat))
+		for j in range(1, 4):
+			_spin(f, j, across * s, [-0.45, -0.10, -0.05][j - 1]) # lifted, and then down
+			for k in 60:
+				if minf(clear.call(_end(f, j)), clear.call(_at_joint(f, j).lerp(_end(f, j), 0.5))) < 0.0015 or k * 0.025 > [1.0, 0.75, 0.55][j - 1]:
+					break
+				_spin(f, j, across * s, 0.025)

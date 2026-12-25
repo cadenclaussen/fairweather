@@ -9,6 +9,11 @@ import numpy as np
 from mesh import *
 
 
+def bear_body():
+    import bear as b
+    return b.body()
+
+
 def ss(a, b, x):
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -48,18 +53,26 @@ def eye_ring(c, e, r, colour=(.012, .01, .009)):
 
 
 def bear(c):
-    c.on(1, (.0125, .0098, .0085), .8, .25)
-    c.on(ss(.3, .9, c.up) * ss(45, 58, c.y), (.019, .0140, .0110), .85)
-    c.on(ss(-30, -45, c.z) * ss(28, 40, c.y), None, 1)
-    c.on(ss(22, 12, c.y), (.0115, .009, .0078), .42)
-    c.on(ss(6, 3, c.y), None, .16)
-    c.on(ss(32, 40, c.z), None, .30)
-    m = ss(39.5, 46.5, c.z + (c.y - 40) * -.25)
-    c.on(m, (.150, .088, .046), .07, .05)
-    c.on(m * ss(.45, .9, c.up), (.085, .050, .028))
-    c.on(ss(52.5, 55, c.y) * ss(30, 32, c.z) * ss(5, 7, c.x), (.02, .015, .013), .22)
-    eye_ring(c, (5.6, 44.4, 42.6), 1.0, (.030, .020, .014))
-    nose(c, 48.6, 35.6)
+    c.on(1, (.0062, .0056, .0056), .74, .2)
+    c.on(ss(.3, .9, c.up) * ss(38, 50, c.y), (.0088, .0076, .0072), .80)
+    c.on(ss(.1, -.7, c.up) * ss(16, 22, c.y) * ss(30, 20, c.z), None, 1)  # the belly
+    c.on(ss(-30, -42, c.z) * ss(24, 36, c.y), None, 1)
+    c.on(ss(26, 13, c.y), (.0064, .0056, .0054), .42)
+    c.on(ss(8, 4, c.y), None, .14)
+    c.on(ss(26, 33, c.z) * ss(30, 36, c.y), None, .34)
+    c.on(ss(27, 31, c.z) * ss(37, 42, c.y) * ss(5, 8, c.x) * ss(50, 46, c.y), None, .50)  # the ruff behind the cheeks
+    m = ss(38.8, 43.0, c.z - np.abs(c.y - 41) * .22)
+    c.on(m, (.088, .050, .027), .075, .05)
+    c.on(m * ss(.35, .9, c.up), (.060, .036, .021))
+    c.on(ss(41, 45, c.z) * ss(39.2, 38.0, c.y), (.075, .050, .034), .06)
+    d = np.sqrt((c.x - 3.4) ** 2 + (c.y - 46.7) ** 2 + (c.z - 38.6) ** 2)
+    c.on(ss(1.7, .6, d) * .6, (.055, .034, .020))  # a pale spot over each eye
+    ear = ss(49.5, 51, c.y) * ss(35, 33, c.z)
+    c.on(ear, (.0066, .0058, .0056), .30)
+    blaze = ss(1.5, .4, np.abs(c.y - 25.5 - c.x * c.x * .16)) * ss(6.6, 4.8, c.x) * ss(15, 18, c.z)
+    c.on(blaze, (.34, .29, .22), .45, 0)  # one in four has a pale mark on its chest
+    eye_ring(c, (4.75, 44.35, 40.0), .9, (.012, .0095, .008))
+    c.on(ss(47.0, 47.8, c.z) * ss(39.9, 40.4, c.y), (.0060, .0055, .0055), 0, 0, 1)
 
 
 def squirrel(c):
@@ -251,11 +264,11 @@ BROWN, BLACK, AMBER = (.030, .014, .007), (.006, .0045, .004), (.34, .17, .035)
 # spine: hips, middle, chest, foot of the neck, (a joint in the neck,) back of the head, nose, each as (y, z)
 # front and back: shoulder, elbow, wrist, paw and hip, knee, heel, paw
 A = {
-    "bear": dict(src="974dff", scale=.0172, fur=.085, fine=330, coat=bear, thick=(19, 13, 9),
-        spine=[(46, -33), (46, -12), (45, 8), (45, 21), (45, 33), (36.5, 49)],
-        front=[(12, 42, 9), (13, 25, 6), (12.5, 8, 12), (12, 2, 17)], back=[(10, 44, -34), (13, 26, -31), (13, 8, -37), (12.5, 2, -30)],
-        tail=[(42, -47), (38, -50)], ear=[(8.5, 51, 33), (11, 56, 34)], eye=(5.6, 44.4, 42.6, 1.0, (.11, .050, .018)), legs=(6.5, 5),
-        mouth=dict(at=37.5, line=lambda z: 36.4 + (49.5 - z) * .10, hinge=(39.5, 33)), claws=True),
+    "bear": dict(shape=bear_body, scale=.0172, fur=.070, fine=360, coat=bear, thick=(17, 12, 9), soft=22,
+        spine=[(39, -29), (39, -11), (40, 8), (41.5, 19), (43.5, 29), (40.5, 50)],
+        front=[(9.6, 34, 10.5), (11.8, 21, 7.8), (11.4, 7, 11), (11.4, 2, 15.5)], back=[(9.2, 35.5, -29), (11.6, 22, -25), (11.2, 7.5, -34), (11.4, 2, -27)],
+        tail=[(42.5, -41), (37.5, -46)], ear=[(7.0, 48.6, 29.6), (8.6, 55, 29.4)], eye=(4.75, 44.35, 40.0, .92, (.050, .024, .010)), legs=(6.5, 5), rooted=1, claw=(.0045, .0038, .0034),
+        mouth=dict(at=37.8, line=lambda z: 38.6 + (49.5 - z) * .07, hinge=(40.5, 33.5), fangs=.70), claws=True),
     "squirrel": dict(src="fceb31", scale=.0030, fur=.017, fine=1500, coat=squirrel, thick=(10, 8, 6), swap_eyes=1.7,
         spine=[(22, -10), (24, 6), (24, 18), (26, 27), (29, 34), (23, 49)],
         front=[(8, 21, 15), (10, 13, 14), (8.5, 4, 25), (8, 1.5, 29)], back=[(9, 22, -7), (12, 15, 3), (9, 3.5, -10), (9, 1.5, 1)],
@@ -472,7 +485,7 @@ def mouth(a, v, f, j, w, names, b):
     tip = rim[:, 2].max()
     for k in (1, -1):
         for bone, up, z, long, r in ((head, -1, tip - 2.6, 2.3, .52), (jw, 1, tip - 1.9, 2.0, .47)):  # the long ones
-            x, y = lip(z) * .74 * k, line(z) - up * .3
+            x, y, long = lip(z) * .74 * m.get("fangs", 1) * k, line(z) - up * .3, long * m.get("fangs", 1)
             b.solid(*horn([[x, y, z], [x * 1.04, y + up * long * .55, z + .25], [x * 1.0, y + up * long, z - .25]], [r, r * .72, .04]), ivory, bone, .25)
         for i in range(3):  # small ones ahead
             for bone, up in ((head, -1), (jw, 1)):
@@ -500,7 +513,7 @@ def mouth(a, v, f, j, w, names, b):
 
 def make(name, folder):
     a = A[name]
-    v, f = read(glob.glob(f"{folder}/{a['src']}*.glb")[0])
+    v, f = a["shape"]() if "shape" in a else read(glob.glob(f"{folder}/{a['src']}*.glb")[0])
     if "warp" in a and "warped" not in a:  # its proportions are changed, and its joints go with them
         w = a["warp"]
         v = w(v)
@@ -523,8 +536,9 @@ def make(name, folder):
         v, f = np.concatenate([v, e]), np.concatenate([f, g + len(v)])
     if name == "cow":
         v[:, 0] *= 1.06
-    v, f = smooth(v, f)
-    j, w = weights(v, f, hold)
+    if "shape" not in a:
+        v, f = smooth(v, f)
+    j, w = weights(v, f, hold, a.get("soft", 10))
     if "mouth" in a:
         ids = {n: i for i, n in enumerate(names)}
         j = np.array([ids[n] for n in hold])[j]
@@ -534,7 +548,7 @@ def make(name, folder):
     n = normals(v, f)
     c = Coat(v, n)
     a["coat"](c)
-    b.add(0, v, f, n, np.c_[c.c, np.clip(c.long, 0, 1)], np.c_[np.clip(c.dark, 0, 1), np.clip(c.bare, 0, 1)], j, w, None, lies(v, a, n))
+    b.add(0, v, f, n, np.c_[np.sqrt(c.c) if a.get("rooted") else c.c, np.clip(c.long, 0, 1)], np.c_[np.clip(c.dark, 0, 1), np.clip(c.bare, 0, 1)], j, w, None, lies(v, a, n))
     head = names.index("head")
     for p, g in hard:  # horns and antlers
         q, g = smooth(p, g, 2 if len(p) < 60 else 1)
@@ -558,9 +572,9 @@ def make(name, folder):
                 for i in range(5):
                     cx = px * k + (i - 2) * 1.55
                     back = abs(i - 2) ** 2 * .35
-                    b.solid(*horn([[cx, 2.0, tip - 1.4 - back], [cx, 2.2, tip + long * .35 - back], [cx, 1.3, tip + long * .75 - back], [cx, .25, tip + long * .95 - back]], [.62, .52, .32, .05], 7), (.050, .040, .032), bone, .3)
+                    b.solid(*horn([[cx, 2.0, tip - 1.4 - back], [cx, 2.2, tip + long * .35 - back], [cx, 1.3, tip + long * .75 - back], [cx, .25, tip + long * .95 - back]], [.62, .52, .32, .05], 7), a.get("claw", (.050, .040, .032)), bone, .55)
     os.makedirs(f"{folder}/out", exist_ok=True)
-    b.write(f"{folder}/out/{name}.bin", [[q, p, (np.array(at) * a["scale"]).tolist()] for q, p, at in bones], a["scale"], dict(fur=a["fur"], fine=a["fine"], kind="beast", nose=[0, a["spine"][-1][0] * a["scale"], a["spine"][-1][1] * a["scale"]]))
+    b.write(f"{folder}/out/{name}.bin", [[q, p, (np.array(at) * a["scale"]).tolist()] for q, p, at in bones], a["scale"], dict(fur=a["fur"], fine=a["fine"], kind="beast", rooted=a.get("rooted", 0), nose=[0, a["spine"][-1][0] * a["scale"], a["spine"][-1][1] * a["scale"]]))
     print(name, sum(len(p["f"]) for p in b.parts[0]), "+", sum(len(p["f"]) for p in b.parts[1]), "triangles,", len(bones), "bones")
 
 

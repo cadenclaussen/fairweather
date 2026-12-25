@@ -202,7 +202,7 @@ func _night(dt: float) -> void:
 				wait = 6.5
 				w.sound.next_far = 90.0
 				w.sound._far("wolf", _off(2.2, 60.0), 5.0)
-				d.say("Wren", "...That was close.")
+				d.say("Wren", "That howl came from close by...")
 		1:
 			if wait < 0.0 and (far < COME or wait < -25.0) and w.evening.now > 0.80:
 				stage = 2

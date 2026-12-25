@@ -1,7 +1,7 @@
 # Fairweather — PRD
 
 ## Overview
-A first-person, story-driven survival game in a semi-open wilderness. Your helicopter crashes among five mountains, rescue is five days away, and you have to stay alive until it comes.
+A first-person, story-driven survival game in a semi-open wilderness. Your helicopter crashes among five mountains, rescue is six days away, and you have to stay alive until it comes.
 
 The name comes from the main idea: good weather is what you learn to fear.
 
@@ -11,7 +11,7 @@ The name comes from the main idea: good weather is what you learn to fear.
 Suggested by Claude alongside it, not decided:
 - The land replaces the screen: no danger icons, only signs to learn. Partly decided: the health bar stays, and signs replace the other three (`survival.md`)
 - The player gets better, not the character: no levels or skill trees
-- On Day 5 the player uses the mountain's dangers against the false rescuers
+- On Day 6 the player uses the mountain's dangers against the false rescuers
 - What saves you also exposes you: fire, smoke, footprints and radio calls show the watchers where you are
 - Tomas gives advice you need but cannot fully trust
 - Every beautiful danger has a clue the player could have noticed, so deaths feel fair
@@ -19,7 +19,7 @@ Suggested by Claude alongside it, not decided:
 ## Core Asks (user, 2026-12-24)
 - **Setting:** mountains, in the wilderness
 - **Semi-open world**
-- **Five days:** the game takes place over five days, from the crash to the rescue
+- **Six days:** the game takes place over six days, from the crash to the rescue (user, 2026-12-25; it was five). Day 5 is only for exploring, because the player had few chances to
 - **Survival:** you are stranded on a wild mountain and have to last until then
 - **Story:** a storyline and plot
 - **Five mountains,** all forested, "maybe snowy near the top"
@@ -28,7 +28,7 @@ Suggested by Claude alongside it, not decided:
 - **Built in Godot** (user, 2026-12-24). This replaces "HTML for now", which the Day 1 prototype was made in
 
 ## Story (Basic Premise)
-The crash, the five days and the promised rescue are the user's. The user also chose the conspiracy (2026-12-24), first suggested by Claude: the crash was sabotage, and the people coming to "rescue" you are the ones who caused it. The full plot was agreed the same day. See `docs/story.md`.
+The crash, the days of waiting and the promised rescue are the user's. The user also chose the conspiracy (2026-12-24), first suggested by Claude: the crash was sabotage, and the people coming to "rescue" you are the ones who caused it. The full plot was agreed the same day. See `docs/story.md`.
 
 ## Gameplay (Basic)
 Claude's suggestions, built in the prototype and free to change:

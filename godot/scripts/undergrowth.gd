@@ -201,7 +201,7 @@ func _map() -> void:
 func _mat(shader: String, from: float, to: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/%s.gdshader" % shader)
-	for q in [["valley_t", heights[0]], ["wreck_t", heights[1]], ["meadow_t", meadow_tex], ["noise_t", w.noise_tex], ["meadow_at", mid], ["meadow_size", float(SIZE)], ["fade_from", from], ["fade_to", to]]:
+	for q in [["valley_t", heights[0]], ["wreck_t", heights[1]], ["meadow_t", meadow_tex], ["noise_t", w.noise_tex], ["meadow_at", mid], ["meadow_size", float(SIZE)], ["fade_from", from], ["fade_to", to], ["den_at", w.ground_mat.get_shader_parameter("den_at")]]:
 		m.set_shader_parameter(q[0], q[1])
 	mats.append(m)
 	return m

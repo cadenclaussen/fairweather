@@ -24,7 +24,9 @@ const PAPER := Vector2(0.62, 0.5425) # how big the map on the crate is
 var world: Node3D
 var tent := Node3D.new()
 var paper: Node3D
-var lid: Node3D # the crate he lifts
+var lid: Node3D # the crate he tips over
+var lid_stood := Transform3D.IDENTITY
+var under_lid: Node3D # what he bumps into there
 var scarf: MeshInstance3D
 var glasses: Node3D
 var embers: OmniLight3D
@@ -62,7 +64,7 @@ func _lie(at: Vector2, turned: float, up := 0.0) -> Transform3D:
 	return Transform3D(Basis(Quaternion(Vector3.UP, n)) * Basis(Vector3.UP, turned), spot(at) + n * up)
 
 ## Something solid that he cannot walk through
-func _solid(on: Node3D, size: Vector3, at: Vector3, turned := 0.0) -> void:
+func _solid(on: Node3D, size: Vector3, at: Vector3, turned := 0.0) -> Node3D:
 	var b := BoxShape3D.new()
 	b.size = size
 	var c := CollisionShape3D.new()
@@ -72,6 +74,7 @@ func _solid(on: Node3D, size: Vector3, at: Vector3, turned := 0.0) -> void:
 	body.rotation.y = turned
 	body.add_child(c)
 	on.add_child(body)
+	return body
 
 func _cloth(colour: Color, scale_by := 1.2) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -333,7 +336,13 @@ func _crates() -> void:
 	ammo[2].rotate_object_local(Vector3.BACK, PI / 2.0) # tipped over: there is nothing in it
 	ammo[2].position.y += 0.05
 	lid = _model(c, HIDDEN, -0.35)
-	_solid(self, Vector3(1.24, 0.46, 0.52), spot(HIDDEN, 0.23), -0.35)
+	under_lid = _solid(self, Vector3(1.24, 0.46, 0.52), spot(HIDDEN, 0.23), -0.35)
+	lid_stood = lid.transform
+
+## The crate as it lies once he has tipped it over
+func tip_over() -> void:
+	lid.transform = lid_stood * preload("res://scripts/take_scarf.gd").tipped(1.0)
+	under_lid.transform = Transform3D(Basis(Vector3.UP, -0.35) * Basis(Vector3.RIGHT, PI / 2.0), lid.transform * Vector3(0, 0.23, 0))
 
 func on_paper(p: Vector2) -> Vector3:
 	var u := (p - LAND_FROM) / LAND - Vector2(0.5, 0.5)

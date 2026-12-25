@@ -11,12 +11,14 @@ const LEGS := ["front_%s_l", "front_%s_r", "back_%s_l", "back_%s_r"]
 const PARTS := ["up", "low", "foot", "paw"]
 const WALK := [0.25, 0.75, 0.0, 0.5] # when in its stride each leg begins its step
 const TROT := [0.0, 0.5, 0.5, 0.0]
+const AMBLE := [0.21, 0.71, 0.0, 0.5] # a bear never trots: it walks faster and faster in the same order, and then canters (Shine 2017)
 const GALLOP := [0.58, 0.46, 0.12, 0.0]
 const BOUND := [0.50, 0.44, 0.04, 0.0]
 # bounds: it only ever hops. sits: how far it tips up, and how much its hips sink, in parts of its leg. tail: how the tail is held
 # at rest, running and when it is alarmed, as an angle for its first and last joint (0 straight back, 1.57 up). NAN is as it was made.
+# heavy: it moves its weight about as a bear does, and never trots. gallops: how brisk it is when that begins, and when it is one
 const KINDS := {
-	"bear": {"shells": 18, "sits": [1.12, 0.10], "tail": [NAN, NAN, NAN], "nods": 0.6},
+	"bear": {"shells": 18, "heavy": true, "gallops": [1.05, 1.40], "sits": [1.38, 0.06], "tail": [NAN, NAN, NAN], "nods": 0.6, "gloss": 0.55},
 	"squirrel": {"shells": 13, "bounds": true, "sits": [0.95, 0.12], "tail": [NAN, [0.5, -0.1], [1.9, 0.7]], "nods": 0.4},
 	"chipmunk": {"shells": 12, "bounds": true, "sits": [0.95, 0.10], "tail": [[0.1, 0.5], [1.35, 1.6], [1.2, 1.7]], "nods": 0.4},
 	"ermine": {"shells": 12, "bounds": true, "sits": [1.15, 0.0], "tail": [NAN, [0.1, 0.0], [0.5, 0.6]], "nods": 0.6},
@@ -84,6 +86,13 @@ var blink := 2.0
 var shut := 0.0
 var detail := -1
 var idle := 0.0
+var heavy := false
+var slack := Vector2.ZERO # its fat hangs behind when the body moves: to the side, and up and down
+var slacks := Vector2.ZERO
+var was_v := Vector3.ZERO
+var roof := INF # inside its den it walks on the floor there, and not on the hill above
+var asleep := 0.0
+var sniff := 0.0 # nose up into the wind
 
 func _init(k: String, w: Node3D, bigger := 1.0, alone := false) -> void:
 	kind = k
@@ -93,6 +102,7 @@ func _init(k: String, w: Node3D, bigger := 1.0, alone := false) -> void:
 
 func _ready() -> void:
 	var mesh: ArrayMesh = load(DIR % kind)
+	heavy = KINDS[kind].get("heavy", false)
 	add_child(model)
 	model.rotation.y = PI
 	model.scale = Vector3.ONE * grow
@@ -151,6 +161,8 @@ func _fur(shells: int, plain := false) -> Material:
 		s.set_shader_parameter("longest", body.mesh.get_meta("fur"))
 		s.set_shader_parameter("fine", body.mesh.get_meta("fine"))
 		s.set_shader_parameter("plain", plain)
+		s.set_shader_parameter("rooted", body.mesh.get_meta("rooted", 0) > 0)
+		s.set_shader_parameter("gloss", KINDS[kind].get("gloss", 0.0))
 		if last:
 			last.next_pass = s
 		else:
@@ -230,11 +242,14 @@ func _put(i: int, m: Transform3D) -> void:
 func _to(a: float, b: float, rate: float, dt: float) -> float:
 	return lerpf(a, b, 1.0 - exp(-dt * rate))
 
+func _ground(x: float, z: float) -> float:
+	return minf(world.height(x, z), roof)
+
 func _down(p: Vector3) -> Vector3:
 	if cling:
 		var up := global_basis.y.normalized()
 		return p - up * (p - global_position).dot(up)
-	return Vector3(p.x, world.height(p.x, p.z) + air, p.z)
+	return Vector3(p.x, _ground(p.x, p.z) + air, p.z)
 
 func _home(i: int) -> Vector3:
 	return _down(model.global_transform * (at[legs[i][3]] * Vector3(1, 0, 1)))
@@ -271,7 +286,7 @@ func live(dt: float, dist := 0.0) -> void:
 	blink -= dt
 	if blink < 0.0:
 		blink = randf_range(2.0, 7.0)
-	shut = 1.0 if blink < 0.12 or fallen > 0.6 else has.lie * 0.0
+	shut = 1.0 if blink < 0.12 or fallen > 0.6 or asleep > 0.5 else 0.0
 	if detail == 0 and own:
 		coats[get_meta("coat")][3].set_shader_parameter("lid", shut)
 	var turning := wrapf(global_rotation.y - spun, -PI, PI) / dt if not cling else 0.0
@@ -293,7 +308,9 @@ func _walk(dt: float) -> void:
 	var brisk := v / sqrt(9.8 * leg)
 	var hops: bool = KINDS[kind].get("bounds", false)
 	var trots := smoothstep(0.50, 0.85, brisk)
-	var fast := smoothstep(0.15, 0.45, brisk) if hops else smoothstep(1.35, 1.75, brisk)
+	var gallops: Array = KINDS[kind].get("gallops", [1.35, 1.75])
+	var quick: Array = AMBLE if heavy else TROT
+	var fast := smoothstep(0.15, 0.45, brisk) if hops else smoothstep(gallops[0], gallops[1], brisk)
 	much = move_toward(much, fast, dt * (8.0 if hops else 3.5))
 	var step := 1.05 * leg + 1.28 * sqrt(leg / 9.8) * v # metres in one stride
 	if hops:
@@ -309,7 +326,7 @@ func _walk(dt: float) -> void:
 			from[i] = paws[i]
 			stepping[i] = 0.0
 			continue
-		var pace: float = lerpf(WALK[i], TROT[i] + (1.0 if absf(TROT[i] - WALK[i]) > 0.5 else 0.0), trots)
+		var pace: float = lerpf(WALK[i], quick[i] + (1.0 if absf(quick[i] - WALK[i]) > 0.5 else 0.0), trots)
 		if much > 0.5:
 			pace = BOUND[i] if hops else GALLOP[i]
 		var home := _home(i)
@@ -332,6 +349,8 @@ func _walk(dt: float) -> void:
 			paws[i] += global_basis.y.normalized() * lift
 		else:
 			paws[i].y = maxf(lerpf(from[i].y, to.y, e), _down(paws[i]).y) + lift
+		if heavy and not cling: # it swings round the leg that stands
+			paws[i] += model.global_basis.x.normalized() * signf(at[legs[i][3]].x) * sin(PI * t) * leg * (0.09 if i < 2 else 0.05) * (1.0 - much)
 		if t >= 1.0:
 			stepping[i] = 0.0
 			paws[i] = to
@@ -350,9 +369,9 @@ func _pose(dt: float) -> void:
 		var f := -global_basis.z * half
 		var r := global_basis.x * size * grow * 0.3
 		var p := global_position
-		ahead = world.height(p.x + f.x, p.z + f.z) - p.y
-		behind = world.height(p.x - f.x, p.z - f.z) - p.y
-		side = (world.height(p.x + r.x, p.z + r.z) - world.height(p.x - r.x, p.z - r.z)) / (size * grow * 0.6)
+		ahead = _ground(p.x + f.x, p.z + f.z) - p.y
+		behind = _ground(p.x - f.x, p.z - f.z) - p.y
+		side = (_ground(p.x + r.x, p.z + r.z) - _ground(p.x - r.x, p.z - r.z)) / (size * grow * 0.6)
 		if air > 0.0:
 			ahead = 0.0
 			behind = 0.0
@@ -370,15 +389,28 @@ func _pose(dt: float) -> void:
 	var lame: float = has.lame
 	var hurry := clampf(brisk, 0.0, 1.5)
 	var breath := sin(clock * lerpf(2.2, 6.0, clampf(alarm + lame, 0.0, 1.0)) / sqrt(maxf(size, 0.08)) * 0.75)
+	breath = lerpf(breath, sin(clock * 1.15) * 3.2, asleep) # slow and deep
 	# walking it bobs twice in a stride, galloping it rocks once
 	var bob := sin(stride * TAU * 2.0) * minf(hurry, 0.8) * 0.018 * size * (1.0 - much)
 	var ph := stride * TAU
 	var rock := sin(ph - 0.63) * 0.17 * much * minf(hurry + 0.2, 1.0)
 	var flex := cos(ph - 6.1) * (0.24 if how.get("bounds", false) else 0.15) * much * minf(hurry + 0.2, 1.0)
 	bob += (0.05 + 0.07 * cos(2.0 * (ph - 2.3))) * size * much * minf(hurry, 1.0) * (1.6 if how.get("bounds", false) else 1.0)
+	if heavy and dt > 0.0:
+		var push := global_basis.inverse() * (going - was_v) / dt
+		was_v = going
+		var pull := Vector2(clampf(-push.x * 0.02 - bend * 0.5 - cos(ph) * 0.35 * minf(hurry, 0.8), -1.0, 1.0), clampf(-cos(stride * TAU * 2.0) * 0.5 * minf(hurry, 1.0), -1.0, 1.0))
+		slacks += (pull * 90.0 - slack * 90.0 - slacks * 9.0) * minf(dt, 0.03)
+		slack = (slack + slacks * minf(dt, 0.03)).limit_length(1.6)
+		sniff = move_toward(sniff, float(want.get("sniff", 0.0)), dt * 2.0)
+	var amble := minf(hurry, 0.7) / 0.7 * (1.0 - much) if heavy else 0.0
+	var rests := (1.0 - minf(hurry * 4.0, 1.0)) * (1.0 - clampf(alarm + lies, 0.0, 1.0)) if heavy else 0.0
 	var sink: float = (0.34 * has.crouch + 0.08 * lame + 0.62 * lies) * size + drop
 	var hips := spine[0]
 	var cog := Transform3D(Basis.IDENTITY, Vector3(0, level - sink + bob, 0) + lunge)
+	if heavy: # its weight goes over to the side that stands, and its hips and shoulders roll with it
+		cog.origin.x += (sin(ph + 0.5) * 0.045 * amble + sin(clock * 0.43) * 0.022 * rests + sin(clock * 0.9) * 0.05 * clampf(up, 0.0, 1.0)) * size
+		cog = cog * _about(at[hips], Vector3.UP, sin(ph + 0.9) * 0.075 * amble) * _about(at[hips], Vector3.BACK, sin(ph + 0.5) * 0.055 * amble + sin(clock * 0.43) * 0.02 * rests)
 	cog = cog * _about(Vector3(0, at[hips].y, 0.0), Vector3.RIGHT, -pitch - rock)
 	cog = cog * _about(at[hips], Vector3.RIGHT, -up * 0.62 + 0.06 * float(has.crouch))
 	cog = cog * _about(Vector3(0, size, 0), Vector3.BACK, -roll + sin(ph) * 0.020 * minf(hurry, 1.0) * (1.0 - much))
@@ -387,14 +419,21 @@ func _pose(dt: float) -> void:
 	var shake: float = has.shake
 	if shake > 0.0:
 		cog = cog * _about(Vector3(0, at[hips].y, 0), Vector3.BACK, sin(clock * 38.0) * 0.10 * shake)
+	var over := smoothstep(0.0, 1.0, fallen)
+	var kneels := 0.0
+	if fallen > 0.0 and heavy: # the front legs give way first, then it goes over, and its weight settles
+		over = pow(smoothstep(0.22, 0.86, fallen), 1.6) + sin(clampf((fallen - 0.84) / 0.16, 0.0, 1.0) * PI) * -0.035
+		kneels = smoothstep(0.0, 0.30, fallen) * (1.0 - smoothstep(0.45, 0.85, fallen))
+		cog = cog * _about(at[hips], Vector3.RIGHT, 0.42 * kneels)
+		cog.origin.y -= 0.16 * size * kneels
 	if fallen > 0.0:
-		var over := smoothstep(0.0, 1.0, fallen)
 		var wide := absf(at[legs[0][0]].x) * 1.25
 		cog = Transform3D(Basis(Vector3.BACK, falls * 1.42 * over), Vector3(-falls * size * 0.55 * over, lerpf(0.0, wide, over), 0)) * _about(at[hips], Vector3.RIGHT, 0.0) * Transform3D(Basis.IDENTITY, Vector3(0, -size * 0.92 * over, 0)) * cog
 	_put(hips, cog)
-	var m := cog * _about(at[spine[1]], Vector3.UP, bend * 0.5 + twist * 0.3) * _about(at[spine[1]], Vector3.RIGHT, flex - up * 0.20 - 0.008 * breath)
+	var sways := sin(ph + 0.9) * 0.075 * amble
+	var m := cog * _about(at[spine[1]], Vector3.UP, bend * 0.5 + twist * 0.3 - sways * 0.9) * _about(at[spine[1]], Vector3.BACK, slack.x * 0.07 * float(heavy) * (1.0 - over)) * _about(at[spine[1]], Vector3.RIGHT, flex - up * 0.20 - 0.008 * breath)
 	_put(spine[1], m)
-	m = m * _about(at[spine[2]], Vector3.UP, bend * 0.5 + twist * 0.7) * _about(at[spine[2]], Vector3.RIGHT, flex * 0.8 - up * 0.18 - 0.012 * breath)
+	m = m * _about(at[spine[2]], Vector3.BACK, (-slack.x * 0.07 * float(heavy) - sin(ph + 0.5) * 0.105 * amble) * (1.0 - over)) * _about(at[spine[2]], Vector3.UP, bend * 0.5 + twist * 0.7 - sways * 0.9) * _about(at[spine[2]], Vector3.RIGHT, flex * 0.8 - up * 0.18 - 0.012 * breath)
 	if shake > 0.0:
 		m = m * _about(at[spine[2]], Vector3.BACK, sin(clock * 38.0 + 1.2) * 0.16 * shake)
 	_put(spine[2], m)
@@ -406,15 +445,20 @@ func _pose(dt: float) -> void:
 	var low: float = has.low
 	var wash: float = has.wash
 	var free_gaze := 1.0 - eats
+	var hangs := 0.0
+	var swings := 0.0
+	if heavy: # it carries its head low and lets it swing, and lifts its nose to smell
+		hangs = 0.42 * amble * (1.0 - low) + 0.10 * much - sniff * 0.42 * (1.0 - clampf(up, 0.0, 1.0)) + 0.55 * smoothstep(0.55, 1.0, fallen) - 0.30 * kneels
+		swings = sin(ph + 0.2) * 0.10 * amble + sin(clock * 0.37) * 0.12 * rests * free_gaze + sways * 0.9
 	for i in range(3, 3 + necks):
 		var part := 1.0 / necks
-		m = m * _about(at[spine[i]], Vector3.UP, gaze.x * 0.50 * part * free_gaze)
-		m = m * _about(at[spine[i]], Vector3.RIGHT, (graze * eats + level_head * 0.5 + 0.55 * low + nod - gaze.y * 0.35 * free_gaze + 0.25 * wash - alarm * 0.10 * float(size > 0.3)) * part)
+		m = m * _about(at[spine[i]], Vector3.UP, gaze.x * 0.50 * part * free_gaze + swings * part)
+		m = m * _about(at[spine[i]], Vector3.RIGHT, (graze * eats + level_head * 0.5 + 0.55 * low + 0.42 * asleep + hangs + nod - gaze.y * 0.35 * free_gaze + 0.25 * wash - alarm * 0.10 * float(size > 0.3)) * part)
 		_put(spine[i], m)
 	var h := spine[-1]
 	var bite := (sin(clock * 9.0) * 0.045 + maxf(0.0, sin(clock * 0.9)) * -0.05) * eats + sin(clock * 21.0) * 0.03 * float(has.hands) * (1.0 - wash)
 	m = m * _about(at[h], Vector3.UP, gaze.x * 0.42 * free_gaze + sin(clock * 1.3) * 0.05 * eats)
-	m = m * _about(at[h], Vector3.RIGHT, graze_head * eats + level_head * 0.5 - 0.42 * low - gaze.y * 0.55 * free_gaze - 0.30 * float(has.jaw) + bite + 0.35 * wash + sin(clock * 13.0) * 0.10 * wash)
+	m = m * _about(at[h], Vector3.RIGHT, graze_head * eats + level_head * 0.5 - 0.42 * low - 0.30 * asleep - gaze.y * 0.55 * free_gaze - 0.30 * float(has.jaw) + bite + 0.35 * wash + sin(clock * 13.0) * 0.10 * wash - hangs * 0.62 + sin(clock * 7.5) * 0.045 * sniff)
 	m = m * _about(at[h], Vector3.BACK, sin(clock * 0.6) * 0.03 + sin(clock * 6.5) * 0.14 * wash + sin(clock * 38.0 + 2.4) * 0.28 * shake + float(has.scratch) * 0.35)
 	_put(h, m)
 	if names.has("jaw"):
@@ -530,6 +574,15 @@ func _leg(i: int, holds: Transform3D, into: Transform3D, head: Transform3D, lame
 	_bone(l[0], a, b, hip, knee)
 	_bone(l[1], b, c, knee, ankle)
 	_bone(l[2], c, p, ankle, ankle + down)
+	if heavy and lies <= 0.0 and fallen < 0.5:
+		# flat feet: the heel lifts first, and comes down first. The paws point a little inwards
+		var roll_foot := sin(PI * smoothstep(0.0, 0.55, t)) * (0.95 if i < 2 else 0.85) - sin(PI * smoothstep(0.50, 1.0, t)) * 0.38 if t > 0.0 else 0.0
+		var free_foot := clampf(maxf(float(has.sit), rear * 1.5), 0.0, 1.0) if i < 2 else 0.0
+		var flat := Basis(Vector3.UP, -s * (0.20 if i < 2 else 0.02)) * Basis(Vector3.RIGHT, roll_foot + lame * 0.4 * float(t <= 0.0) - (pitch * 0.8 if t <= 0.0 else 0.0) + (tips * -0.9 if i < 2 else 0.0))
+		if i < 2 and free_foot > 0.0:
+			flat = flat.slerp(holds.basis.orthonormalized() * Basis(Vector3.RIGHT, 0.9), free_foot * 0.45)
+		_put(l[3], Transform3D(flat, ankle + down - flat * p))
+		return
 	var foot := (holds.basis if fallen > 0.5 else Basis.IDENTITY) * Basis(Vector3.RIGHT, fold * (0.8 if i < 2 else 0.6) + lame * 0.4 * float(t <= 0.0) - (pitch * 0.8 if t <= 0.0 else 0.0) + (tips * -0.9 if i < 2 else 0.0))
 	_put(l[3], Transform3D(foot, ankle + down - foot * p))
 
@@ -538,5 +591,8 @@ func _bone(i: int, a: Vector3, b: Vector3, to_a: Vector3, to_b: Vector3) -> void
 	_put(i, Transform3D(turn, to_a - turn * a))
 
 ## Where a joint is now, in the world
+func thrown() -> Vector3: # how far `lunge` has moved the body, in the world
+	return model.global_basis * lunge
+
 func where(n: String) -> Vector3:
 	return model.global_transform * (now[names[n]] * at[names[n]])

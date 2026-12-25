@@ -5,12 +5,14 @@ extends Node
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
 enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES, RACE, HOWL, FIRESIDE, BRUISED, DAY_END}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars", "Get back to Tomas. Stay away from the flags", "Get back to the fire", "Put wood on the fire", "Talk to Tomas", "The story ends here for now. Day 3 comes next."]
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Stay by the fire with Tomas", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Stay by the fire with Tomas", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Stay by the fire until dark", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars", "Get back to Tomas. Stay away from the flags", "Get back to the fire", "Put wood on the fire", "Talk to Tomas", "The story ends here for now. Day 3 comes next."]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
 const REST := 12.0 # seconds by the lit fire before Tomas thinks of fuel, and after the call before he thinks of food
 const MEAL := 0.4 # how much health half a ration bar gives back
+const AWAY := 12.0 # seconds he can wander off before Tomas calls him to sit down, when the story waits for him at the fire
+const COME := ["Wren? Come and sit by the fire.", "Leave the wood. We've got enough. Come and sit down.", "Wren. Come back to the fire. Get warm."]
 const TO_SLEEP := 5.0 # branches on the fire before he can sleep
 const BED := Vector2(5.5, 1.35) # where the blanket lies, beside the fire
 # how far he can go from the fire on Day 1, in metres: the medical kit is 34 away, and the furthest branches 27
@@ -32,6 +34,10 @@ var radio: Node3D
 var bed: Node3D
 var snow: GPUParticles3D
 var rested := 0.0 # seconds they have sat by the fire
+var strayed := 0.0 # and seconds he has been away from it, when he should be there
+var asks := 0
+var next_goal := "" # the heading for this step. It waits until what explains it has been said (the user, 2026-12-25).
+var hint := "" # a key to learn, shown where E's words are until he has used it
 var step := FIND_TOMAS
 var things: Array[Dictionary] = []
 var focus := {}
@@ -119,7 +125,7 @@ func _ready() -> void:
 	opening = create_tween()
 	opening.tween_property(hud.black, "modulate:a", 0.0, 4.0)
 	say("Wren", "...Tomas?")
-	hud.aim(GOALS[step])
+	next_goal = GOALS[step]
 
 ## How a new game begins (docs/story.md): he comes round on the ground, hours after the crash, looks up into the golden
 ## trees, turns his head to the wreck, and gets up. Only menu.gd asks for it, so the checks start on their feet.
@@ -150,7 +156,7 @@ func wake() -> void:
 	player.lying = 0.0 # up onto his knees, and then his feet
 	await get_tree().create_timer(1.5).timeout
 	_rise()
-	hud.aim(GOALS[step])
+	next_goal = GOALS[step]
 
 func say(who: String, what: String) -> void:
 	lines.append([who, what])
@@ -240,8 +246,14 @@ func turn_back(why: String, to: Vector3, look: Vector3) -> void:
 
 func _go(to: int) -> void:
 	step = to
-	if GOALS[step]:
-		hud.aim(GOALS[step])
+	strayed = 0.0
+	next_goal = GOALS[step]
+
+## Shows the heading, once nobody is talking
+func _show_goal() -> void:
+	if next_goal and not busy and not lines and not speaking:
+		hud.aim(next_goal)
+		next_goal = ""
 
 func _tomas_label() -> String:
 	if lines or speaking:
@@ -448,14 +460,23 @@ func _watch_fire(dt: float) -> void:
 
 ## Once they have sat by the fire for a while, Tomas thinks of the fuel, and later of food
 func _rest(dt: float) -> void:
-	if not step in [WARM, HUNGRY, NIGHT] or busy or lines or speaking or world.fire.heat < 0.5 or player.position.distance_to(tomas.position) > 9.0:
+	if not step in [WARM, HUNGRY, NIGHT] or busy or lines or speaking:
+		return
+	if player.position.distance_to(tomas.position) > 9.0:
+		_call_back(dt)
+		return
+	strayed = 0.0
+	if world.fire.heat < 0.5:
 		return
 	rested += dt
 	world.evening.resting = step == NIGHT # the story is over: only the dark is missing (docs/survival.md)
 	if rested < REST:
 		return
 	if step == NIGHT and (not world.evening.after_dark.visible or _in_the_way(world.evening.after_dark.global_position)):
-		return # it is not dark enough yet, or the wreck is between him and the light
+		if rested > REST + 20.0 and world.evening.after_dark.visible: # the wreck is between him and the light
+			rested = REST
+			say("Tomas", "Come round here, next to me. It's warmer.")
+		return # or it is not dark enough yet
 	rested = 0.0
 	if step == NIGHT:
 		_see_light()
@@ -473,6 +494,16 @@ func _rest(dt: float) -> void:
 	else:
 		say("Wren", "I found a ration bar in the cabin.") # he took it before
 		_go(SHARE)
+
+## The story goes on when he sits by the fire, so Tomas calls him to it. Not while the fire really needs wood.
+func _call_back(dt: float) -> void:
+	strayed += dt
+	if strayed < AWAY or world.fire.fuel < 2.0:
+		return
+	strayed = -AWAY # later a little less often
+	say("Tomas", COME[asks % COME.size()])
+	asks += 1
+	next_goal = GOALS[step]
 
 ## He kneels where the tail tore off, and finds that the hose was cut
 func _find_cut() -> void:
@@ -565,7 +596,7 @@ func _call() -> void:
 	await _said()
 	tomas.feel(tomas.WORN)
 	say("Radio", "There's a storm over the pass. Nobody can fly through it.")
-	say("Radio", "It'll be five days. Stay warm. Stay with the wreck.")
+	say("Radio", "It'll be six days. Stay warm. Stay with the wreck.")
 	say("Radio", "We'll come for you. I promise.")
 	say("Radio", "Are there any other survivors?")
 	await _said()
@@ -574,7 +605,7 @@ func _call() -> void:
 	await get_tree().create_timer(3.4).timeout
 	say("Tomas", "No.")
 	await _said()
-	say("Radio", "Understood. Five days.")
+	say("Radio", "Understood. Six days.")
 	await _said()
 	world.evening.hold = world.evening.NIGHT
 	await _turn(face, 1.6, wide)
@@ -588,6 +619,7 @@ func _call() -> void:
 	tomas.gaze = Vector3.ZERO
 	_rise()
 	_go(HUNGRY)
+	say("Tomas", "Come and sit. We'll keep each other warm.")
 
 ## Whether something close by hides this from him
 func _in_the_way(at: Vector3) -> bool:
@@ -774,6 +806,7 @@ func _share() -> void:
 	_rise()
 	cold.food += MEAL # the health bar is back on screen, so he sees it rise
 	_go(NIGHT)
+	say("Tomas", "Stay close now. It'll be dark soon.")
 
 ## He dies of cold, or in the fire, and Day 1 starts again (docs/story.md)
 func _die() -> void:
@@ -830,8 +863,8 @@ func _light_fire() -> void:
 	if step >= WARM:
 		return # it had gone out
 	_go(WARM)
-	say("Tomas", "There it is. Come in close.")
-	say("Tomas", "It won't last the night on that. Bring more when you're warm.")
+	say("Tomas", "There it is. Come and sit by it.")
+	say("Tomas", "Get warm first. The rest can wait.")
 	world.evening.hold = world.evening.DUSK # and waits there until they have called for help
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -853,6 +886,7 @@ func _process(dt: float) -> void:
 	_speak(dt)
 	_watch_fire(dt)
 	_rest(dt)
+	_show_goal()
 	cold.paused = busy
 	cold.hungry = step >= MORNING and step < FED # the hare is the day's one real meal
 	cold.in_care = step >= GATHER and step <= FED # afterwards he is away, and the story looks after the fire
@@ -873,7 +907,7 @@ func _process(dt: float) -> void:
 		if to.length() < t.get("reach", REACH) and facing > best and t.label.call():
 			best = facing
 			focus = t
-	hud.ask(asked if asked else focus.label.call() if focus and not busy else "", asked != "" or not focus.has("can") or focus.can.call())
+	hud.ask(asked if asked else focus.label.call() if focus and not busy else hint if not busy else "", asked != "" or (focus.can.call() if focus.has("can") else not focus.is_empty()))
 
 func _speak(dt: float) -> void:
 	line_left -= dt

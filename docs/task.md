@@ -674,3 +674,88 @@
   - [x] The saved game remembers it, and starting the day again or a new game does not keep it wrongly
   - [x] Checks pass, and the docs are current
 - **Solution**: E at the dead bear takes the fur (`wildlife.gd`). `coat` in `cold.gd` is 0.5 with it: in the check he loses 0.031 of his warmth where it was 0.061. `pelt.gd` and `pelt.gdshader` grow the fur on his sleeves, and the bear lies there without it. Saved with the dead bear.
+
+### 71. Notes from playing Days 1 and 2
+- **Status**: IN_PROGRESS (made, waiting for the user to play it)
+- **Type**: Bug
+- **Requested** (2026-12-25): "you should not be able to roll while holding sticks"; "there needs to be some indication to stay by the fire on day 1, since there are 3 things that happen only when you stay by the fire, and any normal player would want to wander around"; "the headings should only appear after the character is told what to do, it should only say get the copper wire after tomas has told the player to get it from the back, for example"; "the left hand clips through the hare when you are cutting it"; "the character should be taught sliding immediately, the first time they cross the ice"; "wren drops the box on the scarf, and then pulls it out from underneath which looks a bit weird, and the way he holds the scarf after is weird since his left hand clips it"; "the people coming back over the ice look different, and they look much fatter and their steps are robotic"; "the whole ice crossing back thing is a little frustrating since there are small parts of dark ice that make sliding really annoying because it stops you quite a bit. There is also one section near the end that has a deceivingly long dark ice section, and is impossible to pass without falling"; "saying that was close after hearing the wolves makes me think of the ice, instead say something like 'that howl came from close by...'"
+- **Acceptance Criteria**:
+  - [x] He cannot roll while he carries branches
+  - [x] On Day 1 the player is told to stay by the fire, each of the three times, and is called back if he wanders off
+  - [x] A heading appears only once the talking that explains it is over
+  - [x] The left hand lies on the hare without going into it, seen up close during the cut
+  - [x] Sliding is taught as soon as he first steps on the ice
+  - [x] The crate is off the scarf before he takes it, and no hand goes through the scarf
+  - [x] The men on the ice look like the men at the wreck, and walk like people
+  - [x] On the way back small dark patches do not stop a slide, and no dark stretch is too long to cross
+  - [x] The line after the howl is about the howl
+  - [x] The checks pass
+  - [ ] The user plays it and says whether it is right
+- **Failures**: Slimming the coats with the material's `grow` tore spikes along their seams, so the mesh itself is made closer. The first plates of ice, from Godot's cell noise, still had dark places 25 m wide
+- **Solution**: The way back over the ice takes 117 s in the check (322 before), and from the worst dark place it is 5.5 m to white ice. The crate is tipped right over before he takes the scarf, and only his right hand holds it. His left hand is fitted to the hare's side finger by finger. The men have a new walk and closer coats, and are seen half from the side. Verified with `day_one_check`, `day_two_check` (also `saves`), all of `crossing_check`, `race_check`, `save_check.sh`, `roll_check`, `map_check`, `menu_check`, `camp_check`, and pictures of the hare, the scarf, the ice and the men
+
+### 72. Six days, with Day 5 for exploring
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested** (2026-12-25): "I wanna make a major change to the story. The player doesn't really have many opportunities to go out and actually explore. So I want to make the rescue in 6 days, move the whole rescue scene to the 6th day, and have the 5th day be purely for exploration, where ines and tomas stay at the camp, and the character has a day for exploration, which they can end at any time by some medium like chatting with ines and tomas, or eventually choosing to go to sleep."
+- **Acceptance Criteria**:
+  - [x] Every design doc says six days, and the rescue is on Day 6
+  - [x] Day 5 is in `story.md`, with what is still open marked OPEN
+  - [x] What is already in the game says six days (the radio on Day 1)
+- **Solution**: `story.md`, `prd.md`, `world.md`, `survival.md` and `backlog.md`. The radio on Day 1 says six days. The HTML prototype still says five. Days 3 to 6 are not built yet
+
+### 73. Three bear dens, and a fur from each
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-25): "Can you point out to me where the bear den is on the map, and I want to add 2 more across the map in locations that make sense. Each bear fur you pick up gives you reduction to the influence of cold. Can you give me the times on when all of the things happen in relation to cold?"
+- **Acceptance Criteria**:
+  - [x] Three dens with a bear at each, far apart and off the story's paths
+  - [x] Each fur makes the cold weaker, and the saved game remembers which bears are dead (older saves still load)
+  - [x] The user is shown where they are, and told the times
+- **Solution**: `SITES` in `den.gd`, `dead` and `furs` in `wildlife.gd`. Heat is lost at 1/2, 1/3 and 1/4 the speed. The times are in `survival.md`
+
+### 74. Dens like real ones, and a realistic bear
+- **Status**: IN_PROGRESS (made, waiting for the user to look at it)
+- **Type**: Feature
+- **Requested** (2026-12-25): "can you do some research on bear dens and what they actually look like. Last time I checked, they were built into walls and hills, not just randomly in the wild. Please fix this, and do a really good job with the bear dens. Can you also even work on the bear and make it more realistic in size and looks, and work on its animations as well"
+- **Acceptance Criteria**:
+  - [x] The dens are dug into steep hillsides, the way the sources describe
+  - [x] The bear has the size and build of a real black bear
+  - [x] It walks, runs, stands, fights, rests and dies like one
+  - [x] The checks pass, and the fight is as hard as before
+  - [ ] The user looks at it and says whether it is right
+- **Failures**: Throwing the body forward in an attack also made the bear's reach longer, because the distance is measured from its bones: the careful player won 1 fight of 8. The throw is now left out of the distance (`thrown()` in `beast.gd`)
+- **Solution**: The old dens stood on the slope, and the new ones are cut into it (`den.gd`). They moved to steeper places. The bear's body is modelled in code (`tools/animals/bear.py`) and its moves are the `heavy` parts of `beast.gd`. What was found out is in `wildlife.md`
+
+### 75. Morning among the hours that N goes through
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-26): "when you press n to cycle through the times of day, can you make it morning + all the ones that are currently there"
+- **Acceptance Criteria**:
+  - [x] N goes from night to morning, then to the afternoon and through the others as before
+  - [x] It does not disturb the hour the story waits for, or the saved game
+- **Solution**: `skip()` in `evening.gd`, the frosty morning of Day 2. Checked with `evening_check.gd` and `save_check.sh`
+
+### 76. The bear's day
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-26): asked how the bear wanders, and of Claude's suggestion (asleep in the den at night with its nose showing, out at dawn, walks of 40 to 60 m along fixed trails by day, met away from the den, or sneaked past while it sleeps): "yes, build all of that". And: "also make sure the bear doesn't do any wierd stuff like wandering off a cliff, or walking up hills that it shouldn't be able to, keep it's paths and movement while chasing and moving around the player reasonable"
+- **Acceptance Criteria**:
+  - [x] At night it sleeps in its den and its nose shows
+  - [x] It comes out at dawn, and goes in when it gets dark
+  - [x] By day it walks fixed trails of 40 to 60 m, and he can meet it there
+  - [x] He can sneak past while it sleeps, and noise wakes it
+  - [x] Whatever it does, it never goes over a cliff or up a slope too steep for a bear, nor through trees and rocks
+  - [x] If it cannot reach him it gives up
+  - [x] The checks pass, and the fight is as hard as before
+- **Solution**: `bear.gd` ("its day", "in its den", `_can_walk()`), and the trails in `den.gd`. Checked with the new `bear_day_check.gd`: six minutes by day at each den (never steeper than 40 degrees, never in a trunk), a night and a morning at each, 42 chases round the dens (at most 38 degrees). `bear_check`, `wild_check` and `save_check.sh` pass
+
+### 77. Ideas for what to find on Day 5
+- **Status**: IN_PROGRESS (the user picked 17, waiting for their answers to the questions about them)
+- **Type**: Design
+- **Requested** (2026-12-26): "I want to add more to the actual map specifically for the exploratoin on day 5. Come up with a list of 25 things that could be added, then I will look through them. They can be as small or big as you want, but they all should make an impact. They can be locations things, items, features, etc". Then: "actually do 50"
+- **Acceptance Criteria**:
+  - [x] 50 ideas that fit the story and the map
+  - [x] The user picks, and the picks are recorded in `story.md`
+  - [ ] The questions are answered, and each of the 17 has its own plan and task before it is built
+- **Picked** (2026-12-26): 1, 2, 4, 5, 9, 11, 17, 18, 26, 29, 30, 32, 40, 42, 43, 46 ("whos fur grants full immunity to cold as the 4th fur") and 49. "I want to implement all of these, so plan them all out seperately, and then work through all of them. I want you to do quality work on par with the best stuff in the rest of the game. I want perfect animations with no hiccups and no problems like before, well thought out placmenets for where these things are". "ask me questions about all of it before you begin"

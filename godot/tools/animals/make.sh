@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes the animals: make.sh FOLDER [name ...]. FOLDER holds the free models listed in assets/CREDITS.md. PYTHON must have numpy.
+# Makes the animals: make.sh FOLDER [name ...]. FOLDER holds the free models listed in assets/CREDITS.md. PYTHON must have numpy, and scikit-image for the bear.
 cd "$(dirname "$0")/../.." || exit 1
 F=$1; shift
 P=${PYTHON:-python3}

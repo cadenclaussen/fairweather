@@ -4,7 +4,7 @@
 
 ## In short
 
-Wren flies into the mountains to find his missing sister, and the helicopter crashes. Rescue is promised in five days. On the third he learns that the rescuers caused the crash and are coming to leave no witnesses, so he uses what the mountains have taught him to trap them and escape in their helicopter.
+Wren flies into the mountains to find his missing sister, and the helicopter crashes. Rescue is promised in six days. On the third he learns that the rescuers caused the crash and are coming to leave no witnesses, so he uses what the mountains have taught him to trap them and escape in their helicopter.
 
 ## Cast
 
@@ -50,7 +50,7 @@ The scenes below were written by Claude and approved by the user ("perfect", 202
     > **Wren:** She said it was beautiful.
     >
     > **Tomas:** Yeah. That's what worries me.
-4. **The controls.** Tomas lets Wren hold the helicopter steady for a minute. It is secretly the tutorial for the escape on Day 5.
+4. **The controls.** Tomas lets Wren hold the helicopter steady for a minute. It is secretly the tutorial for the escape on Day 6.
 5. **The descent.** Tomas starts to land early.
     > **Wren:** The station's further up.
     >
@@ -61,11 +61,13 @@ The scenes below were written by Claude and approved by the user ("perfect", 202
 
 Wren keeps the photo, and the player can look at it at any time.
 
-## The five days
+## The six days
+
+The rescue moved from Day 5 to Day 6, and Day 5 became a day only for exploring (user, 2026-12-25): "The player doesn't really have many opportunities to go out and actually explore."
 
 ### Day 1: The crash
 1. Wren treats Tomas, builds a fire and finds that the fuel line was cut.
-2. Tomas radios for help. The company answers, pretending to be rescuers. A storm beyond the mountains means a five-day wait, which is true: their helicopter cannot get in either.
+2. Tomas radios for help. The company answers, pretending to be rescuers. A storm beyond the mountains means a six-day wait, which is true: their helicopter cannot get in either.
 3. They ask if there are any other survivors. Tomas looks at Wren and says no.
 4. At night a light blinks across the lake. Tomas says to leave it alone, afraid that it is the company's men.
 
@@ -89,7 +91,11 @@ The day is planned scene by scene under "Day 1 in detail".
     > **Tomas:** That's not where we crashed, Wren. That's where I was supposed to land.
 13. Wren is furious, but they need each other. The three plan a trap. Over the radio, Tomas offers the cargo in exchange for rescue and names the meadow. The company knows it as a good place to land, so it suspects nothing.
 
-### Day 5: The fog
+### Day 5: The open day
+
+Ines and Tomas stay at the camp by the wreck, and Wren has the whole day to explore. The player ends it whenever they like, by talking to Ines and Tomas or by going to sleep.
+
+### Day 6: The fog
 
 Before the landing, Wren pulls Tomas down to the meadow on a sled made of wood. Ines walks slowly.
 
@@ -115,7 +121,7 @@ Written by Claude and agreed by the user, who changed the radio scene (2026-12-2
 5. **The first warning.** The sky turns gold and pink, while frost creeps over the metal and Wren's breath thickens.
 6. **The fire.** He gathers fallen wood, cuts branches with his knife and lights a fire beside Tomas.
 7. **The cut line.** Searching the wreck for fuel to help the fire, he finds the fuel line sliced clean through. Tomas is truly shocked.
-8. **The radio.** Tomas does the talking, because his is the voice they recognise (user). A kind voice says a storm is in the way and rescue will take five days. It asks, "Are there any other survivors?" Tomas looks at Wren, and says "No." Night falls.
+8. **The radio.** Tomas does the talking, because his is the voice they recognise (user). A kind voice says a storm is in the way and rescue will take six days. It asks, "Are there any other survivors?" Tomas looks at Wren, and says "No." Night falls.
     - Tomas recognises the voice: it is the man who paid him. Having just seen the cut line, he realises they tried to kill him, and he lies to protect Wren (user agreed).
     - He does not tell Wren, because he would have to admit to the bribe and to knowing the station was in trouble. He gives an excuse instead:
     > **Wren:** Why did you say no?
@@ -171,7 +177,7 @@ Written by Claude and agreed by the user (2026-12-24). The blocked shores and th
 10. **The wolves.** After dark they attack for the first time, and he fights to reach the fire. It can be a real fight, and they run off once he reaches the fire (user, 2026-12-24).
 11. **Tomas.** Bruised but alive. "They were looking for the cargo. I told them nothing." Wren holds up the scarf. Tomas cannot look at it.
 
-    As built, 9 to 11 (Claude's choices, not yet confirmed by the user): through the binoculars Wren also sees that Tomas still moves, and the men setting out along the flags. The day's sun has thinned the ice everywhere but there, with white islands left to rest on. The men see him from about 125 m out on the ice, less when he crouches and in the dusk. The first howl is about 165 m from the fire, the wolves are seen at 128 m and attack at 92 m. Wren sees better in the dark wood than by the fire. Tomas has a black eye and a split lip, and three branches he could not reach lie beside him. After the scarf he says only "...Get some sleep." Then "The end of Day 2", and the player can go on by the fire.
+    As built, 9 to 11 (Claude's choices, not yet confirmed by the user): through the binoculars Wren also sees that Tomas still moves, and the men setting out along the flags. The day's sun has broken the ice up everywhere but there, into wide white plates with dark cracks between them that he slides over. Many small dark patches kept stopping him, and one long one could not be crossed (user, 2026-12-25). The men see him from about 125 m out on the ice, less when he crouches and in the dusk. The first howl is about 165 m from the fire, the wolves are seen at 128 m and attack at 92 m. Wren sees better in the dark wood than by the fire. Tomas has a black eye and a split lip, and three branches he could not reach lie beside him. After the scarf he says only "...Get some sleep." Then "The end of Day 2", and the player can go on by the fire.
 
 Fixes to the plot (proposed by Claude, agreed by the user, 2026-12-24):
 
@@ -216,7 +222,7 @@ Written by Claude and made official by the user (2026-12-24). The lookouts have 
 
 6. **The ruin.** On the third mountain. A smashed door, broken radios and days of snow blowing in.
 7. **The notes.** The blue water, the dead fish, the mine and the equipment she asked for. The cargo was for her.
-8. **The voice.** A company radio still works, and Wren hears the kind rescue voice again: "Four of us, Day 5. Collect the case. Nobody walks out."
+8. **The voice.** A company radio still works, and Wren hears the kind rescue voice again: "Four of us, Day 6. Collect the case. Nobody walks out."
 9. **The cave.** Her last note mentions a cave she shelters in, but the page is torn. All he can read is "above their camp".
 
 **Sunset: the way home**
@@ -251,9 +257,25 @@ Written by Claude and made official by the user (2026-12-24). The emotional peak
 11. **The call.** Tomas radios the company: "I've got your case. Same meadow. Take me with you, and it's yours." They agree.
 12. **One fire.** The storm breaks and the stars come out. The three sit together, and nobody says much.
 
-All three are needed for the trap: Ines knows when the fog comes, Tomas gets the men to land, and Wren goes into the fog. The lookouts survive, and are the extra men who arrive at the end of Day 5.
+All three are needed for the trap: Ines knows when the fog comes, Tomas gets the men to land, and Wren goes into the fog. The lookouts survive, and are the extra men who arrive at the end of Day 6.
 
 ## Day 5 in detail
+
+Decided by the user (2026-12-25):
+
+- The day is purely for exploring. No step of the story has to be played on it.
+- Ines and Tomas stay at the camp.
+- The lookouts are not a danger that day: the avalanche of Day 4 has cut them off until Day 6 (suggested by Claude, agreed by the user, 2026-12-25).
+- The player can end it at any time, for example by chatting with Ines and Tomas, or by choosing to go to sleep. Then Day 6 begins.
+- **What there is to find** (user, 2026-12-26, picked from 50 ideas by Claude): a trapper's cabin, a fire lookout tower, a hot spring, a frozen waterfall, the dead grove, a rope bridge over the gorge, the graves of the station's crew, the missing crewman, a climbing axe, a better knife, a climbing rope, tinned peaches, gifts to bring back to Ines and Tomas, places where the radio hears the company, three signal fires, an old bear, and northern lights. The old bear's fur is the fourth, and gives full immunity to the cold. How each one works is OPEN: Claude has asked the user (`task.md` 77).
+
+OPEN:
+
+- Why does the helicopter come a day after the storm? Claude suggests that the pass is still closed by snow and cloud.
+- Do the cold, hunger and Tomas's need for a fire go on as on other days? Claude suggests that Ines looks after Tomas and the fire, so that Wren can stay away for long.
+- What happens at nightfall if the player has not ended the day?
+
+## Day 6 in detail
 
 Written by Claude and made official by the user (2026-12-24), who had the fog clear before the escape and wanted Tomas's fate kept mysterious.
 
@@ -306,10 +328,11 @@ The player loses, and starts again at the beginning of that day (user, 2026-12-2
 - The light is the lookouts' lamp, not Ines signalling.
 - The player can walk round the lake, and there are no flags on the ice.
 - The camp's map is said to circle the crash site, and the closing text says someone marked where you would crash.
+- It still promises rescue in five days.
 - The cargo cannot be seen or found in the wreck.
 - There is no prologue. The game starts after the crash.
 - Tomas can die and the story goes on.
 
 ## Open questions
 
-None for the plot.
+The ones about the open day are under "Day 5 in detail".

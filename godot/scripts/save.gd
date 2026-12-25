@@ -76,7 +76,7 @@ static func keep(d: Node) -> void:
 	var now := {
 		"step": _steps().find_key(d.step), "rested": d.rested, "warned": d.warned, "calls": d.calls, "hare": d.two.hare_at,
 		"at": w.player.position, "turn": w.player.rotation.y, "tilt": w.player.cam.rotation.x,
-		"hour": w.evening.now, "hold": w.evening.hold, "morning": w.evening.morning,
+		"hour": w.evening.now, "hold": w.evening.hold, "morning": w.evening.morning and not w.evening.peek,
 		"fuel": w.fire.fuel, "heat": w.fire.heat, "used": w.fire.used, "burning": w.fire.burning, "catching": w.fire.catching,
 		"carried": w.wood.carried, "lying": lying,
 		"kit": w.kit.global_transform, "kit_there": w.kit.visible, "bar_there": d.ration.bar.visible, "eaten": d.ration.eaten if d.ration.his else 0.0,
@@ -116,6 +116,7 @@ static func restore(d: Node) -> bool:
 	w.player.rotation.y = s.turn
 	w.player.cam.rotation.x = s.tilt
 	d.safe = s.at
+	w.evening.peek = false
 	w.evening.morning = s.morning
 	w.evening.hold = s.hold
 	w.evening.noon = s.get("noon", 0.0)
@@ -161,6 +162,7 @@ static func restore(d: Node) -> bool:
 	d.places.marks.clear()
 	for m: Variant in s.get("marks", []):
 		d.places.marks.append(m if m is Vector3 else Vector3(m.x, m.y, 0)) # the first marks had no colour
+	d.next_goal = ""
 	if d.GOALS[d.step]:
 		d.hud.aim(d.GOALS[d.step])
 	else:

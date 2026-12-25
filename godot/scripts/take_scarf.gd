@@ -1,6 +1,7 @@
 extends Node3D
-## Wren's two hands when he finds Ines's scarf (crossing.gd): the left tips the crate back, the right closes on the scarf,
-## draws it out and lifts it, and the left takes its weight. As in kill.gd, the things lead and the arms follow.
+## Wren's two hands when he finds Ines's scarf (crossing.gd): the left tips the crate over, onto its back, so that the scarf
+## lies free. Then the right closes on it and lifts it, and it hangs from his fist. No other hand touches it: the cloth went
+## through that one (the user, 2026-12-25). As in kill.gd, the things lead and the arms follow.
 ## This node lies on the ground under the crate, turned as it is: X to his right, Y up, and he kneels on the Z side.
 
 const Hand := preload("res://scripts/hand.gd")
@@ -12,7 +13,7 @@ const FOV := 52.0
 const DEEP := 0.52 # the crate, from front to back
 const HIGH := 0.46
 const SHOW := Vector3(0.115, 0.545, 0.43)
-const LAP := Vector3(-0.150, 0.455, 0.46)
+const LETS_GO := 0.52 # how far over it is when it falls by itself
 var crate: Node3D
 var scarf: MeshInstance3D
 var stood := Transform3D.IDENTITY # the crate, before
@@ -26,11 +27,10 @@ var lay := Vector3.ZERO # where the scarf lies that he takes hold of
 var clock := 0.0
 # what the scene moves, each from 0 to 1
 var push := 0.0 # the left hand comes to the crate
-var tip := 0.0
+var tip := 0.0 # 1 is lying on its back
 var reach := 0.0
 var close := 0.0
 var lift := 0.0
-var cradle := 0.0
 var away := 0.0
 
 func _init(the_crate: Node3D, the_scarf: MeshInstance3D) -> void:
@@ -81,33 +81,24 @@ func _turned(fingers: Vector3, palm: Vector3, is_right: bool) -> Basis:
 	x = (x - z * x.dot(z)).normalized()
 	return Basis(x, z.cross(x), z)
 
+## The crate, tipped so far over its far edge
+static func tipped(t: float) -> Transform3D:
+	var over := Basis(Vector3.RIGHT, -PI / 2.0 * t)
+	var edge := Vector3(0, 0, -DEEP / 2.0)
+	return Transform3D(over, edge - over * edge)
+
 func _ease(t: float) -> float:
 	return smoothstep(0.0, 1.0, t)
 
 func _place() -> void:
 	var shake := Vector3(sin(clock * 1.7), sin(clock * 1.3 + 1.0), sin(clock * 1.1 + 2.0)) * 0.0022
-	# the crate tips back over its far edge
-	var over := Basis(Vector3.RIGHT, -0.31 * _ease(tip))
-	var edge := Vector3(0, 0, -DEEP / 2.0)
-	var tipped := Transform3D(over, edge - over * edge)
-	crate.transform = stood * tipped
-	# the left hand: flat on its near edge, and later under the scarf
-	var on := tipped * Transform3D(_turned(Vector3(0.12, -0.05, -1.0), Vector3.DOWN, false), Vector3(-0.27, HIGH + 0.024, DEEP / 2.0 + 0.045))
+	crate.transform = stood * tipped(tip)
+	# the left hand: flat on its near edge until the crate falls
+	var on := tipped(minf(tip, LETS_GO)) * Transform3D(_turned(Vector3(0.12, -0.05, -1.0), Vector3.DOWN, false), Vector3(-0.27, HIGH + 0.024, DEEP / 2.0 + 0.045))
 	var off := Transform3D(_turned(Vector3(0.2, -0.3, -1.0), Vector3(0.4, -1, 0), false), Vector3(-0.42, 0.20, 0.98))
 	var l := off.interpolate_with(on, _ease(push))
 	l.origin.y += 0.07 * sin(_ease(push) * PI)
-	if cradle > 0.0:
-		var c := _ease(cradle)
-		var lap := Transform3D(_turned(Vector3(0.45, 0.10, -1.0), Vector3(0.10, 1.0, 0.15), false), Vector3.ZERO)
-		# from below to where the cloth hangs, and then up with it
-		var cloth: Vector3 = scarf.palm
-		lap.origin = cloth + shake - lap.basis * Vector3(0.026, 0.0, -0.080)
-		l = off.interpolate_with(lap, _ease(clampf(cradle / 0.55, 0.0, 1.0)))
-		scarf.rests = smoothstep(0.45, 0.60, cradle)
-		var free: Vector3 = scarf.p[scarf.under]
-		scarf.palm = free if cradle < 0.45 else scarf.palm.lerp(LAP.lerp(Vector3(-0.22, 0.10, 0.95), _ease(away)), 0.10 + 0.9 * _ease(away))
-		l.origin.y -= 0.05 * (1.0 - c)
-	left.visible = push > 0.0 or cradle > 0.0
+	left.visible = push > 0.0
 	# the right hand leads the scarf
 	var down := _turned(Vector3(-0.18, -0.52, -0.85), Vector3(-0.10, -0.90, 0.45), true)
 	var up := _turned(Vector3(-0.42, 0.05, -0.90), Vector3(-0.62, -0.78, -0.10), true)
@@ -115,7 +106,7 @@ func _place() -> void:
 	var u := _ease(lift)
 	var take := lay + Vector3.UP * lerpf(0.045, 0.030, _ease(close))
 	var at := Vector3(0.34, 0.16, 1.00).lerp(take, r) + Vector3.UP * 0.09 * sin(r * PI)
-	if lift > 0.0: # towards him first, out from under the crate, and then up
+	if lift > 0.0: # towards him first, and then up
 		at = take.bezier_interpolate(take + Vector3(0.03, 0.05, 0.16), SHOW + Vector3(0.0, -0.22, 0.08), SHOW, u)
 	at = at.lerp(Vector3(0.30, 0.10, 0.98), _ease(away)) + shake * u
 	var turn := Basis(down.get_rotation_quaternion().slerp(up.get_rotation_quaternion(), smoothstep(0.25, 1.0, u)))
