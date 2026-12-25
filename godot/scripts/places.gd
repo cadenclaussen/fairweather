@@ -62,7 +62,9 @@ func goal() -> Variant:
 		day.SLEEP:
 			at = w.at(day.BED.x, day.BED.y)
 		_:
-			return null
+			if day.step < day.MORNING or day.two.goal() == null:
+				return null
+			at = day.two.goal()
 	return Vector2(at.x, at.z)
 
 ## Puts a flag here, in one of COLOURS

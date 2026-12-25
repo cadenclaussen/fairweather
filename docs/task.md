@@ -505,3 +505,46 @@
   - [x] The user can pick one and send it back
   - [x] The user picks, and the pick is recorded in `docs/look.md`
 - **Solution**: A "Choose the goal icon" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#goal, with 10 icons in 4 colours (`docs/map/maps/goal.js`). All ideas are Claude's. Checked in headless Chrome. The user picked G1 and asked for it in the game: `Places.diamond()`, drawn by `strip.gd` and `map.gd`. `map_check.gd` and `day_one_check.gd` pass, and the pictures were looked at.
+
+### 45. The morning of Day 2: the snare and the hare
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "begin on the snare and hare", after hearing the plot of Day 2. Beats 1 and 2 of Day 2 in `story.md`: Tomas teaches Wren to set a snare, he catches a hare, finishes it with his knife, and they eat. Beat 3, leaving for the lake, is not part of this task.
+- **Acceptance Criteria**:
+  - [x] Tomas teaches it in the story, and the player always knows what to do next, also on the strip and the map
+  - [x] Hare tracks can be seen in the frost and followed to where the snare goes
+  - [x] The player sets the snare, comes back later, and it has always caught a hare (`survival.md`)
+  - [x] He finishes it with his knife. It is not bloody (changed by the user in task 46)
+  - [x] It is cooked on a burning fire and shared, and gives back health, once
+  - [x] Hands, hare and snare look right in pictures
+  - [x] Saving, Continue and dying on Day 2 work at every new step
+  - [x] A check plays it all without a window, and the older checks still pass
+- **Solution**: Made, waiting for the user to play it. Eight new steps after `MORNING`, played by `godot/scripts/day_two.gd`. The hare is a free rigged rabbit, given longer ears with black tips, longer legs and greyer fur. The tracks are prints in the frost. `day_two_check.gd` walks through the whole morning from the sleep scene on, and saves and loads at every step. The checks for Day 1, the camp, the cold, the evening, the menus, the map, saving, branches, crouching and rolling pass. The tracks, the snare and the hare add nothing that could be measured to the time a frame takes.
+- **Failures**: The wire was a coil floating beside the tail, and was only there on Day 2, which made no sense (user). It is now copper inside one of the wreck's own torn cables (`split_cable.gd`), beside the fuel hose from Day 1 on. The empty cover stays when he takes it.
+- **Still weak**: Only seen in still pictures, not in motion. No sound. The dialogue is Claude's. Tomas's meat hardly shows behind his knee. The first snare is the only one that can be set.
+
+### 46. The hare again: the kill, carrying it, cooking it and the fire's warnings
+- **Status**: IN_PROGRESS
+- **Type**: Bug
+- **Requested**: After playing Day 2: "when tomas holds the meal after, it clips through his leg"; "when you pick up wood while lighting a new campfire, the hare dissapears and reappears"; "when you light a flame with only 2 peieces of wood, the warning 'the flame is getting low' is immediately said"; the kill is "too on the middle", with no blood, "not gorey enough, but not completely peaceful"; and the hare can be cooked with the wood still in his hand although the fire is not high enough. The user agreed to Claude's plan, with one change: "its fine if the cut is visible, just dont show any insides, just a red streak", and "make sure the hands are all good, i agere that is 100% the hardest part".
+- **Acceptance Criteria**:
+  - [ ] The kill is shown: he holds the hare down with one hand, the player presses E, the cut is a red streak with no insides, it kicks and goes still, and the blood stays in the frost
+  - [ ] Both hands look natural in every part of the kill, from the player's eyes
+  - [x] With the first branch he hangs the hare on his belt, and it does not come back by itself. By the fire he lays it down, and it stays in sight
+  - [x] Cooking needs three branches in the fire and strong flames. Wood in his hands goes on first, and the words say how many are missing
+  - [x] Adding wood stops the warning, and it is not said again soon after
+  - [x] Tomas's meal touches neither his leg nor his body, seen from several sides
+  - [x] Saving works in every new state, and all checks pass
+- **Solution**: The kill was rebuilt after the user's second look, and waits for them to play it. `godot/scripts/hand.gd` closes each finger on the handle until it touches. `godot/scripts/kill.gd` puts the knife on the hare first, then the hand on the knife, then an arm with bones of true length from a shoulder below his eyes, and he leans in close. The cut is opened by the blade's own movement, so it only shows where the knife has passed. The blood wells up, runs down through the fur (`fur.gdshader`), and then soaks into the ground between the leaves (`ground.gdshader`) in place of a picture laid on top. Tomas lifts his arm and closes his hand round the stick (`take()` in `tomas.gd`). The warning came from Tomas's line still waiting to be said when wood was added, and is now dropped. Looked at in pictures taken in quick succession, and every check passes.
+- **Still weak**: Seen in pictures, not played. No sound, which the kill needs most.
+- **Failures**: The user played it and did not like the animation (2026-12-25): the knife is not held properly, the hands look really weird, the arms look too long, the cut appears before he makes it, the blood just appears on the ground, and it looks fake. The arms had been stretched to reach, and the fingers were bent by fixed angles instead of closing on the handle.
+
+### 47. Tomas's boots and jacket
+- **Status**: IN_PROGRESS
+- **Type**: Bug
+- **Requested**: "tomas looks kinda weird, his boot clips through his pants, and something is off with his jacket"
+- **Acceptance Criteria**:
+  - [x] No boot shows through his trousers, or trousers through a boot, in any pose he takes
+  - [x] His jacket looks right from every side the player can see, in every pose
+  - [x] All checks pass
+- **Solution**: Made, waiting for the user to see it. The boots reached almost to his knees inside the trousers: `godot/tools/tomas/clothes.gd` cuts off what is hidden and draws the bandages in to the leg. The jacket model had large flat faces with sharp corners, and neighbouring points followed different bones: the faces are split and rounded, the pockets lie flat, and the cloth moves together. A badge with lettering on the chest and dark stains that looked like camouflage are gone. Looked at from all sides, sitting and eating, and in the game, and every check passes.

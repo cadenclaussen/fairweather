@@ -64,7 +64,7 @@ static func keep(d: Node) -> void:
 	for b: MeshInstance3D in w.wood.lying:
 		lying.append([b.transform, b.visible])
 	var now := {
-		"step": _steps().find_key(d.step), "rested": d.rested, "warned": d.warned, "calls": d.calls,
+		"step": _steps().find_key(d.step), "rested": d.rested, "warned": d.warned, "calls": d.calls, "hare": d.two.hare_at,
 		"at": w.player.position, "turn": w.player.rotation.y, "tilt": w.player.cam.rotation.x,
 		"hour": w.evening.now, "hold": w.evening.hold, "morning": w.evening.morning,
 		"fuel": w.fire.fuel, "heat": w.fire.heat, "used": w.fire.used, "burning": w.fire.burning, "catching": w.fire.catching,
@@ -74,7 +74,7 @@ static func keep(d: Node) -> void:
 		"found": d.places.found, "marks": d.places.marks}
 	var all := {"version": VERSION, "now": now}
 	var old := read()
-	if d.step == d.MORNING:
+	if d.step >= d.MORNING:
 		all.dawn = old.get("dawn", now)
 	_write(all)
 
@@ -114,13 +114,16 @@ static func restore(d: Node) -> bool:
 		w.fire.burning = s.burning
 		w.fire.catching = s.catching
 	d.ration.bar.visible = s.bar_there
-	if s.eaten > 0.0:
+	if s.eaten > 0.0 and d.step < d.MORNING:
 		d.ration.give(w.tomas)
 		d.ration.eaten = s.eaten
 	if d.step > d.RADIO:
 		d.put_radio()
 	if d.step >= d.SLEEP:
 		d.lay_bed()
+	if d.step >= d.MORNING:
+		d.two.hare_at = s.get("hare", "hand")
+		d.two.resume()
 	d.cold.warmth = s.warmth
 	d.cold.health = s.health
 	d.cold.food = s.food

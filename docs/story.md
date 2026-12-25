@@ -144,6 +144,10 @@ Written by Claude and agreed by the user (2026-12-24). The blocked shores and th
 **Morning: clear and sparkling**
 1. **The snare.** Wren wakes to a beautiful, frozen world. The last ration bar was shared on Day 1, so Tomas teaches him to set a snare.
 2. **The meal.** He catches a hare and finishes it with his knife. They eat, and the day's meal is done.
+
+    As built (Claude's choices, not yet confirmed by the user): Tomas sends him to pull copper wire out of a torn cable beside the cut fuel line, which is already there and in view when he looks for fuel on Day 1, and shows him how to make the loop. The tracks start past the tree stump, and the snare goes in a gap between two trees. They sit for an hour, and Tomas says that his father taught him. The hare is still alive.
+
+    **The kill is shown** (user, 2026-12-25). It replaces a view that turned away to the trees, which was neither peaceful nor gory enough. Wren kneels beside the hare, holds it down with one hand and says he is sorry, and the player presses E. The cut may be seen, but only as a red streak: no insides. It kicks and goes still, and the blood stays in the frost. The blood is dark, because only Ines's scarf is bright red (`look.md`).
 3. **Leaving.** Wren says he is going to find the light. Tomas begs him not to, then gives in: "Cliffs one way, gorge the other. It's the ice or nothing. Stay off the dark ice."
 
 **Midday: the blue lake**

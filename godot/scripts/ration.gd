@@ -1,6 +1,6 @@
 extends Node3D
 ## What Wren holds in his hand in the scenes of day_one.gd: the last ration bar, half of it, and the photo of Ines.
-## Also the bar lying in the cabin, and the half that Tomas holds.
+## Also the bar lying in the cabin, and the half that Tomas holds. snare.gd adds what he holds on Day 2.
 
 enum {WHOLE, HALF, PHOTO}
 const LIES := Vector3(1.12, 0.722, 0.56) # on the cabin floor, under the lamp
@@ -10,6 +10,9 @@ const HIGH := 0.019
 const UP := Vector3(0.05, -0.105, -0.36) # where the hand is held, seen from the eyes
 const DOWN := Vector3(0.10, -0.48, -0.30)
 const OUT := Vector3(-0.01, -0.12, -0.55)
+const CARRY := Vector3(0.27, -0.02, -0.66) # with something heavy hanging from it, while he walks
+const DO := Vector3(-0.06, -0.24, -0.62) # reaching down to what he kneels at
+const HIP := Vector3(0.52, -0.72, -0.42)
 const THUMB := [-0.10, 0.30, 0.40] # how far each joint of the thumb closes over the bar
 const MOUTH := Vector3(0.0, -0.17, -0.17)
 
@@ -19,6 +22,7 @@ var hand := Node3D.new()
 var arms: Node3D
 var held: Array[Node3D] = []
 var his: Node3D
+var fist := Transform3D.IDENTITY # where something lies in his closed hand
 var eaten := 25.0 # seconds before Tomas has finished his
 var clock := 0.0
 var at := DOWN
@@ -29,6 +33,7 @@ func _init(w: Node3D) -> void:
 	world = w
 
 func _ready() -> void:
+	hand.visible = false
 	foil.albedo_color = Color(0.62, 0.60, 0.50)
 	foil.metallic = 0.55
 	foil.roughness = 0.42
@@ -133,6 +138,7 @@ func _make_hand() -> void:
 	# along the bar, across the fingers, and out of the palm
 	var up := fingers.cross(palm).normalized()
 	up = up if up.y > 0.0 else -up
+	fist = Transform3D(Basis(up.cross(palm), up, palm), wrist + fingers * 0.088 + palm * 0.026)
 	for which in [WHOLE, HALF]:
 		var b := _bar(which)
 		var turn := Basis(up, palm, up.cross(palm)) * Basis(Vector3.UP, 0.12)
@@ -182,21 +188,41 @@ func _photo() -> Node3D:
 	out.add_child(words)
 	return out
 
+## Puts another thing in his hand, to be shown with hold(). Y in it stands up out of his fist, and Z faces him.
+func add(thing: Node3D, up := 0.0) -> int:
+	if not arms:
+		_make_hand()
+	thing.transform = Transform3D(fist.basis, fist.origin + fist.basis.y * up)
+	hand.add_child(thing)
+	for m: Node in thing.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	thing.visible = false
+	held.append(thing)
+	return held.size() - 1
+
 func _move(to: Vector3, seconds: float) -> void:
 	await create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(self, "at", to, seconds).finished
 
 ## Brings the hand up with this in it
-func hold(which: int) -> void:
+func hold(which: int, to := UP) -> void:
 	if not arms:
 		_make_hand()
 	for i in held.size():
 		held[i].visible = i == which
 	hand.visible = true
-	_move(UP, 1.0)
+	_move(to, 1.0)
 
 func lower() -> void:
 	await _move(DOWN, 0.8)
 	hand.visible = false
+
+## Down to his hip with it
+func put_away() -> void:
+	await _move(HIP, 0.55)
+	hand.visible = false
+
+func reach() -> void:
+	await _move(DO, 0.9)
 
 func offer() -> void:
 	await get_tree().create_timer(1.0).timeout
@@ -215,8 +241,22 @@ func bite() -> void:
 	else:
 		await _move(UP, 0.7)
 
-## Puts the other half in Tomas's right hand
-func give(tomas: Node3D) -> void:
+## One piece off the stick
+func nibble(piece: Node3D) -> void:
+	await _move(MOUTH + Vector3.DOWN * 0.12, 0.7)
+	piece.visible = false
+	await get_tree().create_timer(0.35).timeout
+	await _move(UP, 0.7)
+
+## Puts the other half of the bar, or something on a stick, in Tomas's right hand
+func give(tomas: Node3D, what: Node3D = null) -> void:
+	if his:
+		his.get_parent().queue_free()
+	eaten = 25.0
+	if what:
+		tomas.take(what)
+		his = what
+		return
 	var grip := BoneAttachment3D.new()
 	tomas.skel.add_child(grip)
 	grip.bone_name = "wrist.R"
@@ -235,3 +275,4 @@ func _process(dt: float) -> void:
 	if eaten < 0.0 and (his.global_position - cam.global_position).normalized().dot(-cam.global_basis.z) < 0.4:
 		his.get_parent().queue_free()
 		his = null
+		world.tomas.put_down()

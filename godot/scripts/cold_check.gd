@@ -81,8 +81,9 @@ func _run() -> void:
 	_expect(c.warmth == 1.0 and c.health <= hurt and c.health > hurt - 0.15, "but does not heal him (%.2f, was %.2f)" % [c.health, hurt])
 	_expect(w.fire.fuel < 2.5 and w.fire.heat < 1.0 and w.fire.heat > 0.4, "the fire shrinks (%.1f branches left, heat %.2f)" % [w.fire.fuel, w.fire.heat])
 	await _listen()
-	w.fire.fuel = 0.9
-	d._watch_fire()
+	w.fire.fuel = 0.4
+	d.quiet = 0.0
+	d._watch_fire(0.0)
 	_expect(d.lines.any(func(l: Array) -> bool: return "low" in l[1]), "Tomas says that it is low")
 	await _listen()
 	w.wood.carry(3)

@@ -1,11 +1,11 @@
 extends Node
 ## Day 1 as far as it is built (docs/story.md): find Tomas, fetch the medical kit from the tail, treat him,
 ## gather wood, light a fire, keep it going through the cold (scripts/cold.gd), find the cut fuel line, call for help,
-## share the last ration bar, see the light across the lake, and sleep until the morning of Day 2.
+## share the last ration bar, see the light across the lake, and sleep until the morning of Day 2, which is scripts/day_two.gd.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", ""]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", ""]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -39,7 +39,13 @@ var lines: Array = []
 var line_left := 0.0
 var speaking := false
 var cold: Node
+var two: Node # the morning of Day 2
 var places: Node # what the strip and the paper map show
+const WARNINGS := ["", "Wren! The fire's getting low!", "Wren! The fire's gone out!"]
+const DYING := 0.5 # branches left when he says the first
+const QUIET := 45.0 # seconds after wood is put on before he says it again
+var quiet := 0.0
+var asked := "" # in a scene: what E does now, until it is pressed
 var warned := 0 # 1 once Tomas has said that the fire is low, 2 once it is out
 var saying: Array = [] # the line being said now
 var shouts := 0
@@ -63,6 +69,8 @@ func _ready() -> void:
 	kit = world.kit
 	tomas.set_treated(false)
 	safe = player.position
+	two = preload("res://scripts/day_two.gd").new(self)
+	add_child(two)
 	places = preload("res://scripts/places.gd").new(self)
 	add_child(places)
 	hud.strip.places = places
@@ -74,10 +82,11 @@ func _ready() -> void:
 	things = [
 		{"at": func() -> Vector3: return tomas.global_position + Vector3.UP * 0.9, "label": _tomas_label, "act": _use_tomas},
 		{"at": func() -> Vector3: return kit.global_position + Vector3.UP * 0.1, "label": func() -> String: return "Take the medical kit" if kit.visible and step <= FIND_KIT else "", "act": _take_kit},
-		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "act": _use_fire},
+		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "can": func() -> bool: return not _too_low(), "act": _use_fire},
 		{"at": func() -> Vector3: return ration.bar.global_position, "label": func() -> String: return "Take the ration bar" if ration.bar.visible else "", "act": _take_ration},
 		{"at": world.wreck.line.cut, "label": func() -> String: return "Look for fuel" if step == FUEL else "", "act": _find_cut},
 		{"at": func() -> Vector3: return world.at(BED.x, BED.y, 0.1), "label": _bed_label, "can": func() -> bool: return _wood_missing() == 0, "act": _use_bed}]
+	things.append_array(two.things())
 	for b: MeshInstance3D in world.wood.lying:
 		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step >= WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
 	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
@@ -169,6 +178,8 @@ func _tomas_label() -> String:
 		return "" # let them finish
 	if step == SHARE and world.fire.heat > 0.12:
 		return "Share the ration bar"
+	if step >= MORNING:
+		return two.tomas_label()
 	return {FIND_TOMAS: "Check on Tomas", BRING_KIT: "Bandage his leg", TELL: "Tell him about the fuel line", RADIO: "Try the radio"}.get(step, "Talk to Tomas")
 
 func _use_tomas() -> void:
@@ -195,8 +206,8 @@ func _use_tomas() -> void:
 		_:
 			if step == TELL:
 				_tell()
-			elif step == MORNING:
-				say("Tomas", "Go easy. I'm not going anywhere.")
+			elif step >= MORNING:
+				two.talk()
 			elif world.fire.heat <= 0.0:
 				say("Tomas", "Wren... the fire. I'm freezing.")
 			elif world.fire.fuel < 1.5 and step != SHARE and step != RADIO:
@@ -265,6 +276,8 @@ func _treat() -> void:
 	world.evening.hold = world.evening.SUNSET # and waits there until the fire is lit
 
 func _take_branch(b: MeshInstance3D) -> void:
+	if step == COOK:
+		await two.belt() # the hare, so that both hands are free
 	world.wood.take(b)
 	if step >= WARM:
 		if world.wood.carried == world.wood.FULL:
@@ -277,35 +290,62 @@ func _take_branch(b: MeshInstance3D) -> void:
 	say("Wren", "That's enough.")
 	_go(LIGHT)
 
+## He has a hare to cook and no wood to put on, and the fire is not strong enough
+func _too_low() -> bool:
+	return step == COOK and world.wood.carried == 0 and not two.can_cook()
+
+func _room() -> bool:
+	return world.fire.fuel <= world.fire.MOST - 1.0
+
 func _fire_label() -> String:
+	if _too_low():
+		return two.not_yet()
+	if step == COOK and two.can_cook() and (world.wood.carried == 0 or not _room()): # the wood in his hands goes on first
+		return "Cook the hare"
 	if step == LIGHT:
 		return "Light the fire"
 	if step < WARM or world.wood.carried == 0:
 		return ""
 	if world.fire.heat <= 0.0:
 		return "Light the fire"
-	return "Put wood on the fire" if world.fire.fuel <= world.fire.MOST - 1.0 else ""
+	return "Put wood on the fire" if _room() else ""
 
 func _use_fire() -> void:
+	if _too_low():
+		return
+	if _fire_label() == "Cook the hare":
+		two.cook()
+		return
 	if world.fire.heat <= 0.0:
 		_light_fire()
 		return
 	busy = true
-	while world.wood.carried > 0 and world.fire.fuel <= world.fire.MOST - 1.0:
+	_fed()
+	while world.wood.carried > 0 and _room():
 		world.wood.carry(world.wood.carried - 1)
 		world.wood.dip = 0.12
 		world.fire.feed()
 		await get_tree().create_timer(0.28).timeout
+	if step == COOK:
+		await two.lay_down()
 	busy = false
 
+## There is new wood on the fire: what Tomas was about to say of it is no longer true
+func _fed() -> void:
+	quiet = QUIET
+	lines = lines.filter(func(l: Array) -> bool: return not l[1] in WARNINGS)
+	if speaking and saying[1] in WARNINGS:
+		line_left = 0.0
+
 ## Tomas watches the fire while Wren is near enough to hear him
-func _watch_fire() -> void:
+func _watch_fire(dt: float) -> void:
+	quiet -= dt
 	var fire: Node3D = world.fire
 	if step < WARM or step == MORNING or fire.catching or busy:
 		return
-	var state := 2 if fire.heat <= 0.0 else (1 if fire.fuel < 1.0 else 0)
+	var state := 2 if fire.heat <= 0.0 else (1 if fire.fuel < DYING and quiet <= 0.0 else 0)
 	if state > warned and not lines and not speaking and player.position.distance_to(fire.position) < 30.0:
-		say("Tomas", ["", "Wren! The fire's getting low!", "Wren! The fire's gone out!"][state])
+		say("Tomas", WARNINGS[state])
 		warned = state
 	elif state < warned:
 		warned = state
@@ -536,6 +576,7 @@ func _sleep() -> void:
 	await hud.fade(1.0, 3.8)
 	snow.queue_free() # it has stopped by morning
 	world.evening.dawn()
+	two.begin()
 	world.fire.burn_to(0.5)
 	cold.warmth = 0.7
 	hud.aim("Day 2")
@@ -671,7 +712,10 @@ func _light_fire() -> void:
 	say("Wren", "Come on. Catch.")
 	await get_tree().create_timer(0.8).timeout
 	fire.kindle()
+	_fed()
 	await get_tree().create_timer(6.0).timeout
+	if step == COOK:
+		await two.lay_down()
 	hud.cutscene(false)
 	player.held = false
 	busy = false
@@ -683,15 +727,23 @@ func _light_fire() -> void:
 	world.evening.hold = world.evening.DUSK # and waits there until they have called for help
 
 func _unhandled_input(e: InputEvent) -> void:
-	if Settings.hit(e, "use") and focus and not busy:
+	if asked and Settings.hit(e, "use"):
+		asked = ""
+	elif Settings.hit(e, "use") and focus and not busy:
 		focus.act.call()
+
+## In a scene: says what E does, and waits until it is pressed
+func press(what: String) -> void:
+	asked = what
+	while asked:
+		await get_tree().process_frame
 
 func _process(dt: float) -> void:
 	_burns(dt)
 	_stay_near(dt)
 	_keep(dt)
 	_speak(dt)
-	_watch_fire()
+	_watch_fire(dt)
 	_rest(dt)
 	cold.paused = busy
 	if cold.health <= 0.0 and not busy:
@@ -705,7 +757,7 @@ func _process(dt: float) -> void:
 		if to.length() < t.get("reach", REACH) and facing > best and t.label.call():
 			best = facing
 			focus = t
-	hud.ask(focus.label.call() if focus and not busy else "", not focus.has("can") or focus.can.call())
+	hud.ask(asked if asked else focus.label.call() if focus and not busy else "", asked != "" or not focus.has("can") or focus.can.call())
 
 func _speak(dt: float) -> void:
 	line_left -= dt

@@ -21,14 +21,17 @@ func _ready() -> void:
 
 ## Closes the hand round what it holds, joint by joint, towards the palm. The little finger closes the most.
 func grip(side: String, s: float, fingers: Vector3, palm: Vector3, tight: float, thumb := [0.92, -0.10, -0.05]) -> void:
-	var into := skel.global_basis.inverse() * global_basis
+	close(skel, skel.global_basis.inverse() * global_basis, side, s, fingers, palm, tight, thumb)
+
+## The same for any skeleton with these hands (tomas.gd). `into` turns `fingers` and `palm` into its space.
+static func close(skel: Skeleton3D, into: Basis, side: String, s: float, fingers: Vector3, palm: Vector3, tight: float, thumb: Array) -> void:
 	for f in range(1, 6):
 		var bends: Array = thumb if f == 1 else [0.46 + 0.025 * f, 0.62 + 0.02 * f, 0.32]
 		# read them all first: moving one joint carries the later ones with it
 		var joints: Array[int] = []
 		var poses: Array[Transform3D] = []
 		for j in range(1, 4):
-			var b: int = bones.find("finger%d-%d%s" % [f, j, side])
+			var b: int = skel.find_bone("finger%d-%d%s" % [f, j, side])
 			joints.append(b)
 			poses.append(skel.get_bone_global_pose(b))
 		# each finger bends in its own plane, or neighbours lean into each other

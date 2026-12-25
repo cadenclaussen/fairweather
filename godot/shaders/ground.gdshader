@@ -14,6 +14,8 @@ uniform vec3 fire_at = vec3(0.0);
 uniform float fire_heat = 1.0; // 0 before it is lit: no soot yet
 uniform float snow_line = 185.0; // metres above the lake; the Day 4 storm can bring it down
 uniform float frost = 0.0;
+uniform vec3 blood_at = vec3(0.0); // where the hare died on Day 2
+uniform float blood = 0.0; // how much of its blood the ground has taken
 uniform float hoar = 0.0; // the white frost of a clear morning
 #include "last_light.gdshaderinc"
 uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; // where the meadow is, from scripts/meadow.gd
@@ -163,9 +165,28 @@ void fragment() {
 	vec3 base = mix(dc, rc, rock);
 	base = mix(base, base * 0.45, melt * 0.6);
 	base = mix(base, vec3(0.022, 0.019, 0.017), fire_heat * smoothstep(0.62, 0.30, length(p - fire_at.xz) + (n3 - 0.5) * 0.25));
+	// blood runs between the leaves first and over them later, and melts and stains the frost at its edge
+	float pooled = 0.0, film = 0.0;
+	vec2 to_blood = p - blood_at.xz;
+	if (blood > 0.0 && dot(to_blood, to_blood) < 0.16) {
+		float b1 = texture(noise_t, p * 3.1 + 0.2).r, b2 = texture(noise_t, p * 9.7 + 0.6).r, b3 = texture(noise_t, p * 31.0).r;
+		float r = length(to_blood) / 0.135;
+		float in_it = blood - r - (b1 - 0.5) * 0.95 - (b2 - 0.5) * 0.36 - (b3 - 0.5) * 0.12 - clamp(lh, -0.4, 0.6) * 0.26;
+		// a few drops that fell beside it
+		vec2 cell = floor(p * 42.0), in_cell = fract(p * 42.0) - 0.5;
+		float pick = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+		float drop = step(0.955 + 0.02 * r, pick) * smoothstep(0.0, 0.08, 0.10 + 0.30 * fract(pick * 57.0) - length(in_cell + (vec2(fract(pick * 91.0), fract(pick * 37.0)) - 0.5) * 0.4)) * step(r, 1.9) * step(fract(pick * 71.0) * 0.5, blood);
+		film = max(smoothstep(-0.04, 0.12, in_it), drop);
+		pooled = max(smoothstep(0.10, 0.42, in_it), drop * 0.5);
+		float melted = smoothstep(-0.22, 0.02, in_it);
+		base = mix(base, base * vec3(0.80, 0.50, 0.47), melted * 0.6);
+		base = mix(base, base * vec3(0.20, 0.020, 0.011) + vec3(0.008, 0.0, 0.0), film);
+		base = mix(base, vec3(0.040, 0.0022, 0.0014), pooled * 0.88);
+	}
 	ALBEDO = mix(base, sc * vec3(0.93, 0.96, 1.0), snow);
-	ROUGHNESS = mix(0.9, 0.62, snow);
-	SPECULAR = mix(0.25, 0.5, snow);
+	ROUGHNESS = mix(mix(0.9, 0.62, snow), 0.20, max(film * 0.55, pooled));
+	SPECULAR = mix(0.25, 0.5, max(snow, pooled));
+	bump *= 1.0 - pooled * 0.6;
 	bump *= 1.0 - far;
 	bump = mix(mix(bump, rn * 1.5, rock), sn, snow);
 	vec3 lean_n = normalize(normalize(wn) + bump);

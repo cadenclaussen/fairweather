@@ -86,7 +86,7 @@ Proposed by Claude and agreed by the user (2026-12-25), who questioned berries: 
 - **Day 3, the elk:** one big hunt, not repeated. He tracks it through the fog by its footprints (added by the user) and by sound. It could feed them through Day 4.
 - Hunger is about one real meal a day. It is not a bar to keep topping up.
 
-As built in Godot, the ration bar only. The numbers are Claude's: Tomas thinks of food after 12 seconds together by the lit fire, once the radio call is over, and half a bar gives back 40% health.
+As built in Godot: the ration bar and the first snare. The numbers are Claude's: Tomas thinks of food after 12 seconds together by the lit fire, once the radio call is over, and half a bar gives back 40% health. The hare gives back all of it, once. It needs three branches in the fire and strong flames, and wood in his hands does not count (the user found that it could be cooked on a dying fire, 2026-12-25). The first snare always catches a hare, after an hour that is skipped. Setting more snares, and where they are set deciding, is not built yet.
 
 ## Dangers
 

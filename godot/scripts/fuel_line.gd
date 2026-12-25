@@ -5,6 +5,7 @@ extends Node3D
 const PATH := [Vector3(-2.35, 1.40, -0.10), Vector3(-2.75, 1.52, -0.06), Vector3(-3.08, 1.50, 0.08), Vector3(-3.30, 1.38, 0.20), Vector3(-3.47, 1.34, 0.24), Vector3(-3.60, 1.37, 0.24)]
 const THICK := 0.021
 const BORE := 0.013
+var cable: Node3D = preload("res://scripts/split_cable.gd").new() # the torn cable beside it, with the copper for the snare
 var drop := MeshInstance3D.new() # the last of the fuel
 var clock := 0.0
 var fall := 1.0 # how far down the ground is
@@ -17,6 +18,7 @@ func way() -> Vector3:
 	return (global_basis * (PATH[-1] - PATH[-2])).normalized()
 
 func _ready() -> void:
+	add_child(cable)
 	var curve := Curve3D.new()
 	curve.bake_interval = 0.02
 	for i in PATH.size():

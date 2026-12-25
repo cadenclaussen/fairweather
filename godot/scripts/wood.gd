@@ -9,6 +9,7 @@ const FULL := 5 # as many as a fire takes
 const ROOM := 0.06 # metres kept free between a branch and a rock
 const ENOUGH := 9 # when fewer are left to find, more turn up under other trees
 
+const HareTracks := preload("res://scripts/hare_tracks.gd")
 var world: Node3D
 var lying: Array[MeshInstance3D] = []
 var carried := 0
@@ -59,11 +60,12 @@ func _under_trees(count: int) -> Array[Vector2]:
 			if p.distance_to(world.FIRE) < FAR + 4.0:
 				trunks.append(p)
 	trunks.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(world.FIRE) < b.distance_squared_to(world.FIRE))
+	var gap: Vector2 = HareTracks.PATH[HareTracks.SNARE]
 	var out: Array[Vector2] = []
 	for t in trunks:
 		var p := t + Vector2.from_angle(r.randf() * TAU) * r.randf_range(0.9, 1.7)
 		var far := p.distance_to(world.FIRE)
-		if far < NEAR or far > FAR or world._slope(p.x, p.y) > 0.45 or p.distance_to(Vector2(-1.2, -2.8)) < 7.0:
+		if far < NEAR or far > FAR or world._slope(p.x, p.y) > 0.45 or p.distance_to(Vector2(-1.2, -2.8)) < 7.0 or p.distance_to(gap) < 2.5: # nor where the snare goes
 			continue
 		if trunks.any(func(o: Vector2) -> bool: return o.distance_to(p) < 0.7) or out.any(func(o: Vector2) -> bool: return o.distance_to(p) < APART):
 			continue

@@ -103,6 +103,7 @@ func feed() -> void:
 ## After a night: this much wood is left, and it burns as low as that
 func burn_to(branches: float) -> void:
 	catching = false
+	burning = true
 	fuel = branches
 	laid = ceili(fuel)
 	_draw_wood(fuel)

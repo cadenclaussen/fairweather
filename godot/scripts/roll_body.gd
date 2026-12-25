@@ -6,6 +6,7 @@ extends Node3D
 const PARTS := {"hands": ["wrist", "finger", "metacarpal"], "jacket": ["upperarm", "lowerarm", "wrist"], "pants": ["upperleg", "lowerleg", "foot"], "boots": []}
 const COAT := Color(0.50, 0.60, 0.72) # laid over Tomas's jacket, so that the two do not match
 const BOOT_TOP := 0.29
+static var cut_out := {} # the parts, made once and shared by all the arms in the game
 var skel: Skeleton3D
 var bind := {} # bone name -> where it is in the standing model
 var bones: Array[String] = []
@@ -28,7 +29,9 @@ func _ready() -> void:
 			for i in m.skin.get_bind_count():
 				bind[String(m.skin.get_bind_name(i))] = m.skin.get_bind_pose(i).affine_inverse()
 		if PARTS[part]:
-			m.mesh = _only(m, PARTS[part])
+			if not cut_out.has(part):
+				cut_out[part] = _only(m, PARTS[part])
+			m.mesh = cut_out[part]
 		var mat: BaseMaterial3D = tomas._material(part)
 		if part == "jacket":
 			mat.albedo_color = COAT
