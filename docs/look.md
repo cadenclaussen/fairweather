@@ -11,6 +11,16 @@
 - **Late autumn, with no snow in the forest until the Day 4 storm** (user, 2026-12-24, `world.md`). It replaces the snowy ground of the first Godot test. Leaves are gold, never bright red.
 - Nothing but Ines's scarf is bright red (`world.md`).
 
+## Menus (user, 2026-12-24)
+
+Picked from the options on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#menus:
+
+- **Title screen:** the camp at dusk (T2), with the wreck and the fire already burning.
+- **Esc screen:** out of focus (E2). It blurs whatever is on the screen at that moment, not a separate picture.
+- **Settings:** three tabs (S2), over the same screen as before, without the blur.
+- **Lettering:** Carved, which is the free font Cinzel.
+- **What can be set:** mouse speed, brightness, sound, music, subtitle size, picture quality, less head movement, and the keys.
+
 ## The pictures
 
 On the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY, with copies in `map/look/`:

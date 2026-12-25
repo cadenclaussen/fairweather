@@ -21,11 +21,11 @@
 
 The user wanted a beautiful forest, and the frozen lake had pulled everything towards ice and snow. Claude suggested this and the user agreed.
 
-- **The forest:** late autumn, just after the first hard freeze. Golden birches and larches among green pines and firs, with moss, ferns and fallen leaves. Frost in the shade, but no snow on the ground.
+- **The forest:** late autumn, just after the first hard freeze. Golden birches and larches among green pines and firs, with moss, ferns and fallen leaves. Frost in the shade, but no snow on the ground until a light dusting in the night before Day 2 (user, 2026-12-25).
 - **The lake:** frozen, because cold air sinks into the valley. In real life most leaves would have dropped before the ice held a person; the game cheats a little.
 - **The peaks:** snowy, as before.
 - **The cold:** crisp golden days and deadly nights. A golden forest looks safe, which serves "beauty is the warning" better than a snowy one.
-- **Days 1 to 3** are golden. **On Day 4** the storm buries the forest in snow. **On Day 5** gold leaves show through the fresh snow, which also helps Wren pull the sled.
+- **Days 1 to 3** are golden, with a thin white cover on the morning of Day 2 (user, 2026-12-25). **On Day 4** the storm buries the forest in snow. **On Day 5** gold leaves show through the fresh snow, which also helps Wren pull the sled.
 
 ## The border (user agreed, 2026-12-24)
 
@@ -35,6 +35,7 @@ The user asked how to keep the player from running off into the wild. The land i
 - **Warnings first:** towards the edge the trees stop, the wind gets louder, snow blows across, frost closes in quickly, and Wren says something like "There's no way over. Not without gear."
 - **It looks endless:** more mountains fade into the haze beyond the ridges, and cannot be reached.
 - **A reason to stay:** Tomas cannot walk and Ines is somewhere in the valley. The only way in or out is by air, so the helicopter is the only escape.
+- **On Day 1** there is a second, much smaller limit round the camp, so that the player does not get lost (user, 2026-12-25, who left the way it works to Claude). Tomas calls after Wren 42 m from the fire. At 54 m Wren stops, looks back, says he cannot leave Tomas, and the screen goes dark while he walks back. It ends when Day 2 begins. In Godot: `HOME`, `CALL` and `TURN` in `day_one.gd`.
 - **Rule:** anything that looks climbable is climbable, so the border must look impossible from far away.
 
 ## Layout for the full game (agreed by the user, 2026-12-24)

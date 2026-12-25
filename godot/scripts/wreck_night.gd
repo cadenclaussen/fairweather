@@ -84,9 +84,12 @@ func _ready() -> void:
 	_fire()
 	_tomas()
 	_falling_leaves()
-	add_child(preload("res://scripts/undergrowth.gd").new(self))
+	var low_plants: Node3D = preload("res://scripts/undergrowth.gd").new(self)
+	add_child(low_plants)
 	evening.after_dark = _cave_light()
 	evening.grounds = [ground_mat, forest.mat] as Array[ShaderMaterial]
+	evening.frosted.append(ground_mat)
+	evening.frosted.append_array(low_plants.mats)
 	evening.show_at(evening.AFTERNOON if day else evening.NIGHT)
 	add_child(evening)
 	evening.set_process(not OS.get_cmdline_user_args().has("shots")) # after add_child, which turns it on
@@ -103,10 +106,16 @@ func _ready() -> void:
 	bases.update_around(player.position)
 	forest.update_around(player.position)
 	tomas.player = player
-	if day and player.play:
+	player.rotation.y = atan2(-(18.0 - 8.4), -(-60.0 - 12.8))
+	if player.play and get_tree().current_scene == self:
+		add_child(preload("res://scripts/menu.gd").new(self)) # it begins the day after the title screen
+	elif player.play:
+		begin_day() # the checks go straight in
+
+func begin_day() -> void:
+	if day:
 		day_one = DayOne.new(self)
 		add_child(day_one)
-	player.rotation.y = atan2(-(18.0 - 8.4), -(-60.0 - 12.8))
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_N:
@@ -712,16 +721,7 @@ func _tomas() -> void:
 	add_child(tomas)
 
 func _cave_light() -> MeshInstance3D:
-	var l := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 1.1
-	s.height = 2.2
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(9.0, 5.2, 2.0)
-	m.disable_fog = true
-	s.material = m
-	l.mesh = s
-	l.position = at(CAVE.x, CAVE.y, 7.0)
+	var l: MeshInstance3D = preload("res://scripts/beacon.gd").new()
+	l.position = at(CAVE.x, CAVE.y, 9.0)
 	add_child(l)
 	return l

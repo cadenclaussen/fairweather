@@ -3,6 +3,7 @@ render_mode cull_disabled, world_vertex_coords;
 // Seed heads, dried stalks and late flowers, coloured corner by corner. NORMAL holds the way each piece is widened far off.
 #include "res://shaders/meadow.gdshaderinc"
 uniform float woods = 0.0; // 1 for the low plants of the forest floor, which keep out of the meadow
+uniform float hoar = 0.0; // the white frost of a clear morning
 varying vec3 col;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -24,10 +25,11 @@ void vertex() {
 	col = COLOR.rgb * mix(0.35, 1.0, smoothstep(0.02, mix(0.5, 0.14, woods), f)) * mix(0.8, 1.15, r2);
 }
 void fragment() {
-	ALBEDO = col;
+	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), hoar * 0.6);
+	ALBEDO = c;
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.15;
-	BACKLIGHT = col * 0.6;
+	BACKLIGHT = c * 0.6;
 	// lit mostly from above, and a little by the way each petal really faces
 	vec3 sky = (VIEW_MATRIX * vec4(0.15, 1.0, 0.1, 0.0)).xyz;
 	vec3 face = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)) + vec3(0.0, 0.0, 1e-9));

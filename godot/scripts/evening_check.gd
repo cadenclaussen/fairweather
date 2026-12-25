@@ -51,7 +51,7 @@ func _run() -> void:
 	_expect(worst < 0.02, "light changes smoothly: largest step %.4f in 0.36 s" % worst)
 	_expect(flip < 0.0001, "the lamp turns from sun to moon while it is out (%.5f)" % flip)
 	_expect(w.evening.after_dark.visible, "the light across the lake shows at night")
-	e.show_at(0.0)
+	e.show_at(e.AFTERNOON)
 	_expect(not w.evening.after_dark.visible, "and not in the afternoon")
 	e.hold = 0.56
 	for i in 30 * 60 * 12:
@@ -61,7 +61,7 @@ func _run() -> void:
 	for i in 30 * 60 * 6:
 		e._process(1.0 / 30.0)
 	_expect(e.now == 1.0, "and goes on to night when the story does (%.3f)" % e.now)
-	e.show_at(0.0)
+	e.show_at(e.AFTERNOON)
 	var seen := []
 	for n in 4:
 		e.skip()
@@ -72,6 +72,6 @@ func _run() -> void:
 		seen.append(snappedf(e.now, 0.01))
 	_expect(seen[0] < 0.42 and seen[3] == 1.0, "N skips from mark to mark: %s" % [seen])
 	e.skip()
-	_expect(e.now < 0.01, "and from night back to the afternoon")
+	_expect(is_equal_approx(e.now, e.AFTERNOON), "and from night back to the afternoon")
 	print("failures: ", failures)
 	quit(failures)

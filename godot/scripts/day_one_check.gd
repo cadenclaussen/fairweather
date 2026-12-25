@@ -111,6 +111,43 @@ func _radio() -> void:
 	w.evening._process(3600.0)
 	_expect(w.evening.now == 1.0, "and night falls")
 
+## The light across the lake, and sleeping until morning
+func _night() -> void:
+	w.fire.fuel = 3.0
+	w.fire.set_heat(0.95)
+	await _until(d.SLEEP)
+	_expect(d.step == d.SLEEP and not w.player.held and absf(w.player.cam.fov - 62.0) < 0.1, "he sees the light, and control comes back")
+	_expect(not d.ration.hand.visible and d.bed.is_visible_in_tree(), "the photo is put away and there is a blanket")
+	await _listen()
+	await _walk([Vector2(4.6, 3.4), Vector2(5.6, 2.6)])
+	w.fire.fuel = 3.0
+	var said: String = await _use(w.at(d.BED.x, d.BED.y, 0.1))
+	_expect(said == "The fire needs 2 more branches before you can sleep" and not d.busy and d.step == d.SLEEP, "he cannot sleep beside a low fire (%s)" % said)
+	await _listen()
+	w.fire.fuel = 0.0 # it has gone out, and he brings one armful
+	for i in 5:
+		w.fire.feed()
+	w.fire.set_heat(1.0)
+	for i in 30 * 20:
+		await process_frame
+	said = await _use(w.at(d.BED.x, d.BED.y, 0.1))
+	_expect(said.ends_with("   Sleep") and d.busy, "five branches are enough, 20 seconds later too (%s)" % said)
+	var frames := 0
+	var snowed := false
+	while d.busy:
+		await process_frame
+		frames += 1
+		if d.speaking and d.saying[1] == "It's snowing.":
+			snowed = is_instance_valid(d.snow) and d.snow.emitting and d.hud.black.modulate.a < 0.01
+	_expect(snowed and not is_instance_valid(d.snow), "it snows before he falls asleep, and has stopped by morning")
+	_expect(d.step == d.MORNING and w.evening.morning and not w.player.held and d.hud.black.modulate.a < 0.01, "morning comes, and control comes back after %.1f s" % (frames / 30.0))
+	for i in 30:
+		await process_frame
+	_expect(w.player.cam.position.y > 1.5 and w.fire.heat > 0.1 and not w.evening.after_dark.visible, "he stands up, the fire is low and the light is gone")
+	w.evening._process(3600.0)
+	_expect(w.evening.now == w.evening.GOLD, "and the sun stays up")
+	await _listen()
+
 func _until(step: int) -> void:
 	for i in 30 * 40:
 		if d.step == step:
@@ -156,10 +193,12 @@ func _eat() -> void:
 	said = await _use(w.fire.global_position + Vector3.UP * 0.3)
 	_expect(said.contains("Put wood on"), "the fire can still be fed (%s)" % said)
 	await _listen()
+	await _night()
 	# taking the bar before he mentions it
 	d.step = d.HUNGRY
 	d.ration.bar.visible = false
 	d.rested = 1000.0
+	w.fire.fuel = 5.0
 	w.fire.set_heat(1.0)
 	await process_frame
 	await process_frame
@@ -171,6 +210,8 @@ func _run() -> void:
 	root.add_child(w)
 	await process_frame
 	d = w.day_one
+	_expect(absf(w.evening.now - w.evening.AFTERNOON) < 0.01, "it starts late in the afternoon (%.2f)" % w.evening.now)
+	_expect(d.hud.black.size == d.hud.ice.size and d.hud.black.size.x > 0.0, "the black covers the whole screen when it fades")
 	var splint: Node3D = w.tomas.find_child("stick1", true, false)
 	_expect(not splint.visible, "his leg has no splint at the start")
 	await _listen()

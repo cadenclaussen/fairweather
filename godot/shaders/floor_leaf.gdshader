@@ -3,6 +3,7 @@ render_mode cull_disabled, world_vertex_coords;
 // Loose curled leaves lying on the ground, thick where the ground is leafy and few in the open
 #include "res://shaders/meadow.gdshaderinc"
 uniform sampler2D leaf_t : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float hoar = 0.0; // the white frost of a clear morning
 varying vec3 tint;
 void vertex() {
 	vec3 at = MODEL_MATRIX[3].xyz;
@@ -23,6 +24,8 @@ void fragment() {
 	ALPHA = clamp(t.a * (1.0 + max(textureQueryLod(leaf_t, UV).x, 0.0) * 0.3), 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	ALBEDO = mix(t.rgb, vec3(dot(t.rgb, vec3(0.33))), 0.25) * tint;
+	float rim = 1.0 - smoothstep(0.42, 1.0, textureLod(leaf_t, UV, 3.0).a); // frost grows along the edge of a leaf
+	ALBEDO = mix(ALBEDO, vec3(0.62, 0.68, 0.74), hoar * mix(0.28, 0.85, rim));
 	ROUGHNESS = 0.7;
 	SPECULAR = 0.25;
 	BACKLIGHT = ALBEDO * 0.3;

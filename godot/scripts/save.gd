@@ -1,0 +1,131 @@
+extends RefCounted
+## The saved game, in user://save.dat: it outlives closing, building and exporting the game. Saved by itself at each step
+## of the story and every few seconds, never in the middle of a scene. scripts/menu.gd loads it with Continue.
+## Everything is static. `on` is only set when the game itself is played, so checks and picture runs never touch it.
+
+const VERSION := 1
+const EVERY := 8.0 # seconds between saves
+static var file := "user://save.dat"
+static var on := false
+
+## The saved game, or an empty dictionary if there is none that can be used
+static func read() -> Dictionary:
+	if not on or not FileAccess.file_exists(file):
+		return {}
+	var f := FileAccess.open(file, FileAccess.READ)
+	if not f or f.get_length() < 8:
+		return {}
+	var all: Variant = f.get_var()
+	if all is Dictionary and all.get("version") == VERSION and all.get("now") is Dictionary and _steps().has(all.now.get("step")):
+		return all
+	return {}
+
+static func exists() -> bool:
+	return not read().is_empty()
+
+static func _write(all: Dictionary) -> void:
+	# written beside the old one and then put in its place, so that a crash cannot leave half a save
+	var f := FileAccess.open(file + ".new", FileAccess.WRITE)
+	if not f:
+		push_warning("The game could not be saved: %s" % error_string(FileAccess.get_open_error()))
+		return
+	f.store_var(all)
+	f.close()
+	DirAccess.rename_absolute(file + ".new", file)
+
+static func clear() -> void:
+	if on and FileAccess.file_exists(file):
+		DirAccess.remove_absolute(file)
+
+## Goes back to the start of this day (docs/story.md): the morning if there has been one, or else no save at all
+static func restart_day() -> void:
+	var all := read()
+	if all.has("dawn"):
+		all.now = all.dawn
+		_write(all)
+	else:
+		clear()
+
+## Steps of the story are saved by name, so that new ones can be put in between
+static func _steps() -> Dictionary:
+	var out := {}
+	var all: Dictionary = load("res://scripts/day_one.gd").get_script_constant_map()
+	for n: String in all:
+		if all[n] is int:
+			out[n] = all[n]
+	return out
+
+static func keep(d: Node) -> void:
+	if not on:
+		return
+	var w: Node3D = d.world
+	var c: Node = d.cold
+	var lying := []
+	for b: MeshInstance3D in w.wood.lying:
+		lying.append([b.transform, b.visible])
+	var now := {
+		"step": _steps().find_key(d.step), "rested": d.rested, "warned": d.warned, "calls": d.calls,
+		"at": w.player.position, "turn": w.player.rotation.y, "tilt": w.player.cam.rotation.x,
+		"hour": w.evening.now, "hold": w.evening.hold, "morning": w.evening.morning,
+		"fuel": w.fire.fuel, "heat": w.fire.heat, "used": w.fire.used, "burning": w.fire.burning, "catching": w.fire.catching,
+		"carried": w.wood.carried, "lying": lying,
+		"kit": w.kit.global_transform, "kit_there": w.kit.visible, "bar_there": d.ration.bar.visible, "eaten": d.ration.eaten if d.ration.his else 0.0,
+		"warmth": c.warmth, "health": c.health, "food": c.food, "said": c.said}
+	var all := {"version": VERSION, "now": now}
+	var old := read()
+	if d.step == d.MORNING:
+		all.dawn = old.get("dawn", now)
+	_write(all)
+
+## Puts a day that has just begun back to where it was saved
+static func restore(d: Node) -> bool:
+	var all := read()
+	if not all:
+		return false
+	var s: Dictionary = all.now
+	var w: Node3D = d.world
+	d.step = _steps()[s.step]
+	d.lines.clear()
+	d.rested = s.rested
+	d.warned = s.warned
+	d.calls = s.calls
+	w.player.position = s.at + Vector3.UP * 0.03
+	w.player.velocity = Vector3.ZERO
+	w.player.rotation.y = s.turn
+	w.player.cam.rotation.x = s.tilt
+	d.safe = s.at
+	w.evening.morning = s.morning
+	w.evening.hold = s.hold
+	w.evening.show_at(s.hour)
+	w.tomas.set_treated(d.step >= d.GATHER)
+	w.kit.global_transform = s.kit
+	w.kit.visible = s.kit_there
+	for i in mini(s.lying.size(), w.wood.lying.size()):
+		w.wood.lying[i].transform = s.lying[i][0]
+		w.wood.lying[i].visible = s.lying[i][1]
+	w.wood.carry(s.carried)
+	if s.used > 0.0:
+		w.fire.lay(ceili(s.fuel))
+		w.fire.fuel = s.fuel
+		w.fire.set_heat(s.used) # the soot and ash of the hottest it has been
+		w.fire.set_heat(s.heat)
+		w.fire._draw_wood(s.fuel)
+		w.fire.burning = s.burning
+		w.fire.catching = s.catching
+	d.ration.bar.visible = s.bar_there
+	if s.eaten > 0.0:
+		d.ration.give(w.tomas)
+		d.ration.eaten = s.eaten
+	if d.step > d.RADIO:
+		d.put_radio()
+	if d.step >= d.SLEEP:
+		d.lay_bed()
+	d.cold.warmth = s.warmth
+	d.cold.health = s.health
+	d.cold.food = s.food
+	d.cold.said = s.said
+	if d.GOALS[d.step]:
+		d.hud.aim(d.GOALS[d.step])
+	else:
+		d.hud.goal_left = 0.0
+	return true

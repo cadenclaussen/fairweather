@@ -13,6 +13,7 @@ const IN_FIRE := 0.65 # metres from the middle: he is standing in the flames
 const BURNING := 4.0 # seconds from full health to none in a full fire
 const SINGED := 0.4 # seconds his clothes go on burning after he leaves it, so rolling through hurts too
 const Breath := preload("res://scripts/breath.gd")
+const Settings := preload("res://scripts/settings.gd")
 const WORDS := [[0.62, "Getting cold."], [0.32, "I can't feel my hands."], [0.08, "Have to... get warm."]]
 
 var world: Node3D
@@ -99,12 +100,12 @@ func show_it(dt: float) -> void:
 	var shiver := smoothstep(0.5, 0.1, warmth)
 	# he shivers in bouts, and the view only just trembles: more would be dizzying
 	var bout := shiver * smoothstep(-0.15, 0.35, shake.get_noise_1d(clock * 0.45))
-	p.cam.rotation.z = shake.get_noise_1d(500.0 + clock * 9.0) * 0.006 * bout
+	p.cam.rotation.z = shake.get_noise_1d(500.0 + clock * 9.0) * 0.006 * bout * Settings.sway()
 	world.wood.shiver = maxf(bout, shiver * 0.35)
 	p.pace = lerpf(1.0, 0.68, smoothstep(0.2, 0.0, warmth))
 	var speed := Vector2(p.velocity.x, p.velocity.z).length()
 	effort = lerpf(effort, smoothstep(2.2, 4.2, speed), 1.0 - exp(-dt * 0.35))
-	var air := smoothstep(0.25, 0.56, world.evening.now)
+	var air := smoothstep(0.32, 0.56, world.evening.now)
 	mine.strength = air * 1.3 if p.rolling <= 0.0 else 0.0
 	mine.effort = maxf(effort, shiver * 0.35)
 	his.strength = air

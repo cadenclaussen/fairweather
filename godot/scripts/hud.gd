@@ -2,6 +2,7 @@ extends CanvasLayer
 ## The few words on screen: what E does, what people say, and the goal, which fades away again.
 
 const NAMES := {"Wren": Color("d8dfe8"), "Tomas": Color("ffc26b"), "Radio": Color("9fd6c0")}
+const Settings := preload("res://scripts/settings.gd")
 var prompt := Label.new()
 var speech := RichTextLabel.new()
 var goal := Label.new()
@@ -53,7 +54,7 @@ func _ready() -> void:
 		add_child(bar)
 		bars.append(bar)
 	add_child(black)
-	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_place(black, [0.0, 0.0, 1.0, 1.0]) # a preset would keep its size, which is nothing
 	_label(prompt, plain, 21, [0.0, 0.565, 1.0, 0.61])
 	_label(dot, plain, 18, [0.0, 0.48, 1.0, 0.52])
 	dot.text = "·"
@@ -87,8 +88,9 @@ func _label(l: Label, font: Font, size: int, a: Array) -> void:
 	_place(l, a)
 	add_child(l)
 
-func ask(what: String) -> void:
-	prompt.text = "E   " + what if what else ""
+## What E does here. With `can` off it only says what is missing, without the key.
+func ask(what: String, can := true) -> void:
+	prompt.text = (Settings.key_name("use") + "   " if can else "") + what if what else ""
 
 func says(who: String, what: String) -> void:
 	speech.text = "[center][color=#%s]%s[/color]   %s[/center]" % [NAMES[who].to_html(false), who, what] if what else ""

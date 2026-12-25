@@ -1,7 +1,8 @@
 extends CharacterBody3D
 ## First-person walking: WASD to move, Shift to run, hold C to crouch, right click to roll,
-## mouse to look, Esc to free the mouse.
+## mouse to look. The keys can be changed (scripts/settings.gd), and Esc belongs to scripts/menu.gd.
 
+const Settings := preload("res://scripts/settings.gd")
 const WALK := 1.9
 const RUN := 4.2
 const CROUCH := 1.0
@@ -29,6 +30,7 @@ var roll_dir := Vector3.ZERO
 var bob := 0.0
 var play := true
 var pace := 1.0 # the cold slows him down
+var lying := 0.0 # in a scene: how high his eyes are when he lies down
 var held := false # during a cutscene: no walking and no looking round
 
 func _ready() -> void:
@@ -51,18 +53,12 @@ func _ready() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and not held and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotation.y -= e.relative.x * 0.0022
-		cam.rotation.x = clampf(cam.rotation.x - e.relative.y * 0.0022, -1.45, 1.45)
-	elif e is InputEventMouseButton and e.pressed:
-		if play and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED # this click only takes the mouse back
-		elif e.button_index == MOUSE_BUTTON_RIGHT:
-			_roll()
-	elif e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			get_tree().quit()
+		rotation.y -= e.relative.x * Settings.turn()
+		cam.rotation.x = clampf(cam.rotation.x - e.relative.y * Settings.turn(), -1.45, 1.45)
+	elif e is InputEventMouseButton and e.pressed and play and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED # this click only takes the mouse back
+	elif Settings.hit(e, "roll"):
+		_roll()
 
 func _crouch(on: bool) -> void:
 	if not on and test_move(global_transform, Vector3.UP * (TALL - LOW)):
@@ -73,8 +69,8 @@ func _crouch(on: bool) -> void:
 
 ## Which way the keys point, over the ground. Zero if none is pressed.
 func _way() -> Vector3:
-	var k := func(a: Key) -> float: return 1.0 if Input.is_physical_key_pressed(a) else 0.0
-	return (global_basis * Vector3(k.call(KEY_D) - k.call(KEY_A), 0, k.call(KEY_S) - k.call(KEY_W))).normalized()
+	var k := func(a: String) -> float: return 1.0 if Settings.down(a) else 0.0
+	return (global_basis * Vector3(k.call("right") - k.call("left"), 0, k.call("back") - k.call("forward"))).normalized()
 
 ## Rolls the way he is walking, or forwards if he is standing still
 func _roll() -> void:
@@ -91,10 +87,10 @@ func _roll() -> void:
 func _physics_process(dt: float) -> void:
 	rolling = maxf(0.0, rolling - dt)
 	var done := 1.0 - rolling / ROLL
-	var low := rolling > 0.0 or Input.is_physical_key_pressed(KEY_C)
+	var low := rolling > 0.0 or Settings.down("crouch")
 	if low != crouched and not held:
 		_crouch(low)
-	var dir := _way() * (CROUCH if crouched else (RUN if Input.is_physical_key_pressed(KEY_SHIFT) else WALK)) * pace
+	var dir := _way() * (CROUCH if crouched else (RUN if Settings.down("run") else WALK)) * pace
 	if rolling > 0.0:
 		dir = roll_dir * lerpf(ROLL_SPEED, WALK, done)
 	if held:
@@ -106,14 +102,14 @@ func _physics_process(dt: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	if rolling <= 0.0:
 		bob += speed * dt * 4.2
-	eyes = lerpf(eyes, cap.height - EYES, 1.0 - exp(-dt * 9.0))
+	eyes = lerpf(eyes, lying if lying > 0.0 else cap.height - EYES, 1.0 - exp(-dt * (2.5 if lying > 0.0 else 9.0)))
 	if rolling > 0.0:
 		_tumble(done)
 		return
 	if body.visible:
 		eyes = LOW - EYES # up from here
 		body.done()
-	cam.position.y = eyes + sin(bob) * 0.022 * minf(speed, 1.0)
+	cam.position.y = eyes + sin(bob) * 0.022 * Settings.sway() * minf(speed, 1.0)
 	neck.transform = Transform3D.IDENTITY
 
 ## The view in a roll, at moment `t` from 0 to 1. A full turn seen from the eyes is dizzying (the user, and players of
@@ -126,7 +122,7 @@ func _tumble(t: float) -> void:
 		body.start(0.15) # rolling backwards, the hands go down after the dark and push him up
 	var angle := ROLL_DOWN * smoothstep(0.0, TUCK, t) if t < TUCK else -ROLL_UP * (1.0 - smoothstep(TUCK, 0.92, t))
 	# sideways he goes over one shoulder: the same roll with a slight lean, because a tipped horizon is hard to look at
-	var lean := -way.x * ROLL_LEAN * sin(t * PI)
+	var lean := -way.x * ROLL_LEAN * Settings.sway() * sin(t * PI)
 	var high := lerpf(roll_from, ROLL_LOW, smoothstep(0.0, TUCK - 0.08, t))
 	if t > TUCK:
 		high = lerpf(ROLL_LOW, LOW - EYES, smoothstep(TUCK + 0.12, 1.0, t))

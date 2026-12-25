@@ -8,6 +8,7 @@ uniform float meadow_size = 260.0;
 uniform vec3 player_at = vec3(0.0, -999.0, 0.0);
 uniform float fade_from = 16.0;
 uniform float fade_to = 26.0;
+uniform vec4 bed = vec4(0.0); // the blanket by the fire: x, z, how it is turned, and 1 once it lies there
 
 float hash(vec2 p) { return fract(sin(dot(floor(p * 50.0), vec2(12.9898, 78.233))) * 43758.5453); }
 vec2 on_map(vec2 p) { return (p - meadow_at) / (meadow_size + 1.0) + 0.5; }
@@ -34,6 +35,8 @@ vec4 growth(vec2 p, float h, vec3 lie) {
 	float leaf = smoothstep(0.36, 0.60, n1 * 0.6 + n2 * 0.4) * (1.0 - smoothstep(0.1, 0.6, m.r));
 	float open = (1.0 - smoothstep(0.18, 0.34, 1.0 - lie.y)) * smoothstep(0.25, 0.9, h) * (1.0 - smoothstep(130.0, 170.0, h));
 	float worn = smoothstep(2.6, 5.5, length(p - vec2(-1.2, -2.8))) * smoothstep(0.9, 3.4, length(p - vec2(4.0, -0.2))); // the wreck and the fire
+	vec2 on_bed = mat2(vec2(cos(bed.z), -sin(bed.z)), vec2(sin(bed.z), cos(bed.z))) * (p - bed.xy);
+	worn *= 1.0 - bed.w * step(abs(on_bed.x), 1.02) * step(abs(on_bed.y), 0.52);
 	float n3 = textureLod(noise_t, p * 0.045 + 0.7, 0.0).r;
 	float woods = mix(1.0, 0.34, leaf) * smoothstep(0.28, 0.55, n3) + 0.08;
 	return vec4(max(m.r, woods * (1.0 - m.r)) * open * worn, mix(0.20 * smoothstep(0.35, 0.68, n3), m.g, m.r), mix(0.6, m.b, m.r), leaf * open * worn);

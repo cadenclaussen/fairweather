@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Fairweather valley map</title>
-<meta name="claude:search" content="An interactive terrain map of the valley in the survival game Fairweather: five mountains around a frozen blue lake. Pick a day to see the player's route, or select a place to see what happens there and what it needs. Shaded relief with forest, snow and ice. Below the map, four moments of the game are each shown in two art styles, low-poly and realistic. Also a game world map, level design plan or concept art.">
+<meta name="claude:search" content="An interactive terrain map of the valley in the survival game Fairweather: five mountains around a frozen blue lake. Pick a day to see the player's route, or select a place to see what happens there and what it needs. Below the map, four moments of the game are each shown in two art styles, low-poly and realistic. A menu section offers title, pause and settings screen mock-ups to pick from and copy. Also a game world map, level design plan or concept art.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@500&family=Josefin+Sans:wght@300&family=National+Park:wght@400;600;700&family=Stardos+Stencil:wght@700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf5,#0f2024);--ink:light-dark(#14282c,#eef3ee);--soft:light-dark(#4a5c5e,#a9bcba);--line:light-dark(#cfd5cc,#2c4449);--deep:light-dark(#0f4c5c,#173840);--red:light-dark(#c3161f,#ff6a66)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -42,15 +42,25 @@ header a{color:var(--red);font-weight:600}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 24px}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 16px}.pair span{display:block;padding-bottom:6px;font-size:15px}.pics.two{grid-template-columns:1fr;gap:40px}figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px}figcaption{padding-top:10px;max-width:62ch}figcaption b{display:block;font-size:20px}
 .ask{padding-block:36px 56px}
-</style></head><body>
+</style><link rel="stylesheet" href="menus/menus.css"></head><body>
 <header><h1>Fairweather valley</h1>
-<p>The layout for all five days. Pick a day to follow Wren’s route, or select a place to see what it needs. <a href="#look">See the look of the game</a></p></header>
+<p>The layout for all five days. Pick a day to follow Wren’s route, or select a place to see what it needs. <a href="#menus">Choose the menus</a> or <a href="#look">see the look of the game</a></p></header>
 <main>
 <nav id="days" aria-label="Choose a day"></nav>
 <div class="top"><div><div class="scroll"><div id="map"><canvas id="c" width="1200" height="1040"></canvas><svg id="s" viewBox="0 0 1200 1040" role="group" aria-label="Map of the valley with five mountains around a frozen lake"></svg></div></div>
 <p class="hint">North is up, so the sun rises on the right. The map covers 2.4 by 2.1 km. Walking times assume flat ground at the prototype’s pace; climbing, danger and scenes add to them.</p></div>
 <aside id="p" aria-live="polite"></aside></div>
 </main>
+<section class="in" id="menus"><h2>Choose the menus</h2>
+<p class="lead">12 title screens, 12 Esc screens and 8 settings screens, drawn over real pictures from the Godot game. Select a screen to see it full size, pick the ones you like, then copy your picks and paste them to Claude. Parts can be mixed.</p>
+<div class="sets" id="mSets"></div>
+<h3>Title screen</h3><p class="lead">Choose the lettering first. It changes the name on every title screen below.</p>
+<div class="row let" id="mFonts" style="margin-bottom:22px"></div><div class="cards" id="mT"></div>
+<h3>Esc screen</h3><p class="lead">What appears when you pause. The game stops behind all of them.</p><div class="cards" id="mE"></div>
+<h3>Settings screen</h3><p class="lead">The same settings, laid out in different ways. It opens from both the title and the Esc screen.</p><div class="cards" id="mS"></div>
+<h3>What goes in the settings</h3><p class="lead">Six are chosen as a start. Add or remove any.</p><div class="row" id="mWant"></div>
+<div class="tray"><span id="mTray" aria-live="polite"></span><button id="mClear">Clear</button><button id="mCopy">Copy my picks</button><textarea id="mOut" hidden readonly aria-label="Your picks"></textarea></div></section>
+<dialog id="big" aria-labelledby="bigN"><div class="fr" id="bigF"></div><div class="bar"><b id="bigN"></b><button id="bigL" aria-label="Previous">←</button><button id="bigR" aria-label="Next">→</button><button id="bigP" data-pick="T1" style="padding:0 14px">Pick</button><button id="bigX" style="padding:0 14px">Close</button></div></dialog>
 <section class="in look" id="look"><h2>The look of the game</h2><p>The same four moments in two styles: simple low-poly shapes, and a more realistic version. The game will be fully realistic; the low-poly set is kept for comparison. These are early pictures made with 3D code. The lake and the night use the real shape of the valley on the map.</p><div class="pics two">
 <figure><div class="pair"><div><span>Low-poly</span><img src="look/lake-sunset.jpg" width="1600" height="900" alt="Low-poly valley at sunset: a frozen lake with dark blue patches, golden birches, and snowy peaks against an orange sky."></div><div><span>Realistic</span><img src="look/lake-sunset-real.jpg" width="1600" height="900" alt="Realistic valley at sunset: a frozen lake with glowing turquoise patches, dense pine and golden birch forest, and rocky snow-streaked peaks."></div></div><figcaption><b>The lake at sunset</b>Day 3, from the weather station. The most beautiful view in the story, once Wren knows why the dark ice is so blue.</figcaption></figure>
 <figure><div class="pair"><div><span>Low-poly</span><img src="look/meadow-fog.jpg" width="1600" height="900" alt="A low-poly elk standing in a golden meadow, with trees fading into glowing fog."></div><div><span>Realistic</span><img src="look/meadow-fog-real.jpg" width="1600" height="900" alt="Realistic elk standing in tall golden grass, with pines fading into bright morning fog."></div></div><figcaption><b>The meadow in fog</b>Day 3 at sunrise. The trees fade to shapes and the elk is easy to lose. On Day 5, men will be.</figcaption></figure>
@@ -188,4 +198,4 @@ const pick=e=>{const q=e.target.closest('.pl');if(!q)return;sel=sel==q.dataset.i
 $('s').addEventListener('click',pick);$('s').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
 const m=/^#day-([1-5])$/.exec(location.hash);if(m)day=+m[1];
 draw();
-}</script></body></html>
+}</script><script src="menus/menus.js"></script></body></html>

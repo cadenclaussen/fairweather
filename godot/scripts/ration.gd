@@ -1,7 +1,8 @@
 extends Node3D
-## The last ration bar: lying in the cabin, in Wren's hand, and the half that Tomas holds. The scene is in day_one.gd.
+## What Wren holds in his hand in the scenes of day_one.gd: the last ration bar, half of it, and the photo of Ines.
+## Also the bar lying in the cabin, and the half that Tomas holds.
 
-enum {WHOLE, HALF}
+enum {WHOLE, HALF, PHOTO}
 const LIES := Vector3(1.12, 0.722, 0.56) # on the cabin floor, under the lamp
 const LONG := 0.125
 const WIDE := 0.042
@@ -140,6 +141,46 @@ func _make_hand() -> void:
 		for m: GeometryInstance3D in b.get_children():
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		held.append(b)
+
+	var card := _photo()
+	card.transform = Transform3D(Basis(fingers, up, fingers.cross(up)), wrist + fingers * 0.075 + palm * 0.022 + up * 0.072)
+	if card.basis.z.dot(palm) < 0.0:
+		card.basis = Basis(-fingers, up, (-fingers).cross(up))
+	hand.add_child(card)
+	held.append(card)
+
+## The photo of Ines, from the back, with what she wrote on it. The picture itself waits until Ines is made.
+func _photo() -> Node3D:
+	var out := Node3D.new()
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color(0.74, 0.69, 0.58)
+	paper.roughness = 0.8
+	paper.normal_enabled = true
+	paper.normal_scale = 0.12
+	paper.normal_texture = foil.normal_texture # soft creases, from being carried in a pocket
+	var box := BoxMesh.new()
+	box.size = Vector3(0.095, 0.125, 0.0006)
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = box
+	sheet.material_override = paper
+	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	out.add_child(sheet)
+	var pen := SystemFont.new()
+	pen.font_names = PackedStringArray(["Bradley Hand", "Segoe Print", "Ink Free", "cursive"])
+	var words := Label3D.new()
+	words.font = pen
+	words.text = "My second autumn here.\nCome and see it before\nyou get too old\nto climb.\n\nInes"
+	words.font_size = 64
+	words.outline_size = 0
+	words.pixel_size = 0.000115
+	words.line_spacing = -6.0
+	words.modulate = Color(0.10, 0.12, 0.24)
+	words.shaded = true
+	words.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	words.position = Vector3(0.0, 0.016, 0.0007)
+	words.rotation.z = 0.04
+	out.add_child(words)
+	return out
 
 func _move(to: Vector3, seconds: float) -> void:
 	await create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(self, "at", to, seconds).finished

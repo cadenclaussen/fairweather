@@ -100,6 +100,14 @@ func feed() -> void:
 	laid = ceili(fuel)
 	_draw_wood(fuel)
 
+## After a night: this much wood is left, and it burns as low as that
+func burn_to(branches: float) -> void:
+	catching = false
+	fuel = branches
+	laid = ceili(fuel)
+	_draw_wood(fuel)
+	set_heat(_most_heat() * 0.7)
+
 ## How hot this much wood burns
 func _most_heat() -> float:
 	return clampf(0.35 + fuel * 0.2, 0.0, 1.0) if fuel > 0.0 else 0.0

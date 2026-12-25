@@ -14,6 +14,7 @@ uniform vec3 fire_at = vec3(0.0);
 uniform float fire_heat = 1.0; // 0 before it is lit: no soot yet
 uniform float snow_line = 185.0; // metres above the lake; the Day 4 storm can bring it down
 uniform float frost = 0.0;
+uniform float hoar = 0.0; // the white frost of a clear morning
 #include "last_light.gdshaderinc"
 uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; // where the meadow is, from scripts/meadow.gd
 uniform vec2 meadow_at;
@@ -139,6 +140,8 @@ void fragment() {
 	vec3 dc = mix(mc, lc, leafy) * mix(mix(0.75, 1.15, n3), 0.95, away * 0.75);
 	// frost sits on the open patches of moss
 	dc = mix(dc, vec3(0.50, 0.55, 0.60), frost * (1.0 - leafy) * smoothstep(0.35, 0.7, n2) * smoothstep(0.35, 0.65, n3));
+	// hoar whitens the edges of leaves and the tops of things, more in some places than others
+	dc = mix(dc, vec3(0.56, 0.62, 0.69), hoar * clamp(0.18 + smoothstep(0.30, 0.70, n2 * 0.5 + n3 * 0.5) * 0.45 + dot(dc, vec3(0.5)), 0.0, 0.72) * smoothstep(1.6, 4.0, length(p - fire_at.xz)));
 	if (snow > 0.001) {
 		if (far < 0.999) lay(snow_c, snow_n, w, 0.45, dx, dy, textureLod(noise_t, q * 0.037, 3.0).r * 14.0, 1.0 - far, sc, sn);
 		sc = max(sc, vec3(0.60, 0.64, 0.70) * (1.0 - far)); // hides the dark twigs in the scan, which would be seen repeating

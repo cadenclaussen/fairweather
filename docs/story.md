@@ -124,13 +124,15 @@ Written by Claude and agreed by the user, who changed the radio scene (2026-12-2
     >
     > **Tomas:** ...Get some sleep.
 
-    As built, Tomas has a hand radio in his coat, and "...Get some sleep" is left out until sleeping is built, because the ration bar comes next.
+    As built, Tomas has a hand radio in his coat, and "...Get some sleep" comes later, when Wren lies down, because the ration bar comes next.
 
 **Night: the stars come out**
 
 9. **The cold.** The most beautiful sky so far, and the deadliest part of the day. The player keeps the fire going for both of them. Wolves howl far away but do not attack until Day 2.
     - **The ration bar.** Wren finds the last one in the wreck and shares it with Tomas by the fire (agreed by the user, 2026-12-25). It comes after the radio call.
 10. **The light.** Something blinks across the lake. Tomas says, "Leave it alone." Wren looks at the photo of Ines and wonders if it is her.
+
+    As built (Claude's choices, not yet confirmed by the user): the light blinks SOS in Morse. Wren looks at the back of the photo, where Ines wrote "My second autumn here. Come and see it before you get too old to climb." The picture side waits until Ines has been made. Wren then lies down on a blanket by the fire: "What if it's her?" "...Get some sleep." A little snow begins to fall (asked for by the user, 2026-12-25; the lines are Claude's): "It's snowing." "Just a little. It'll all be white by morning." He wakes on a white morning, and Day 2 stops there for now.
 11. **Sleep.** The player can now sleep by the fire, and the day ends.
 
 If Wren freezes or Tomas dies, the player starts again from waking up, not from the prologue.

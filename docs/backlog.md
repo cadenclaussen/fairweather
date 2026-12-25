@@ -6,10 +6,6 @@ Ideas and work for later. Move an item to `task.md` when it starts. All of these
 - **Type**: Feature
 - **Description**: The rest of Day 2, the weather station, the storm and the rescue, from `story.md`. Day 1 also needs changing to match the agreed plot. Fix what the playtest finds first.
 
-### B2. Saving
-- **Type**: Feature
-- **Description**: There is none. Dying or closing the page restarts Day 1. Needed before the game is longer than one sitting. At the least it must save at the start of each day, because losing Tomas restarts that day (user, 2026-12-24).
-
 ### B3. The storm and the falling snowline
 - **Type**: Feature
 - **Description**: On Day 4 the green map the player knows turns white, trails are buried, and footprints show, both yours and the watchers'.

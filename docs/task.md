@@ -372,13 +372,101 @@
 - **Solution**: Four new steps in `day_one.gd` between `WARM` and the ration bar. `fuel_line.gd` makes the hose, with a bright flat end and a last drop of fuel, and `hand_radio.gd` the radio, whose lamp follows the voice. Tomas can now change expression (`feel()`) and look at a chosen place (`gaze`). The call takes 58 seconds. `day_one_check.gd` plays it all, and `tools/call_shots.sh` takes the pictures.
 - **Still weak**: Only seen in still pictures. No sound: the voice on the radio is only words on screen. The dialogue that `story.md` does not give is Claude's.
 
-### 34. Options for the title, Esc and settings screens
-- **Status**: IN_PROGRESS (options made, waiting for the user to pick)
+### 35. Options for the title, Esc and settings screens
+- **Status**: COMPLETED
 - **Type**: Design
 - **Requested**: "can you work the in the claude code artifact that is for this project, and determine some ideas for title screen + esc screen /setting screen configurations and have a ton of options for me to pick from, all fitting in with the theme, and not necessarily overcomplicating"
 - **Acceptance Criteria**:
   - [x] Many options for each of the three screens, drawn on the game's own pictures, on the project's artifact
   - [x] They fit the theme: no bright red, no exact time shown, no story given away
   - [x] The user can mark the ones they like and send them back
-  - [ ] The user picks, and the picks are recorded in `docs/look.md`
-- **Solution**: A "Choose the menus" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#menus, with 12 title screens, 12 Esc screens, 8 settings screens, 6 letterings and a list of settings to include. The copy is `docs/map/index.html` with `docs/map/menus/`. All ideas are Claude's. Checked in headless Chrome at laptop and phone width. Nothing is built in the game yet.
+  - [x] The user picks, and the picks are recorded in `docs/look.md`
+- **Solution**: A "Choose the menus" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#menus, with 12 title screens, 12 Esc screens, 8 settings screens, 6 letterings and a list of settings to include. The copy is `docs/map/index.html` with `docs/map/menus/`. All ideas are Claude's. Checked in headless Chrome at laptop and phone width. The user picked T2, E2, S2 and the Carved lettering, and building them is task 36.
+
+### 34. The light across the lake, and sleeping
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "yes", to Claude's proposal to finish Day 1: the light blinking across the lake, Tomas saying "Leave it alone", and sleeping, which ends the night (`story.md`, Day 1, scenes 10 and 11).
+- **Acceptance Criteria**:
+  - [x] The light can be seen from the fire at night, and it blinks (before, it was too small to see and did not blink)
+  - [x] In a short scene the view turns to it, Tomas says "Leave it alone", and Wren takes out the photo of Ines
+  - [x] After that Wren can sleep by the fire, but only if there is enough wood on it
+  - [x] Sleeping ends the night: Day 2 begins on a clear, frozen morning, and the player gets control back
+  - [x] The night cannot be slept through before the story of the day is finished
+  - [x] Day 1 plays through from start to end by the script
+  - [ ] The user plays it and says whether it feels right
+- **Failures**: Fades to black never went dark, because the black rectangle had no size: this also affected the earlier scenes. The first light was too faint, and the first blanket was too pale with grass growing through it.
+- **Solution**: Made, waiting for the user to play it. New: `beacon.gd`, `blanket.gd`, the photo in `ration.gd`, `_see_light()` and `_sleep()` in `day_one.gd`, `dawn()` in `evening.gd`, and frost in the ground and plant shaders. The fade is fixed in `hud.gd`. The checks for Day 1, the cold, the branches, the evening, crouching and rolling all pass, and the scenes were looked at in still pictures. Day 2 has no story yet.
+
+### 36. Build the title, Esc and settings screens
+- **Status**: IN_PROGRESS (made, waiting for the user to play it)
+- **Type**: Feature
+- **Requested**: The user's picks from task 35: "Title screen: T2 The camp at dusk. Esc screen: E2 Out of focus. Settings screen: S2 Three tabs. Lettering: Carved. Settings to include: Mouse speed, Brightness, Sound, Music, Subtitle size, Picture quality, Less head movement, Change the keys". And: "These settings are good. When the blur happens, just blur what's currently on the screen right now, and the settings should be the same screen with the settings overlay, just without the blur"
+- **Acceptance Criteria**:
+  - [x] The game opens on the camp at dusk with the fire burning, and New game starts Day 1
+  - [x] Esc freezes the game and blurs exactly what is on the screen, at any moment, cutscenes too, and Resume goes on from there
+  - [x] Settings opens over the same picture without the blur, from the title and from Esc
+  - [x] All eight settings work, and are remembered the next time the game is opened
+  - [x] The checks for Day 1, walking, crouching, rolling, the cold and the evening still pass
+  - [ ] The user plays it and says whether it feels right
+- **Solution**: `godot/scripts/menu.gd`, `settings.gd` and `shaders/blur.gdshader`, with small changes in `player.gd`, `cold.gd`, `hud.gd`, `day_one.gd` and `wreck_night.gd`. Esc stops the scenes, the wind and the fire. Restart the day and Quit to title ask again first, because the day is lost. `menu_check.gd` presses the keys (19 checks pass), the older checks still pass, and pictures of every screen were looked at.
+- **Failures**: Stopping only Godot's tree is not enough: timers in the scenes go on. Time is stopped too.
+- **Still weak**: Sound and Music are remembered but change nothing, because the game has no sound yet. A slight dark layer lies behind the settings so that they can be read. Less head movement takes out most of the walking sway, the shivering and the lean of a roll, but a roll still tips the view.
+
+### 37. Start Day 1 later in the day
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "can we start the game a little bit later so that the sleeping actually makaes sense, because i usually finish the story really early before night"
+- **Acceptance Criteria**:
+  - [x] Day 1 starts later in the afternoon, from the title screen too
+  - [x] A quick player who finishes the story does not wait long for night
+  - [x] The cold does not hurt a player before the fire is lit
+  - [ ] The user plays it and says whether it feels right
+- **Solution**: Made, waiting for the user to play it. `AFTERNOON` in `evening.gd` is 0.30 instead of 0, which the title screen uses too, and `resting` hurries the dark by the fire once the ration bar is shared. Breath begins to show a little later, so there is none at the start. Timed with a script that never dawdles: its story ends after 6.4 minutes with the sun at 0.79 (before: 0.54, still daylight), and it can sleep at 7.1 minutes, after the scene with the light. Warmth is 0.83 when the fire is lit. The checks for Day 1, the evening, the cold and the menus pass.
+
+### 38. Sleep only beside a fuelled fire
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "make sure to only let the player sleep after they have fuled the fire to a certain amount"
+- **Acceptance Criteria**:
+  - [x] Sleeping is impossible until the fire holds 5 branches
+  - [x] The player can see how many are missing
+  - [x] One full armful on a dead fire is enough, even after walking to the blanket
+  - [ ] The user plays it and says whether it feels right
+- **Solution**: The rule existed since task 34, but the prompt said "Sleep" even when it was refused, and an armful of 5 had burned to just under 5 before he reached the blanket. Now the blanket says what is missing, and half a branch is allowed for the walk (`_wood_missing()` in `day_one.gd`). `day_one_check.gd` covers all of it.
+
+### 39. Snow before Wren falls asleep
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "can you do some allusion to the fact that its going to be snowy in the morning, like right before wren falls asleep, show a little bit of snow falling, and have a line or two about it snowing"
+- **Acceptance Criteria**:
+  - [x] A little snow can be seen falling before the screen goes dark
+  - [x] A line or two about it
+  - [x] It has stopped by morning, and Day 1 still plays through
+  - [ ] The user plays it and says whether it feels right
+- **Failures**: The first flakes were so small and dim that they looked like stars.
+- **Solution**: `scripts/snowfall.gd` and `shaders/snowflake.gdshader`, started in `_sleep()` in `day_one.gd` after "...Get some sleep." and removed in the dark. The view rises into the falling snow for the two new lines. `day_one_check.gd` passes and the scene was looked at in still pictures. `world.md` now allows a light dusting before Day 2.
+
+### 40. How far the player can go from the fire on Day 1
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "on day one, set a reasonable limit for how far the player can travel from the fireplace, something that allows them to travel a little bit to get the med kit and sticks, and have a bit of freedom, but not too much that they get lost. IF they reach the border, tomas should call out something, and there should be a hard way that the player get's brought back or blocked, i'll let you decide that"
+- **Acceptance Criteria**:
+  - [x] The medical kit and all branches lie well inside the limit
+  - [x] Tomas calls out before the limit
+  - [x] In every direction the player is brought back, and then has control again
+  - [x] Day 1 still plays through
+  - [ ] The user plays it and says whether it feels right
+- **Solution**: `_stay_near()` and `_turn_back()` in `day_one.gd`. Not a wall, because `world.md` rules those out: Tomas calls at 42 m, and at 54 m Wren turns back by himself and is put where he last stood within 38 m. The new `camp_check.gd` runs away from the fire in 12 directions: he never gets further than 55 m, and control comes back each time. The checks for Day 1, the cold and the menus pass.
+
+### 41. Saving, and Continue on the title (was B2)
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "the save files do not persist when i close the game and build it again, I have to start a new game every time"
+- **Acceptance Criteria**:
+  - [x] After closing the game and opening it again, Continue goes on from the same moment
+  - [x] Dying still starts the day again (user, 2026-12-24)
+  - [x] New game asks before it replaces a saved game
+  - [x] The checks never touch the player's own save
+  - [ ] The user plays it and says whether it works
+- **Solution**: There was no saving at all, only the settings were kept. `scripts/save.gd` saves at each step of the story, every 8 seconds and on Quit to title, but never in the middle of a scene. `tools/save_check.sh` plays, closes, opens the game as a second program and continues. The checks for Day 1, the camp limit and the menus pass.

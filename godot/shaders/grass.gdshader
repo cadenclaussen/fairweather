@@ -4,7 +4,9 @@ render_mode cull_disabled, world_vertex_coords;
 // growing with distance, so far grass covers the ground instead of flickering.
 #include "res://shaders/meadow.gdshaderinc"
 uniform float width = 0.0035;
+uniform float hoar = 0.0; // the white frost of a clear morning
 varying vec3 col;
+varying float tip;
 varying vec3 up;
 void vertex() {
 	vec3 root = (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xyz;
@@ -32,12 +34,14 @@ void vertex() {
 	col = mix(green, straw, clamp(dry + f * 0.35, 0.0, 1.0));
 	// little light reaches the roots; far off only the tops are seen
 	col *= mix(mix(0.22, 0.75, smoothstep(20.0, 120.0, dist)), 1.08, smoothstep(0.0, 0.75, f));
+	tip = smoothstep(0.1, 0.8, f);
 	up = normalize(vec3(0.0, 1.0, 0.0) + NORMAL * 0.35 + off * 0.3);
 }
 void fragment() {
-	ALBEDO = col;
+	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), hoar * mix(0.25, 0.8, tip));
+	ALBEDO = c;
 	ROUGHNESS = 0.75;
 	SPECULAR = 0.18;
-	BACKLIGHT = col * 0.55;
+	BACKLIGHT = c * 0.55;
 	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);
 }

@@ -15,10 +15,12 @@ The user asked how every plot point can fit into the five days when a player may
 - **Too slow:** the sun moves naturally within a part, then almost stops at the end of it and waits. The cold keeps getting worse and Tomas weaker, so waiting far too long loses the day and restarts it.
 - **Too fast:** the player has free time to gather wood, hunt or explore. Sitting by the fire skips ahead to the next part.
 - **Between days:** the player can only sleep once that day's story is finished, and sleeping always starts the next day.
+  The player can only sleep once the fire has been fuelled to a certain amount (user, 2026-12-25). As built for Day 1 (the numbers are Claude's): the blanket appears by the fire after the light across the lake, and the fire needs 5 branches. Until then the blanket says how many are missing. In the morning the fire is nearly out, he is a little cold, and his health is as it was.
+- **Saving:** the game saves by itself, and Continue goes on from the same moment after it has been closed (user, 2026-12-25). Dying goes back to the start of the day.
 - The exact time is not shown, only the day. The player judges the time by the sky.
 - On Day 5 the helicopter's landing triggers the fog.
 
-As built in Godot (`godot/scripts/evening.gd`): Day 1 runs from golden afternoon to full night in 12 minutes. Claude chose the length, and the user played it and found the speed all right (2026-12-24). It waits at golden light until Tomas is treated, at sunset until the fire is lit, and at dusk until the radio call is over. After that it runs on to full night.
+As built in Godot (`godot/scripts/evening.gd`): the sun takes 12 minutes from early afternoon to full night. Claude chose the speed, and the user played it and found it all right (2026-12-24). Day 1 starts later than that, with the sun already low (0.30 of the way), because the user usually finished the story well before night, and sleeping then made no sense (user, 2026-12-25; the exact hour is Claude's). Once the ration bar is shared, resting by the fire makes it get dark 5 times faster, following the "too fast" rule above. It waits at golden light until Tomas is treated, at sunset until the fire is lit, and at dusk until the radio call is over. After that it runs on to full night.
 
 As built in the prototype, which does not follow this yet:
 

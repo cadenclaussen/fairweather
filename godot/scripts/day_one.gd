@@ -1,18 +1,27 @@
 extends Node
 ## Day 1 as far as it is built (docs/story.md): find Tomas, fetch the medical kit from the tail, treat him,
 ## gather wood, light a fire, keep it going through the cold (scripts/cold.gd), find the cut fuel line, call for help,
-## and share the last ration bar.
+## share the last ration bar, see the light across the lake, and sleep until the morning of Day 2.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going"]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", ""]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
 const REST := 12.0 # seconds by the lit fire before Tomas thinks of fuel, and after the call before he thinks of food
 const MEAL := 0.4 # how much health half a ration bar gives back
+const TO_SLEEP := 5.0 # branches on the fire before he can sleep
+const BED := Vector2(5.5, 1.35) # where the blanket lies, beside the fire
+# how far he can go from the fire on Day 1, in metres: the medical kit is 34 away, and the furthest branches 27
+const HOME := 38.0 # he is brought back to where he last was inside this
+const CALL := 42.0 # Tomas calls after him
+const TURN := 54.0 # he turns round by himself: never an invisible wall (docs/world.md)
+const CALLS := ["Wren! Don't go too far!", "Wren! Come back! You'll get lost out there!", "Wren! I can't see you! Come back!"]
 const SEAT := Vector2(3.1, 1.25) # where Wren sits in the scenes, between Tomas and the fire
 
+const Settings := preload("res://scripts/settings.gd")
+const Save := preload("res://scripts/save.gd")
 var world: Node3D
 var hud: CanvasLayer
 var player: CharacterBody3D
@@ -20,6 +29,8 @@ var tomas: Node3D
 var kit: Node3D
 var ration: Node3D
 var radio: Node3D
+var bed: Node3D
+var snow: GPUParticles3D
 var rested := 0.0 # seconds they have sat by the fire
 var step := FIND_TOMAS
 var things: Array[Dictionary] = []
@@ -33,6 +44,11 @@ var saying: Array = [] # the line being said now
 var shouts := 0
 var shout_wait := 0.0 # seconds before Tomas shouts about the fire again
 var over := false # Wren has died
+var safe := Vector3.ZERO # where he last stood inside HOME
+var calls := 0
+var saved_step := -1
+var save_wait := 0.0
+var call_wait := 0.0
 var busy := false # while something is being done, nothing can be used
 
 func _init(w: Node3D) -> void:
@@ -45,6 +61,7 @@ func _ready() -> void:
 	tomas = world.tomas
 	kit = world.kit
 	tomas.set_treated(false)
+	safe = player.position
 	ration = preload("res://scripts/ration.gd").new(world)
 	add_child(ration)
 	world.fire.clear()
@@ -55,7 +72,8 @@ func _ready() -> void:
 		{"at": func() -> Vector3: return kit.global_position + Vector3.UP * 0.1, "label": func() -> String: return "Take the medical kit" if kit.visible and step <= FIND_KIT else "", "act": _take_kit},
 		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "act": _use_fire},
 		{"at": func() -> Vector3: return ration.bar.global_position, "label": func() -> String: return "Take the ration bar" if ration.bar.visible else "", "act": _take_ration},
-		{"at": world.wreck.line.cut, "label": func() -> String: return "Look for fuel" if step == FUEL else "", "act": _find_cut}]
+		{"at": world.wreck.line.cut, "label": func() -> String: return "Look for fuel" if step == FUEL else "", "act": _find_cut},
+		{"at": func() -> Vector3: return world.at(BED.x, BED.y, 0.1), "label": _bed_label, "can": func() -> bool: return _wood_missing() == 0, "act": _use_bed}]
 	for b: MeshInstance3D in world.wood.lying:
 		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step >= WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
 	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
@@ -86,6 +104,56 @@ func _burns(dt: float) -> void:
 	shout_wait = 3.5
 	_shout("Tomas", ["Wren! Get out of the fire!", "Wren! What are you doing?!", "Get away from there!"][shouts % 3])
 	shouts += 1
+
+## Saves at each new step and every few seconds, but never in a scene, a roll or a fall
+func _keep(dt: float) -> void:
+	save_wait -= dt
+	if (step != saved_step or save_wait <= 0.0) and can_save():
+		saved_step = step
+		save_wait = Save.EVERY
+		Save.keep(self)
+
+func can_save() -> bool:
+	return not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0
+
+func from_fire() -> float:
+	return Vector2(player.position.x - world.fire.position.x, player.position.z - world.fire.position.z).length()
+
+## On Day 1 he stays near the camp: Tomas calls after him, and further out he turns back
+func _stay_near(dt: float) -> void:
+	call_wait -= dt
+	if busy or step >= MORNING or player.rolling > 0.0:
+		return
+	var far := from_fire()
+	if far < HOME and player.is_on_floor():
+		safe = player.position
+	elif far > TURN:
+		_turn_back()
+	elif far > CALL and call_wait <= 0.0:
+		call_wait = 7.0
+		if step == FIND_TOMAS:
+			_shout("Tomas", "Hello? Is someone there? I'm by the helicopter!")
+		else:
+			_shout("Tomas", CALLS[calls % CALLS.size()])
+			calls += 1
+
+## He stops, looks back towards the fire, and walks back while the screen is dark
+func _turn_back() -> void:
+	busy = true
+	player.held = true
+	hud.cutscene(true)
+	if speaking and saying[0] == "Tomas" and call_wait > 0.0:
+		speaking = false # what Tomas called need not be said again
+	_shout("Wren", "The helicopter's back there. I should look." if step == FIND_TOMAS else "No. I can't leave him out here.")
+	await _turn(world.fire.global_position + Vector3.UP, 1.8)
+	await get_tree().create_timer(1.2).timeout
+	await hud.fade(1.0, 1.0)
+	player.position = safe
+	player.velocity = Vector3.ZERO
+	await get_tree().create_timer(0.8).timeout
+	await _turn(world.fire.global_position + Vector3.UP, 0.05)
+	await hud.fade(0.0, 1.0)
+	_rise()
 
 func _go(to: int) -> void:
 	step = to
@@ -123,6 +191,8 @@ func _use_tomas() -> void:
 		_:
 			if step == TELL:
 				_tell()
+			elif step == MORNING:
+				say("Tomas", "Go easy. I'm not going anywhere.")
 			elif world.fire.heat <= 0.0:
 				say("Tomas", "Wren... the fire. I'm freezing.")
 			elif world.fire.fuel < 1.5 and step != SHARE and step != RADIO:
@@ -135,6 +205,8 @@ func _use_tomas() -> void:
 				say("Tomas", "The fuel line. Behind the engine, where the tail tore off.")
 			elif step == FETCH:
 				say("Tomas", "The ration bar. It'll be on the cabin floor somewhere.")
+			elif step == SLEEP:
+				say("Tomas", "Put some wood on, and lie down. Nobody's coming tonight.")
 			else:
 				say("Tomas", "I'm all right. Sit. Get warm.")
 
@@ -225,7 +297,7 @@ func _use_fire() -> void:
 ## Tomas watches the fire while Wren is near enough to hear him
 func _watch_fire() -> void:
 	var fire: Node3D = world.fire
-	if step < WARM or fire.catching or busy:
+	if step < WARM or step == MORNING or fire.catching or busy:
 		return
 	var state := 2 if fire.heat <= 0.0 else (1 if fire.fuel < 1.0 else 0)
 	if state > warned and not lines and not speaking and player.position.distance_to(fire.position) < 30.0:
@@ -236,12 +308,18 @@ func _watch_fire() -> void:
 
 ## Once they have sat by the fire for a while, Tomas thinks of the fuel, and later of food
 func _rest(dt: float) -> void:
-	if not step in [WARM, HUNGRY] or busy or lines or speaking or world.fire.heat < 0.5 or player.position.distance_to(tomas.position) > 9.0:
+	if not step in [WARM, HUNGRY, NIGHT] or busy or lines or speaking or world.fire.heat < 0.5 or player.position.distance_to(tomas.position) > 9.0:
 		return
 	rested += dt
+	world.evening.resting = step == NIGHT # the story is over: only the dark is missing (docs/survival.md)
 	if rested < REST:
 		return
+	if step == NIGHT and (not world.evening.after_dark.visible or _in_the_way(world.evening.after_dark.global_position)):
+		return # it is not dark enough yet, or the wreck is between him and the light
 	rested = 0.0
+	if step == NIGHT:
+		_see_light()
+		return
 	if step == WARM:
 		say("Tomas", "There might be fuel left in the line. A little of that and wet wood would burn.")
 		say("Tomas", "Look behind the engine, where the tail tore off.")
@@ -312,13 +390,19 @@ func _tell() -> void:
 	say("Tomas", "I've got a radio in my coat. It's been static all day. Sit down, we'll try again.")
 	_go(RADIO)
 
+func put_radio() -> void:
+	radio = preload("res://scripts/hand_radio.gd").new()
+	add_child(radio)
+	radio.position = world.at(2.42, 0.98, 0.0)
+	radio.rotation = Vector3(-0.12, atan2(SEAT.x - 2.42, SEAT.y - 0.98), 0.04)
+
+func lay_bed() -> void:
+	bed = preload("res://scripts/blanket.gd").new(world, BED, 0.35)
+	add_child(bed)
+
 ## Tomas calls for help. He knows the kind voice that answers: it is the man who paid him (docs/story.md).
 func _call() -> void:
-	await _sit(func() -> void:
-		radio = preload("res://scripts/hand_radio.gd").new()
-		add_child(radio)
-		radio.position = world.at(2.42, 0.98, 0.0)
-		radio.rotation = Vector3(-0.12, atan2(SEAT.x - 2.42, SEAT.y - 0.98), 0.04))
+	await _sit(put_radio)
 	var face: Vector3 = tomas.global_position + Vector3.UP * 0.74
 	var set_at: Vector3 = radio.global_position + Vector3.UP * 0.13
 	var wide: float = player.cam.fov
@@ -362,6 +446,106 @@ func _call() -> void:
 	tomas.gaze = Vector3.ZERO
 	_rise()
 	_go(HUNGRY)
+
+## Whether something close by hides this from him
+func _in_the_way(at: Vector3) -> bool:
+	var eye: Vector3 = player.cam.global_position
+	var q := PhysicsRayQueryParameters3D.create(eye, eye + (at - eye).normalized() * 60.0)
+	q.exclude = [player.get_rid()]
+	return not player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+## Something blinks across the lake. Tomas wants him to leave it, and Wren wonders whether it is Ines.
+func _see_light() -> void:
+	busy = true
+	player.held = true
+	hud.cutscene(true)
+	world.wood.aside = true
+	var light: Node3D = world.evening.after_dark
+	var wide: float = player.cam.fov
+	light.clock = light.round_trip - 1.5 # it starts to blink as the view arrives
+	await _turn(light.global_position, 2.2, 15.0)
+	await get_tree().create_timer(1.2).timeout
+	lay_bed()
+	say("Wren", "There's a light. Across the lake.")
+	await _said()
+	await get_tree().create_timer(0.8).timeout
+	say("Tomas", "...Leave it alone.")
+	say("Wren", "Somebody's out there, Tomas.")
+	say("Tomas", "Leave it alone.")
+	await _said()
+	await _turn(world.fire.global_position + Vector3.UP * 0.5, 2.0, wide)
+	ration.hold(ration.PHOTO)
+	await get_tree().create_timer(4.6).timeout
+	say("Wren", "Is that you?")
+	await _said()
+	await ration.lower()
+	_rise()
+	_go(SLEEP)
+
+## How many more branches the fire needs before he can sleep. The half is for what burns while he walks to the blanket.
+func _wood_missing() -> int:
+	return maxi(0, ceili(TO_SLEEP - 0.5 - world.fire.fuel))
+
+func _bed_label() -> String:
+	if step != SLEEP:
+		return ""
+	var n := _wood_missing()
+	return "Sleep" if n == 0 else "The fire needs %d more %s before you can sleep" % [n, "branch" if n == 1 else "branches"]
+
+func _use_bed() -> void:
+	if world.fire.heat <= 0.12 or _wood_missing() > 0:
+		say("Wren", "Not yet. That fire won't last the night.")
+	else:
+		_sleep()
+
+## He lies down by the fire, and wakes on the morning of Day 2
+func _sleep() -> void:
+	busy = true
+	player.held = true
+	hud.cutscene(true)
+	var flames: Vector3 = world.fire.global_position
+	await hud.fade(1.0, 1.0)
+	world.wood.aside = true
+	player.position = world.at(BED.x + 0.55, BED.y + 0.2, 0.03)
+	player.velocity = Vector3.ZERO
+	player._crouch(true)
+	player.lying = 0.34
+	await get_tree().create_timer(1.6).timeout
+	await _turn(flames + Vector3.UP * 0.35, 0.05)
+	await hud.fade(0.0, 1.6)
+	say("Wren", "What if it's her?")
+	await _said()
+	await get_tree().create_timer(1.2).timeout
+	say("Tomas", "...Get some sleep.")
+	snow = preload("res://scripts/snowfall.gd").new(world, player.position)
+	add_child(snow)
+	await _said()
+	await get_tree().create_timer(2.0).timeout
+	_turn(flames + Vector3.UP * 1.5, 4.0) # up to where it comes from, with the fire still in view
+	await get_tree().create_timer(1.6).timeout
+	say("Wren", "It's snowing.")
+	await _said()
+	say("Tomas", "Just a little. It'll all be white by morning.")
+	await _said()
+	_turn(flames + Vector3.UP * 3.0, 6.0)
+	await get_tree().create_timer(1.8).timeout
+	await hud.fade(1.0, 3.8)
+	snow.queue_free() # it has stopped by morning
+	world.evening.dawn()
+	world.fire.burn_to(0.5)
+	cold.warmth = 0.7
+	hud.aim("Day 2")
+	await get_tree().create_timer(4.0).timeout
+	player.cam.rotation.x = -0.05
+	_turn(world.at(40.0, -60.0, 6.0), 6.0)
+	await hud.fade(0.0, 4.5)
+	await get_tree().create_timer(1.6).timeout
+	player.lying = 0.0
+	await get_tree().create_timer(1.0).timeout
+	_rise()
+	_go(MORNING)
+	say("Wren", "...Everything's white.")
+	say("Tomas", "Pretty, isn't it? That's what cold looks like.")
 
 func _take_ration() -> void:
 	ration.bar.visible = false
@@ -444,6 +628,7 @@ func _share() -> void:
 func _die() -> void:
 	busy = true
 	over = true
+	Save.restart_day()
 	player.held = true
 	lines.clear()
 	line_left = 0.0
@@ -494,11 +679,13 @@ func _light_fire() -> void:
 	world.evening.hold = world.evening.DUSK # and waits there until they have called for help
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E and focus and not busy:
+	if Settings.hit(e, "use") and focus and not busy:
 		focus.act.call()
 
 func _process(dt: float) -> void:
 	_burns(dt)
+	_stay_near(dt)
+	_keep(dt)
 	_speak(dt)
 	_watch_fire()
 	_rest(dt)
@@ -514,7 +701,7 @@ func _process(dt: float) -> void:
 		if to.length() < t.get("reach", REACH) and facing > best and t.label.call():
 			best = facing
 			focus = t
-	hud.ask(focus.label.call() if focus and not busy else "")
+	hud.ask(focus.label.call() if focus and not busy else "", not focus.has("can") or focus.can.call())
 
 func _speak(dt: float) -> void:
 	line_left -= dt

@@ -3,14 +3,15 @@ extends Node
 ## The story moves the sun, not a clock (docs/survival.md): it slows down as it nears `hold`, almost stops
 ## there, and goes on when the story raises `hold`.
 
-const MINUTES := 12.0 # from the start to full night, if nothing holds the sun back
-const AFTERNOON := 0.0
+const MINUTES := 12.0 # the sun's whole way, from 0 to 1. Day 1 starts part of the way along it
+const AFTERNOON := 0.30 # where Day 1 starts: late enough that night has come when its story is over
 const GOLD := 0.40
 const SUNSET := 0.56
 const DUSK := 0.72
 const NIGHT := 1.0
 const MARKS := [AFTERNOON, GOLD, SUNSET, DUSK, NIGHT]
 const SLOWING := 0.08 # how long before `hold` the sun begins to slow down
+const HURRY := 5.0 # how much faster it gets dark while he rests by the fire with nothing left to do
 const CREEP := 0.01 # the speed it never drops below, until it reaches `hold`
 
 # The sun slides right as it sinks, into the lowest gap in the ridge as seen from the wreck, 6 degrees up.
@@ -38,6 +39,7 @@ const COLOURS := [
 
 var now := AFTERNOON
 var hold := NIGHT
+var resting := false # set by the story for one frame at a time
 var skip_to := -1.0 # while this is set, the evening runs quickly up to it
 var env: Environment
 var lamp: DirectionalLight3D # the sun, and after dark the moon
@@ -45,8 +47,13 @@ var sky: ShaderMaterial
 var grounds: Array[ShaderMaterial] # what catches the last light on the peaks
 var after_dark: Node3D # the light across the lake
 var shown := -1.0
+var morning := false # the same low sun, but from the other side, and frost on everything
+var frosted: Array[ShaderMaterial] = []
 
 func _process(dt: float) -> void:
+	if resting:
+		dt *= HURRY
+	resting = false
 	if skip_to >= 0.0:
 		now = move_toward(now, skip_to, dt * 0.05)
 		if now == skip_to:
@@ -57,6 +64,13 @@ func _process(dt: float) -> void:
 	if absf(now - shown) > 0.0003 or (now != shown and (now == hold or skip_to < 0.0 and now == NIGHT)):
 		show_at(now)
 
+## The sun is up on a new, clear day. It stays where it is: the later days are not built yet.
+func dawn() -> void:
+	morning = true
+	skip_to = -1.0
+	hold = GOLD
+	show_at(GOLD)
+
 ## Runs on to the next mark. After the night it starts again at the afternoon.
 func skip() -> void:
 	for m: float in MARKS:
@@ -64,6 +78,7 @@ func skip() -> void:
 			skip_to = m
 			return
 	skip_to = -1.0
+	morning = false
 	show_at(AFTERNOON)
 
 func height() -> float:
@@ -72,7 +87,7 @@ func height() -> float:
 func sun_at() -> Vector3:
 	var up := deg_to_rad(height())
 	var round_to := deg_to_rad(lerpf(FROM, TO, now))
-	return Vector3(cos(round_to) * cos(up), sin(up), sin(round_to) * cos(up))
+	return Vector3(cos(round_to) * cos(up) * (-1.0 if morning else 1.0), sin(up), sin(round_to) * cos(up))
 
 func show_at(t: float) -> void:
 	now = t
@@ -121,6 +136,8 @@ func show_at(t: float) -> void:
 		m.set_shader_parameter("last_dir", sun)
 		m.set_shader_parameter("shade_line", remap(up, 8.0, -4.0, 40.0, 560.0))
 	grounds[0].set_shader_parameter("frost", v.frost)
+	for m in frosted:
+		m.set_shader_parameter("hoar", 1.0 if morning else 0.0)
 
 	sky.set_shader_parameter("sun_dir", sun)
 	sky.set_shader_parameter("moon_dir", moonlight.z)
