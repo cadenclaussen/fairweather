@@ -22,7 +22,10 @@ Chosen by Claude while building, not discussed. The user has not heard it yet.
 | Day 1 | The kit, bandages torn in the dark, branches, the fire catching, the fuel line, the radio, the ration bar, the photo, the blanket |
 | Day 2 | The wire, setting the snare, the hare struggling, cooking, eating |
 | The lake and the camp | The ice groans, then cracks, then breaks. Under water everything is dull. No birds near the lake. The canvas of the tent moves in the wind |
-| The knife | Drawn, the sleeve as he slashes, a cut, and a growl before the lunge. Only in the practice scene so far |
+| Sliding on the ice | A scrape with each push, and a long soft one that follows his speed. No steps |
+| The knife | Drawn, the sleeve as he slashes, a cut, and a growl before the lunge |
+| The wolves | A howl close by, and another from the other side. A yelp when one is cut, a snarl and torn cloth when one bites |
+| The men | One rifle shot, with the mountains sending it back |
 | The kill | The wind falls still. The knife is drawn, one short soft stroke like leather, and the legs beating the leaves more and more weakly. No drops: they sounded weird (user, 2026-12-25). No squelching, to match the picture: not gory, not peaceful |
 | Menus | Only the paper map unfolding |
 

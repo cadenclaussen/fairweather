@@ -628,12 +628,55 @@
 - **Solution**: `knife.gd`, `foe.gd` and the practice scene (see `CLAUDE.md`). Checked with `knife_check.gd`, and every move filmed frame by frame.
 
 ### 54. Day 2, second half: the race back, the wolves and Tomas
-- **Status**: TASK (after 52 and 53)
+- **Status**: COMPLETED
 - **Type**: Feature
-- **Requested**: The rest of Day 2 in `story.md`, beats 9 to 11, split off from task 52 with the user's agreement. "a real fight is fine as well, but if you reach the fire, then the wolves run off"
+- **Requested**: The rest of Day 2 in `story.md`, beats 9 to 11, split off from task 52 with the user's agreement. "a real fight is fine as well, but if you reach the fire, then the wolves run off". Then: "the wolves are next right, can you build that?", and "yes" to the plan below (2026-12-24).
 - **Acceptance Criteria**:
-  - [ ] To be written with its plan
-- **Found already**: a free wolf with real fur and a skeleton, "Grey Wolf (Rigged and Animated)" by rhcreations (https://sketchfab.com/3d-models/56de4df672654ed599777d2980bf0f53, CC-BY 4.0, through Objaverse). It has one animation, so its moves have to be made in code, like the hare's. The wolves also need to go round trees: `foe.gd` does not yet.
+  - [x] After the binoculars the men walk back along the flags. If they see Wren there is a shot, and he starts again at the camp
+  - [x] He crosses the clear ice as the light goes: no running, and he has to keep moving
+  - [x] Between the shore and the fire: a howl close by, eyes between the trees, then two wolves. One holds his eyes while the other circles
+  - [x] He can fight or back away to the fire. Running with his back turned brings them in sooner. Three good cuts drive one off, and it limps away. At the firelight the rest run
+  - [x] The wolves look real up close: stalking, growling, lunging, biting, limping. They go round trees
+  - [x] Tomas is bruised but alive and the fire nearly out. Wren feeds it, they talk, he holds up the scarf, and Day 2 ends
+  - [x] Losing to the wolves goes back to the shore just before the howl. Losing to the ice or the men goes back to the camp
+  - [x] It can be saved and continued, and all checks pass
+- **Failures**: The first free wolf looked like a cartoon up close (round blue eyes, human teeth), so another was used. In the first pictures the fight was too dark to read, the bruises were painted inside the eyelids, and the scarf hid Tomas's face.
+- **Solution**: `scripts/race.gd`, with `wolf.gd`, `foe.gd`, `men.gd`, `lake.gd`, `tomas.gd`, `show_scarf.gd` and `save.gd`. The wolf is "Fully Rigged IK/FK Wolf" by stephenmmichie (CC-BY 4.0), with fur, face and most moves made in code. Played by the new `race_check.gd` in seven parts, and looked at in pictures (`tools/race_shots.sh`). Two wolves close by cost about 4 pictures a second (44 to 40). Not yet played by the user, and Claude cannot hear the new sounds.
+
+### 60. The wolves are too hard, and their eyes too creepy
+- **Status**: COMPLETED
+- **Type**: Bug
+- **Requested**: "the wolves are way too hard, they track you down, outrun you, and are literally unkillable. their eyes are also a little bit too creepy, not the vibe i was going for, so let's fix that" (2026-12-24)
+- **Acceptance Criteria**:
+  - [x] They can be killed, also by someone who plays badly
+  - [x] He can outrun them, and they give up
+  - [x] Their eyes look like a wolf's and do not glow
+  - [x] The checks for the knife and the end of Day 2 pass
+- **Solution**: `foe.gd`, `knife.gd`, `wolf.gd`, `race.gd`. A cut only counted in full for about a quarter of a second in the lunge, and they growled out of the knife's reach. Now every cut that lands counts, three kill, and the second wolf runs when the first dies. They run 3.7 metres a second at most and he runs 4.2. A new part of `race_check.gd`, `clumsy`, turns slowly and clicks at random: it won four times out of four with 70 to 90% health left. Not yet played by the user.
+
+### 61. The wolves move weirdly from side to side
+- **Status**: COMPLETED
+- **Type**: Bug
+- **Requested**: "also the way that the wolves move side to side is really really weird" (2026-12-24)
+- **Acceptance Criteria**:
+  - [x] They walk the way their body points, and only the head watches him
+  - [x] They do not keep changing direction
+  - [x] The checks for the knife and the wolves pass
+- **Solution**: In `foe.gd` the body kept pointing at him while it slid sideways, and could change direction from one moment to the next. Now it steers like an animal: it turns first and walks forwards, and keeps its way round for at least 3.5 seconds. `knife_check.gd` measures it: 1641 steps in 20 seconds, none sideways, 3 turns. Looked at with `tools/race_shots.sh circle`.
+
+### 62. A shorter trek across the lake
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "i feel like the trek across the ice takes really really long, both ways, and we have to do it multiple times." Then, to Claude's ideas: "ok yeah lets do 1, 2, and 3, and use r to slide on ice, you are going to have to make an animation for that, and introduce the key somewhere that makes sense" (2026-12-24). 1: the walk through the woods is skipped with a fade. 2: he slides on white ice. 3: no crossing is played twice, each has one new thing (Days 3 and 4, in the plan only)
+- **Acceptance Criteria**:
+  - [x] After leaving Tomas he is at the edge of the ice, and after the binoculars at the edge on the camp's side
+  - [x] R slides on the ice, much faster than running, and never carries him onto thin ice
+  - [x] What is seen of him while he slides is animated, and looks right up close
+  - [x] The key is explained the first time he stands on the ice, and is in the settings
+  - [x] Both crossings of Day 2 are measured before and after
+  - [x] `story.md` says what each crossing on Days 3 and 4 is for
+  - [x] Saving works, and all checks pass
+- **Solution**: `to_ice()` in `crossing.gd` fades to the edge of the ice both ways. `_slide()` in `player.gd` is the slide: up to 9 m a second, and he stops by himself before thin ice and the shore, so thin ice is always walked (11 tries straight at it, no strain). `scripts/slide_body.gd` is what he sees: arms out for balance and legs that push in turn. The scrape is made from the snow recording. Measured by the scripted player: there 273 s to 132 s, back 322 s to 195 s. The thin stretch on the way back was also halved (114 to 56 m). All checks pass, also saving. Not judged by a person yet: how it feels and sounds.
 
 ### 52. Saving seems not to work
 - **Status**: IN_PROGRESS (made, waiting for the user to try it)

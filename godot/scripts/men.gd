@@ -26,6 +26,8 @@ var bind := {}
 var which := 0
 var lean := 0.0 # from 0 to 1: the second man goes down on his knees' bend
 var turn := 0.0 # of his head, to his left
+var walks := 0.0 # 1 when they walk, seen from far away (race.gd)
+var gait := 0.0 # how far they have walked, in metres
 var clock := 0.0
 var aims := Roll.new() # only for its arithmetic
 var gun := Node3D.new()
@@ -164,6 +166,10 @@ func _pose() -> void:
 	var low := 0.0
 	for i in 2:
 		var f: Vector3 = FEET[which][i]
+		var step := fposmod(gait / 1.42 + 0.5 * i, 1.0)
+		var up := sin(PI * clampf((step - 0.58) / 0.42, 0.0, 1.0)) * walks
+		var ahead := 0.41 - 0.82 * step / 0.58 if step < 0.58 else lerpf(-0.41, 0.41, smoothstep(0.58, 1.0, step))
+		f = f.lerp(Vector3((0.09 if i == 0 else -0.09), ahead, 0.08), walks)
 		var out := f.z * (1.0 if i == 0 else -1.0)
 		var way := Vector3(sin(out), 0, cos(out))
 		var heel := _ground(f.x - way.x * 0.06, f.y - way.z * 0.06)
@@ -174,11 +180,11 @@ func _pose() -> void:
 		var x := (across * 0.10 + Vector3.UP * tilt).normalized()
 		var y := z.cross(x).normalized()
 		var on := Vector3(f.x, lerpf(heel, toe, 0.27), f.y)
-		feet.append(Transform3D(Basis(y.cross(z), y, z), on + y * (aims._at("foot.L").y + SOLE)))
+		feet.append(Transform3D(Basis(y.cross(z), y, z), on + y * (aims._at("foot.L").y + SOLE) + Vector3.UP * 0.13 * up))
 		low += on.y / 2.0
 	# the hips, a little lower than when he stands to attention, and the back bent bit by bit
 	var hips := aims._at("spine05")
-	var shift := Vector3(sway, low + SOLE - 0.022 - 0.42 * down, lerpf(0.0, -0.10, down))
+	var shift := Vector3(sway, low + SOLE - 0.022 - 0.42 * down - walks * (0.045 + 0.02 * cos(gait / 1.42 * TAU * 2.0)), lerpf(0.0, -0.10, down))
 	var at := Transform3D(Basis.IDENTITY, shift) * _about(hips, Vector3.RIGHT, 0.20 * down)
 	var backs := {}
 	var m := at

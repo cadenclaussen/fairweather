@@ -47,6 +47,7 @@ var sky: ShaderMaterial
 var grounds: Array[ShaderMaterial] # what catches the last light on the peaks
 var after_dark: Node3D # the light across the lake
 var shown := -1.0
+var eyes := 1.0
 var morning := false # the same low sun, but from the other side, and frost on everything
 var frosted: Array[ShaderMaterial] = []
 var noon := 0.0 # on Day 2: how far the sun has gone from where it rises (0) to where it sets (1)
@@ -117,6 +118,12 @@ func sun_at() -> Vector3:
 		round_to = lerpf(3.0 * PI - round_to, round_to, noon)
 	return Vector3(cos(round_to) * cos(up), sin(up), sin(round_to) * cos(up))
 
+## His eyes get used to the dark: how much brighter he sees
+func see(k: float) -> void:
+	if k != eyes:
+		env.tonemap_exposure *= k / eyes
+		eyes = k
+
 func show_at(t: float) -> void:
 	now = t
 	shown = t
@@ -137,7 +144,7 @@ func show_at(t: float) -> void:
 	v.fog *= 1.0 - 0.3 * bright
 	env.ambient_light_sky_contribution = v.sky_share
 	env.ambient_light_energy = v.ambient
-	env.tonemap_exposure = v.exposure
+	env.tonemap_exposure = v.exposure * eyes
 	env.glow_bloom = v.bloom
 	env.fog_light_color = COLOURS[k][2].lerp(COLOURS[k + 1][2], f).lerp(Color("b9c8d6"), bright)
 	env.fog_light_energy = v.fog_light

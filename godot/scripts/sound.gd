@@ -14,8 +14,9 @@ const TAKES := {
 	"box": [1, -10.0, 0.0], "tear": [3, -8.0, 0.06], "wrapper": [3, -10.0, 0.06], "chew": [4, -14.0, 0.05], "paper": [2, -14.0, 0.05],
 	"click": [2, -12.0, 0.04], "metal": [3, -14.0, 0.06], "wire": [3, -10.0, 0.05], "knife": [2, -14.0, 0.03], "cut": [1, -10.0, 0.0],
 	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08],
-	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "climb": [1, -5.0, 0.0], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05]}
-const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle"]
+	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "climb": [1, -5.0, 0.0], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05],
+	"yelp": [3, -9.0, 0.06], "push": [4, -11.0, 0.06], "bite": [2, -5.0, 0.05], "shot": [1, 0.0, 0.0]}
+const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide"]
 const STILL := 60.0 # as quiet as nothing, in decibels
 const FAR_WOLF := Vector3(-160, 60, -260)
 
@@ -50,7 +51,7 @@ func _ready() -> void:
 		var s := load(DIR + n + ".ogg") as AudioStreamOggVorbis
 		s.loop = true
 		var p: Node
-		if n in ["wind", "leaves", "air"]:
+		if n in ["wind", "leaves", "air", "glide"]:
 			p = AudioStreamPlayer.new()
 			add_child(p)
 		else:
@@ -110,10 +111,10 @@ func later(seconds: float, n: String, at := Vector3.INF, louder := 0.0) -> void:
 	get_tree().create_timer(seconds, false).timeout.connect(play.bind(n, at, louder))
 
 ## Heard far off: from this direction, however far he has walked
-func _far(n: String, way: Vector3) -> void:
+func _far(n: String, way: Vector3, louder := 0.0) -> void:
 	var p := _place(40.0, 4000.0)
 	p.stream = takes[n][randi() % takes[n].size()]
-	p.volume_db = TAKES[n][1] + 6.0
+	p.volume_db = TAKES[n][1] + 6.0 + louder
 	p.pitch_scale = 1.0 + randf_range(-TAKES[n][2], TAKES[n][2])
 	p.attenuation_filter_cutoff_hz = 3500.0
 	world.add_child(p)
@@ -145,6 +146,7 @@ func _process(dt: float) -> void:
 	_level("air", 0.16 * (1.0 - night * 0.6) * calm, dt)
 	_burn(dt)
 	_walk()
+	_glide(dt)
 	_far_off(dt, night, snowing)
 	_hare()
 	var on: bool = d != null and is_instance_valid(d.radio) and d.step == d.RADIO
@@ -162,6 +164,15 @@ func _burn(dt: float) -> void:
 	_level("crackle", 0.60 * smoothstep(0.0, 0.6, heat), dt, 4.0)
 	var cooking: bool = d != null and d.two and d.two.snare and not d.two.snare.meat.is_empty()
 	_level("sizzle", 0.30 if cooking else 0.0, dt, 2.0)
+
+func _glide(dt: float) -> void:
+	var p: CharacterBody3D = world.player
+	if not p.pushes.is_connected(_push):
+		p.pushes.connect(_push)
+	_level("glide", 0.5 * smoothstep(1.0, 9.0, p.glide) if p.sliding else 0.0, dt, 6.0)
+
+func _push() -> void:
+	play("push")
 
 ## A step for each time the view dips
 func _walk() -> void:

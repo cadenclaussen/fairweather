@@ -92,25 +92,26 @@ As built in Godot: the ration bar and the first snare. The numbers are Claude's:
 
 - **Ice:** strain builds over the deep middle, quickly when running. It groans, then cracks, then breaks. Going through costs health, soaks you and leaves almost no warmth.
   In Godot (suggested by Claude, agreed by the user, 2026-12-24; built in `scripts/lake.gd` and `scripts/crossing.gd`): he survives the first fall, drags himself out soaked and freezing, and has to turn back or hurry on. A second fall kills him. White ice always holds. On the clearest ice he has about 19 seconds standing still, 7 walking and 2 running. Soaked, he has about 3 minutes unless he gets to Tomas's fire or the warm ashes in the camp (Claude's numbers).
+- **Sliding:** on white ice he slides while R is held (user, 2026-12-24). In Godot (`scripts/player.gd`, Claude's numbers): up to 9 m a second, where running is 4.2. He goes the way he looks, turns slowly, and glides on a little when R is let go. Back brakes harder. He stops by himself before thin ice and the shore, so thin ice is always walked. The key is explained the first time he stands on the ice.
 - **Slopes:** past a slope of 1.25 (about 51 degrees) you slip, and a fast slide hurts when it ends.
 - **Falls:** landing hard hurts.
-- **Wolves:** two, at night, once Tomas is treated. They keep away from fire, stop while you look at them and close in when you look away. A bite costs 15 health, then that wolf backs off for 9 seconds. In Godot they can be fought with the knife, and run off when he reaches the fire (user, 2026-12-24; not built).
+- **Wolves:** two, at night, once Tomas is treated. They keep away from fire, stop while you look at them and close in when you look away. A bite costs 15 health, then that wolf backs off for 9 seconds. In Godot they can be fought with the knife, and run off when he reaches the fire (user, 2026-12-24). Built for Day 2 in `scripts/race.gd`: a bite costs 10% health. The user found them far too hard: they tracked him down, outran him and could not be killed (2026-12-24). So now every cut that lands counts and stops the attack, three kill a wolf, and the other one then runs off. They are slower than he is when he runs, and give up when he has left them behind (Claude's numbers). Their eyes do not glow: that was too creepy (user, 2026-12-24).
 - **The knife:** left click slashes. Fighting should be interesting without being the whole focus of the game (user, 2026-12-24). See "Fighting".
 
 ## Fighting (proposed by Claude, agreed by the user, 2026-12-24)
 
-The knife is built, and can be tried in a practice scene against a stand-in made of sacking. In the story he has it from the moment the hare is dead, and left click uses it from then on (user, 2026-12-24). The game says once which button it is. If he is carrying the hare, he hangs it on his belt first. There is nothing to fight yet: that comes with the wolves.
+The knife is built, and can be tried in a practice scene against a wolf. In the story he has it from the moment the hare is dead, and left click uses it from then on (user, 2026-12-24). The game says once which button it is. If he is carrying the hare, he hangs it on his belt first. The wolves at the end of Day 2 are the first fight.
 
 One good cut beats five wild ones. Fights are rare and short, and are won by watching.
 
 - **Slash (left click):** a quick cut, always from his right to his left. It used to alternate sides, but the user did not like the swing back (2026-12-24). After a miss he is open for a moment.
-- **Timing:** a wolf drops low and growls before it lunges. A cut during the lunge hurts it and turns it away. Too early, and it bites.
+- **Timing:** a wolf drops low and growls before it lunges. A cut that reaches it stops it, before, during or after the lunge. Too early, from too far away, misses, and it bites.
 - **Dodge:** the roll. Rolling past a lunge leaves its side open for a deeper cut.
 - **Tiredness:** wild swinging makes each cut slower and weaker, heard in his breathing.
 - **Cold:** shivering slows his hands.
 - **Two wolves:** they hold back while he looks at them, so one keeps his eyes while the other circles behind.
 - **Full hands:** slashing drops the branches he carries.
-- **No health bars for enemies:** a hurt wolf limps, bleeds and backs off.
+- **No health bars for enemies:** a hurt wolf limps, bleeds and backs off, and the third cut kills it.
 - **Later:** the same moves against one wolf in the whiteout of Day 4, and quiet attacks from behind in the fog of Day 5.
 
 As built (Claude's numbers, to be changed once the user has tried it):

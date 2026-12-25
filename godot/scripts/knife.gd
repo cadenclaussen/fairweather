@@ -36,8 +36,8 @@ const DEEP_LANDS := 0.235
 const LIVE := 0.10 # seconds the edge can still catch something that comes in
 const BACK := 0.26 # seconds to be ready again after a hit, and after a miss
 const OPEN := 0.52
-const REACH := 2.0 # metres from his eyes to the middle of what he hits, and further if it is flying at him
-const FLYING := 2.7
+const REACH := 2.4 # metres from his eyes to the middle of what he hits, and further if it is flying at him
+const FLYING := 3.1
 const WIDE := 0.70 # how far to the side, in radians
 const SHEATHE := 7.0 # seconds without a foe or a click until he puts it away
 var world: Node3D

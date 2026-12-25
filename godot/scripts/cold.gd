@@ -30,6 +30,7 @@ var singed := 0.0
 var touched := 0.0 # how hot the flames were that he was last in
 var burnt := false # the fire hurt him last, not the cold
 var paused := false # during cutscenes
+var ease := 1.0 # less while he runs for his life (race.gd)
 var wet := 0.0 # 1 when he has just climbed out of the lake. It only dries by a fire.
 var ashes := Vector3.INF # the lookouts' fire: only warm ashes, but he can dry himself there
 var say := Callable()
@@ -92,7 +93,7 @@ func _process(dt: float) -> void:
 		health = minf(1.0, health + gain)
 		var near := by_fire()
 		wet = maxf(0.0, wet - near * dt / DRY)
-		warmth = clampf(warmth + dt * (near / THAW - (chill() + wet / WET) * (1.0 - near)), 0.0, 1.0)
+		warmth = clampf(warmth + dt * (near / THAW - (chill() * ease + wet / WET) * (1.0 - near)), 0.0, 1.0)
 		if warmth <= 0.0:
 			health = maxf(0.0, health - dt / DYING)
 			burnt = burning > 0.0

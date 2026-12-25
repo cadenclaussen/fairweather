@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays Day 2 from leaving to the binoculars without a window, in parts that can run at the same time:
 ##   Godot --headless --path godot --fixed-fps 30 -s scripts/crossing_check.gd -- walk    all the way over the white ice
 ##   ... -- camp    everything in the camp, and the end       ... -- ice    falling through, and dying
+##   ... -- slide   sliding (R), and not onto thin ice
 ##   ... -- saves   saving and loading at every step
 const Save := preload("res://scripts/save.gd")
 var failures := 0
@@ -132,6 +133,96 @@ func _run() -> void:
 	print("failures: ", failures)
 	quit(failures)
 
+## Slides (R) along these points where the ice is white, and runs on land. Over thin ice he walks. Gives the seconds it took.
+func _slide_along(path: Array) -> float:
+	var i := 0
+	var n := 0
+	var still := 0
+	while i < path.size() - 1 and not d.over and n < 60 * 400:
+		var free: bool = not d.busy
+		var here := _flat()
+		while i < path.size() - 1 and here.distance_to(path[i]) < (7.0 if w.player.sliding else 2.0):
+			i += 1
+		var ice: bool = w.lake.is_ice(w.player.position)
+		var thin: bool = ice and w.lake.thin(here.x, here.y) > w.lake.WHITE
+		if free:
+			_look(_ground(path[i], 1.66))
+			n += 1
+		_key(KEY_R, free and ice)
+		_key(KEY_W, free)
+		_key(KEY_SHIFT, free and not thin)
+		still = still + 1 if free and w.player.velocity.length() < 0.2 else 0
+		if still > 240:
+			print("stuck at ", w.player.position, " on the way to ", path[i])
+			break
+		await physics_frame
+	for k: Key in [KEY_R, KEY_W, KEY_SHIFT]:
+		_key(k, false)
+	return n / 60.0
+
+func _slide() -> void:
+	await _start(1)
+	d.crossing.begin()
+	d.step = d.ICE
+	w.evening.midday(0.1)
+	d.crossing.seen = {"fish": true}
+	w.player.position = _ground(Vector2(-58, -236), 0.05)
+	_look(_ground(Vector2(-54, -300), 1.6))
+	for i in 30 * 14:
+		await process_frame
+		if d.hud.goal.text.contains("Slide"):
+			break
+	_expect(d.hud.goal.text == "Hold R   Slide on white ice", "standing on the ice he learns the key (%s)" % d.hud.goal.text)
+	var from := _flat()
+	var top := 0.0
+	var arms := false
+	_key(KEY_R, true)
+	for i in 60 * 5:
+		await physics_frame
+		top = maxf(top, w.player.velocity.length())
+		arms = arms or w.player.slider.hands[0].is_visible_in_tree()
+	_key(KEY_R, false)
+	_expect(top > 7.5 and top < 9.1 and from.distance_to(_flat()) > 25.0, "in 5 s he slides %.0f m, at %.1f m a second at most" % [from.distance_to(_flat()), top])
+	_expect(arms and w.sound.heard.has("push") and d.crossing.seen.has("slid"), "his arms are seen, and it is heard")
+	for i in 60 * 5:
+		await physics_frame
+	_expect(not w.player.sliding and not w.player.slider.visible and w.player.velocity.length() < 0.1, "he glides to a stop, and the arms are gone")
+	# straight at the thin middle, from many sides
+	var worst := 0.0
+	var out := 0
+	var far := 0.0
+	for k in 12:
+		var a := k * TAU / 12.0
+		var mid := Vector2(-10, -520)
+		var p := mid
+		while w.lake.thin(p.x, p.y) > w.lake.WHITE - 0.1 and p.distance_to(mid) < 200.0:
+			p += Vector2.from_angle(a) * 2.0
+		p += Vector2.from_angle(a) * 24.0
+		if w.lake.thin(p.x, p.y) > w.lake.WHITE or w.height(p.x, p.y) > -1.0:
+			continue
+		w.player.position = _ground(p, 0.05)
+		w.player.velocity = Vector3.ZERO
+		w.lake.strain = 0.0
+		_look(_ground(mid, 1.66))
+		await physics_frame
+		await physics_frame
+		_key(KEY_R, true)
+		for i in 60 * 7:
+			await physics_frame
+			worst = maxf(worst, w.lake.strain)
+		_key(KEY_R, false)
+		out += 1
+		far = maxf(far, p.distance_to(_flat()))
+	print("      %d times straight at the thin ice, %.0f m at most, strain %.2f" % [out, far, worst])
+	_expect(out >= 4 and worst < 0.05 and far > 8.0, "he stops by himself before the thin ice")
+	# not on land, and not in a scene
+	w.player.position = w.at(3.4, 6.0, 0.05)
+	_key(KEY_R, true)
+	for i in 40:
+		await physics_frame
+	_expect(not w.player.sliding, "on land R does nothing")
+	_key(KEY_R, false)
+
 func _walk() -> void:
 	await _start(1)
 	_expect(d.places.goal() != null, "the strip leads to Tomas")
@@ -140,7 +231,8 @@ func _walk() -> void:
 	var took := await _listen()
 	_expect(d.step == d.ICE and _free(), "Tomas gives in after %.0f s" % took)
 	_expect(not d.bed.visible and w.evening.height() > 18.0, "the blanket is hidden, and the sun is high (%.0f)" % w.evening.height())
-	var path := _way(Vector2(6.0, 9.0), Vector2(322, -830))
+	_expect(_flat().distance_to(d.crossing.SHORE) < 3.0, "he stands at the edge of the ice")
+	var path := _way(_flat(), Vector2(322, -830))
 	var on_ice := path.filter(func(p: Vector2) -> bool: return w.lake.is_ice(_ground(p))).size()
 	_expect(on_ice > 150, "there is a way to the camp over the white ice (%d m, %d of them on it)" % [path.size() * 2, on_ice * 2])
 	var straight := 0
@@ -149,10 +241,9 @@ func _walk() -> void:
 		straight += 1 if w.lake.is_ice(_ground(p)) and w.lake.thin(p.x, p.y) > 0.5 else 0
 	_expect(straight > 20, "and thin ice in the straight way (%d of 200 points)" % straight)
 	w.lake.broke.connect(func() -> void: print("it broke at ", w.player.position))
-	w.player.position = w.at(6.0, 9.0, 0.05)
-	var frames := Engine.get_process_frames()
-	var ok := await _go(path, 1.6)
-	_expect(ok and d.crossing.falls == 0, "he runs all the way, and the ice holds (%.0f s)" % ((Engine.get_process_frames() - frames) / 30.0))
+	var took_all := await _slide_along(path)
+	var ok := _flat().distance_to(path[-1]) < 8.0
+	_expect(ok and d.crossing.falls == 0, "he slides all the way, and the ice holds (%.0f s; before, running from the wreck, 273)" % took_all)
 	_expect(d.crossing.seen.has("fish") and d.step >= d.TENT, "halfway he misses the fish and sees the tent (step %d)" % d.step)
 	await _listen()
 	_expect(ok and d.step == d.CAMP and _free(), "he climbs to the camp")
@@ -207,7 +298,8 @@ func _camp() -> void:
 		await process_frame
 	_expect(d.crossing.men.size() == 2 and d.hud.rings.visible and not w.player.cam.current, "two men stand at the wreck")
 	await _listen()
-	_expect(_free() and not d.hud.rings.visible and d.crossing.men.is_empty() and w.sound.hush == 0.0, "after the end the player is free")
+	_expect(_free() and not d.hud.rings.visible and d.crossing.men.is_empty() and w.sound.hush == 0.0, "afterwards the player is free")
+	_expect(d.step == d.RACE and d.race.men.size() == 2, "and the men are walking back (race_check.gd goes on from here)")
 
 func _ice() -> void:
 	await _start(1)

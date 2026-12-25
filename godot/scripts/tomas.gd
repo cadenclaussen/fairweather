@@ -10,6 +10,7 @@ const Arms := preload("res://scripts/arms.gd")
 const FOREARM := Vector3(0.62, 0.62, 0.48)
 const HAND := Vector3(0.85, 0.05, 0.50)
 const STICK := Vector3(-0.32, 0.85, 0.42)
+var beaten := false
 var before := {} # his right hand as it lies on his knee
 var skel: Skeleton3D
 var faces: Array[MeshInstance3D] = []
@@ -21,6 +22,10 @@ var look := Vector3.ZERO
 var fire := Vector3.ZERO
 var player: Node3D
 var talking := false
+# where on the skin's picture, how wide there, what it does to the colour, and how much
+const BRUISES := [[Vector2(0.848, 0.560), Vector2(0.034, 0.042), Color(0.30, 0.17, 0.30), 0.92],
+	[Vector2(0.872, 0.592), Vector2(0.036, 0.040), Color(0.50, 0.28, 0.36), 0.8],
+	[Vector2(0.915, 0.543), Vector2(0.016, 0.007), Color(0.35, 0.05, 0.05), 0.95]]
 var gaze := Vector3.ZERO # in a scene: where he looks, whatever else is near
 var mouth := 0.0
 var feeling := WORN
@@ -48,6 +53,38 @@ func set_treated(on: bool) -> void:
 	for c: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
 		if c.name.begins_with("stick") or c.name.begins_with("wrap"):
 			c.visible = on
+
+## The lookouts have hit him: a bruise round one eye, and a split lip
+func beat() -> void:
+	if beaten:
+		return
+	beaten = true
+	for c: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
+		if not c.name.begins_with("face"):
+			continue
+		var m := c.material_override as BaseMaterial3D
+		var skin := m.albedo_texture.get_image()
+		if skin.is_compressed():
+			skin.decompress()
+		skin.clear_mipmaps()
+		for b: Array in BRUISES:
+			_stain(skin, b[0], b[1], b[2], b[3])
+		skin.generate_mipmaps()
+		m.albedo_texture = ImageTexture.create_from_image(skin)
+
+func _stain(on: Image, uv: Vector2, wide: Vector2, colour: Color, much: float) -> void:
+	var size := Vector2(on.get_size())
+	var mid := uv * size
+	var r := wide * size
+	var rough := FastNoiseLite.new()
+	rough.frequency = 3.0 / r.x
+	for y in range(maxi(0, int(mid.y - r.y)), mini(int(size.y), int(mid.y + r.y))):
+		for x in range(maxi(0, int(mid.x - r.x)), mini(int(size.x), int(mid.x + r.x))):
+			var far := ((Vector2(x, y) - mid) / r).length() + rough.get_noise_2d(x, y) * 0.35
+			var k := smoothstep(1.0, 0.25, far) * much
+			if k > 0.0:
+				var c := on.get_pixel(x, y)
+				on.set_pixel(x, y, c.lerp(Color(c.r * colour.r, c.g * colour.g, c.b * colour.b, c.a), k))
 
 ## Changes slowly to another expression: WORN or SHOCKED
 func feel(what: Dictionary) -> void:

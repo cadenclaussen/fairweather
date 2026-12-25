@@ -1,9 +1,11 @@
 """Makes every sound of the game (godot/assets/sound/*.ogg) from the recordings listed in godot/assets/CREDITS.md.
-   python make.py <folder with the recordings>      needs numpy, soundfile and av
+   python make.py <folder with the recordings> [names]      needs numpy, soundfile and av
+With names (shot,yelp) only the sounds that begin like that are written.
 What has no recording is built here from noise. The same recordings always give the same files."""
 import sys, os, glob, zlib
 import numpy as np, soundfile as sf, av
 RAW = sys.argv[1]
+ONLY = tuple(sys.argv[2].split(',')) if len(sys.argv) > 2 else ('',)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/sound/')
 R = 44100
 rng = np.random.default_rng(3)
@@ -52,6 +54,7 @@ def seam(x, t):
     """laps the end over the beginning, so that it can go round for ever"""
     k = n(t); u = np.linspace(0, 1, k); y = x[:-k].copy(); y[:k] = y[:k] * np.sqrt(u) + x[-k:] * np.sqrt(1 - u); return y
 def save(name, x, peak=.8, loud=None):
+    if not name.startswith(ONLY): return
     x = np.asarray(x, float); x = x - x.mean()
     if loud is not None: # loops are matched by how loud they are, not by their highest point
         x *= 10 ** (loud / 20) / np.sqrt((x ** 2).mean()); x = np.where(np.abs(x) > .4, np.sign(x) * (.4 + .25 * np.tanh((np.abs(x) - .4) / .25)), x)
@@ -210,9 +213,26 @@ def ice_break(i): # it gives way piece by piece, and then the water
 def under(i): t = 4.; x = band(noise(t, .9), 35, 260, .4) * slow(t, 1.6, .5, 1); x /= np.abs(x).max(); y = band(pitch(cut(BATH, 6.5, 1.6, .3), .32), 40, 420); put(x, y / np.abs(y).max(), .1, .8); return x[:n(t)] * env(t, .05, 1.6)
 def climb(i): x = np.zeros(n(3.4)); y = pitch(cut(BATH, 25.1, 1.3, .4), .62); put(x, band(y, 80, 6000) / np.abs(y).max(), 0); y = pitch(cut(BATH, 34.9, 1.1, .4), .7); put(x, band(y, 80, 6000) / np.abs(y).max(), 1.5, .6); return x
 def canvas(i): y = band(pitch(cloth(i), .48), 60, 2600); return y * env(len(y) / R, .06, .25)
+# sliding over ice in boots: a real walk in crisp snow with its crunch evened out, as one long scrape
+SNOW = 'Crunchy Snow'
+def push(i):
+    a = [5.6, 10.6, 14.5, 7.2][i]; t = .42; x = band(pitch(even(rec(SNOW)[n(a):n(a + 1.2)], 1.0), 1.25), 260, 3600)[:n(t)]; u = np.linspace(0, 1, len(x)); return x * np.sin(np.pi * u ** .6) ** 1.4
+takes('push', 4, push, peak=.6)
+fresh('glide'); x = band(pitch(even(rec(SNOW)[n(4.0):n(16.5)], 1.0), .8), 180, 1900); w = np.hanning(n(.25)); x = x / np.sqrt(np.maximum(np.convolve(x ** 2, w / w.sum(), 'same'), 1e-9)); x = x * slow(len(x) / R, 3, .75, 1)[:len(x)]; loop('glide', x, -26, 1.5)
 takes('groan', 4, groan); takes('ice_crack', 4, ice_crack); takes('ice_break', 1, ice_break); takes('under', 1, under); takes('climb', 1, climb); takes('canvas', 4, canvas)
 # ---------- the wolves
 DOG = ['Dogs growls s005', 'Dogs growls s007'] # real growls, a little lower: a wolf is bigger
 def growl(i): x = pitch(cut(DOG[[0, 1, 0][i]], [.05, .1, 1.1][i], [1.05, 1.1, 1.1][i], .3), [.80, .84, .76][i]); return band(x, 50, 5000) * env(len(x) / R, .10, .35, 1.5)
 takes('growl', 3, growl)
+def yelp(i): # a moment of a real howl, higher, that breaks off falling
+    a = [5.6, 7.4, 15.2][i]; t = [.20, .26, .17][i]; x = band(rec('Wolf howls')[n(a):n(a + 1.6)], 250, 3000); m = n(t); u = np.linspace(0, 1, m)
+    k = [2.3, 2.0, 2.6][i] * (.80 + .45 * np.sin(np.pi * np.minimum(1, u * 1.15)) - .25 * u); y = np.interp(np.cumsum(k), np.arange(len(x)), x); y /= np.abs(y).max()
+    y = np.tanh(y * 1.8) + .22 * band(noise(t), 900, 5000); y = y * np.minimum(1, u * 14) * (1 - u) ** .8; return np.concatenate([y, np.zeros(n(.05))])
+takes('yelp', 3, yelp)
+def bite(i): # it snarls, and the sleeve tears
+    x = band(pitch(cut(DOG[i], [.30, .35][i], .55, .2), .95), 80, 6000); y = np.zeros(n(.8)); put(y, x / np.abs(x).max(), 0, .8); z = tear(i); put(y, z / np.abs(z).max(), .09, .4); return y
+takes('bite', 2, bite)
+# one rifle shot out on the lake, and the mountains sending it back
+def shot(i): x = band(rec('Gunshots 8')[n(.13):n(.50)], 40, 5000); y = valley(x, 40, 2600, .40, 4.); put(y, valley(x, 60, 900, .5, 2.5), .85, .22); put(y, valley(x, 60, 600, .5, 2.), 1.6, .12); return y
+takes('shot', 1, shot)
 print(len(glob.glob(OUT + '*.ogg')), 'sounds,', sum(os.path.getsize(f) for f in glob.glob(OUT + '*.ogg')) // 1024, 'KB')

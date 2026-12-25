@@ -88,6 +88,15 @@ static func keep(d: Node) -> void:
 		all.dawn = old.get("dawn", now)
 	if d.step >= d.ICE: # from here on dying leads back to when he left for the lake (docs/story.md)
 		all.left = old.get("left", now)
+		all.mark = old.get("mark", "ICE")
+		# and on the way back to the camp, or to the shore before the wolves come
+		var mark := "HOWL" if d.step >= d.HOWL else "RACE" if d.step >= d.RACE else "ICE"
+		if all.mark != mark:
+			all.mark = mark
+			all.left = now.duplicate(true)
+			all.left.health = maxf(now.health, 0.9) # never so weak that it cannot be won
+			all.left.warmth = maxf(now.warmth, 0.6)
+			all.left.wet = 0.0
 	_write(all)
 
 ## Puts a day that has just begun back to where it was saved

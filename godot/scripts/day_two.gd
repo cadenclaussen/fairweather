@@ -83,7 +83,7 @@ func goal() -> Variant:
 	return null
 
 func tomas_label() -> String:
-	return "Show him the wire" if d.step == d.LEARN else "Tell him you're leaving" if d.step == d.FED else "Talk to Tomas"
+	return "Show him the wire" if d.step == d.LEARN else "Tell him you're leaving" if d.step == d.FED else "" if d.step == d.FIRESIDE else "Talk to Tomas"
 
 ## How many more branches the fire needs. The half is for what burns while he gets ready.
 func _missing() -> int:
@@ -120,6 +120,10 @@ func talk() -> void:
 			d.crossing.leave()
 		d.ICE, d.TENT, d.CAMP, d.GLASSES:
 			d.say("Tomas", "Stay off the dark ice. And come back, Wren.")
+		d.BRUISED:
+			d.race.talk()
+		d.DAY_END:
+			d.say("Tomas", "...Get some sleep.")
 		_:
 			if w.fire.heat <= 0.0:
 				d.say("Tomas", "Wren... the fire. I'm freezing.")

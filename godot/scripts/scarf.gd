@@ -20,6 +20,7 @@ var under := 17 # the point that lies over his other hand
 var rests := 0.0
 var palm := Vector3.ZERO
 var awake := false
+var round_fist := 0.052 # how far from its middle the cloth stays
 var rough := FastNoiseLite.new()
 
 func _init(m: Material) -> void:
@@ -84,7 +85,7 @@ func _fall(h: float) -> void:
 				p[grip + k] = p[grip + k].lerp(fist * Vector3(0, k * STEP * 0.85, 0), grab)
 			for i in COUNT:
 				if absi(i - grip) > 1: # round the fist, not through it
-					_out(i, fist * Vector3(0.012, 0, 0), 0.052)
+					_out(i, fist * Vector3(0.012, 0, 0), round_fist)
 		if rests > 0.0:
 			p[under] = p[under].lerp(palm, rests)
 			p[under + 1] = p[under + 1].lerp(palm + (p[grip] - palm).normalized() * STEP, rests * 0.6)

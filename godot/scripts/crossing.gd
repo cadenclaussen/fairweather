@@ -1,6 +1,6 @@
 extends Node
 ## Day 2 from leaving to the binoculars (docs/story.md): Tomas begs Wren not to go, he crosses the ice, sees a tent, looks
-## through the lookouts' camp in any order, and sees two men standing over Tomas. The race back is not built yet.
+## through the lookouts' camp in any order, and sees two men standing over Tomas. The race back is scripts/race.gd.
 ## The things are scripts/camp.gd, the ice is scripts/lake.gd, and the steps are scripts/day_one.gd's.
 
 const Men := preload("res://scripts/men.gd")
@@ -25,7 +25,10 @@ var seen := {} # what he has looked at in the camp, and what he has said on the 
 var falls := 0 # how often he has gone through the ice today
 var hole := Vector3.ZERO
 var drowned := false
+var untold := 0.0 # seconds until he is told again how to slide
 var walked := 0.0 # seconds on the ice since he noticed that nothing lives in it
+const SHORE := Vector2(-58, -212) # where he comes out of the woods, on the way there
+const BEACH := Vector2(233, -815) # and below the camp, on the way back
 var safe := Vector3.ZERO # where he last stood before a place he does not go to yet
 
 func _init(day: Node) -> void:
@@ -42,12 +45,14 @@ func begin() -> void:
 	camp = preload("res://scripts/camp.gd").new(w)
 	add_child(camp)
 	w.lake.on = true
+	d.player.white = w.lake.white_ahead
+	d.player.get_ready_to_slide()
 	d.cold.ashes = camp.spot(camp.ASHES)
 	if d.bed:
 		d.bed.visible = false # Tomas has hidden everything of Wren's: he heard them coming
 
 func keep() -> Dictionary:
-	return {"seen": seen, "falls": falls, "hole": hole, "walked": walked}
+	return {"seen": seen, "falls": falls, "hole": hole, "walked": walked, "race": d.race.keep()}
 
 func resume(s: Dictionary) -> void:
 	seen = s.get("seen", {})
@@ -59,6 +64,7 @@ func resume(s: Dictionary) -> void:
 	begin()
 	w.lake.hole(hole, falls > 0)
 	camp.scarf.visible = not seen.has("scarf")
+	d.race.resume(s.get("race", {}))
 
 func goal() -> Variant:
 	match d.step:
@@ -70,7 +76,7 @@ func goal() -> Variant:
 			return camp.tent.position
 		d.GLASSES:
 			return camp.glasses.position
-	return null
+	return d.race.goal()
 
 func things() -> Array[Dictionary]:
 	var at := func(where: Callable) -> Callable: return func() -> Vector3: return where.call() if camp else Vector3(0, -9999, 0)
@@ -83,7 +89,7 @@ func things() -> Array[Dictionary]:
 		{"at": at.call(func() -> Vector3: return camp.spot(camp.BOXES + Vector2(0.12, 0.15), 0.15)), "label": look.call("ammo", "Look in the boxes"), "act": _ammo},
 		{"at": at.call(func() -> Vector3: return camp.paper.position), "label": look.call("map", "Look at the map"), "act": _map},
 		{"at": at.call(func() -> Vector3: return camp.spot(camp.HIDDEN + Vector2(-0.12, 0.3), 0.15)), "label": look.call("scarf", "Move the crate"), "act": _scarf},
-		{"at": at.call(func() -> Vector3: return camp.glasses.position), "label": func() -> String: return "Look through the binoculars" if d.step >= d.TENT else "", "act": _glasses}]
+		{"at": at.call(func() -> Vector3: return camp.glasses.position), "label": func() -> String: return "Look through the binoculars" if d.step >= d.TENT and d.step <= d.GLASSES else "", "act": _glasses}]
 
 func _pause(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
@@ -118,10 +124,36 @@ func leave() -> void:
 	await d._said()
 	d.say("Wren", "I'll be back before dark.")
 	await d._said()
-	await d._turn(face, 0.8, wide)
-	begin()
-	d._rise()
+	await to_ice(SHORE, Vector3(-40, 2, -420), begin, wide)
 	d._go(d.ICE)
+
+## The walk through the woods to the ice is skipped (the user, 2026-12-24: the trek took far too long)
+func to_ice(at: Vector2, look: Vector3, change := Callable(), fov := 0.0) -> void:
+	await d.hud.fade(1.0, 0.9)
+	if change:
+		change.call()
+	var p: CharacterBody3D = d.player
+	p.position = w.at(at.x, at.y, 0.05)
+	p.velocity = Vector3.ZERO
+	safe = p.position
+	w.wood.aside = false
+	d._turn(look, 0.05, fov)
+	await _pause(0.9) # the trees round him are put up
+	await d.hud.fade(0.0, 1.2)
+	d._rise()
+
+## He learns to slide the first time he stands on the ice, and is told again if he has not tried it
+func _teach_slide(dt: float) -> void:
+	if d.player.slid > 6.0 or seen.has("slid"):
+		seen["slid"] = true
+		return
+	untold -= dt
+	if untold < 0.0 and seen.has("ice") and w.lake.white_ahead(d.player.position, -d.player.global_basis.z, 8.0) >= 7.0 and not d.lines and not d.speaking:
+		untold = 22.0
+		if not seen.has("smooth"):
+			seen["smooth"] = true
+			d.say("Wren", "It's smooth as glass. Ines and I used to slide on ice like this.")
+		d.hud.aim("Hold %s   Slide on white ice" % d.Settings.key_name("slide"))
 
 ## The view zooms in on this for a moment, and back
 func _glance(at: Vector3, fov: float, words: Array) -> void:
@@ -149,6 +181,7 @@ func _process(dt: float) -> void:
 	if out and not seen.has("ice"):
 		seen["ice"] = true
 		d.say("Wren", "White ice holds. Dark ice doesn't. Easy.")
+	_teach_slide(dt)
 	if w.lake.strain > 0.3 and not seen.has("thin"):
 		seen["thin"] = true
 		d._shout("Wren", "Too thin. Slowly. Back to the white.")
@@ -291,7 +324,7 @@ func _scarf() -> void:
 	await _pause(0.9)
 	d._rise()
 
-## Before he has found the map and the scarf he only sees the lake. Afterwards this is the end of what is built.
+## Before he has found the map and the scarf he only sees the lake. Afterwards he sees the men.
 func _glasses() -> void:
 	if d.step != d.GLASSES:
 		seen["glasses"] = true
@@ -350,23 +383,49 @@ func _glasses() -> void:
 	d.say("Wren", "Tomas...")
 	await _pause(2.2)
 	await d.hud.fade(1.0, 0.25)
-	await _end(cam)
+	await _coming(cam)
 
-## The end of what is built. The save stays where it was, so that Continue leads back to the binoculars.
-func _end(cam: Camera3D) -> void:
-	await _pause(1.4)
-	d.hud.aim("To be continued")
-	await _pause(6.5)
-	_put_down(cam)
+## An hour later they leave him, and walk back over the ice, along the flags. Then he has to go.
+func _coming(cam: Camera3D) -> void:
 	for m in men:
 		m.queue_free()
 	men.clear()
 	d.tomas.gaze = Vector3.ZERO
+	d.race.begin()
+	var r: Node = d.race
+	r.walked = 16.0
+	r._walk_men(0.0)
+	cam.fov = 2.6
+	cam.look_at(d.tomas.global_position + Vector3(0, 0.62, 0))
+	await _pause(1.0)
+	await d.hud.fade(0.0, 0.5)
+	d.say("Wren", "He's moving. He's alive.")
+	await d._said()
+	await _pause(0.8)
+	await d.hud.fade(1.0, 0.25)
+	var on: Vector3 = r.men[0].position
+	var from: Vector3 = camp.glasses.position
+	cam.global_position = from.lerp(on, 0.78)
+	cam.global_position.y = 7.0
+	cam.fov = 3.0
+	cam.look_at(on + Vector3.UP * 0.9)
+	await d.hud.fade(0.0, 0.5)
+	var end := create_tween()
+	end.tween_method(func(_t: float) -> void:
+		r._walk_men(get_process_delta_time())
+		cam.look_at((r.men[0].position + r.men[1].position) / 2.0 + Vector3.UP * 0.9), 0.0, 1.0, 12.0)
+	await _pause(1.2)
+	d.say("Wren", "They're leaving. They're coming back here.")
+	await d._said()
+	d.say("Wren", "Along the flags. I can't go that way.")
+	await d._said()
+	await _pause(0.8)
+	await d.hud.fade(1.0, 0.4)
+	end.kill()
+	_put_down(cam)
 	w.sound.hush = 0.0
-	w.evening.midday(MIDDAY + 0.05)
-	await d.hud.fade(0.0, 1.5)
-	d._rise()
-	d.hud.aim("The story ends here for now. The race back comes next.")
+	await to_ice(BEACH, Vector3(60, 2, -560))
+	d._go(d.RACE)
 
 ## The camera at the end of the binoculars: far down the line of sight, so that the near trees are out of the way
 func _eyepiece(fov: float) -> Camera3D:
@@ -463,10 +522,12 @@ func _fall() -> void:
 	await d.hud.fade(0.0, 1.2)
 	d.say("Wren", "...Out. I'm out.")
 	await d._said()
-	d._turn(on + (camp.tent.position - on).normalized() * 10.0 + Vector3.UP * 0.8, 2.2)
+	var back: bool = d.step >= d.RACE
+	var to: Vector3 = w.fire.position if back else camp.tent.position
+	d._turn(on + ((to - on) * Vector3(1, 0, 1)).normalized() * 10.0 + Vector3.UP * 0.8, 2.2)
 	p.lying = 0.0
 	w.sound.play("cloth", Vector3.INF, 5.0)
-	d.say("Wren", "Soaked. I'll freeze if I stop. Tomas's fire, or the tent.")
+	d.say("Wren", "Soaked. I'll freeze if I stop. The fire." if back else "Soaked. I'll freeze if I stop. Tomas's fire, or the tent.")
 	await d._said()
 	w.sound.hush = 0.0
 	d._rise()

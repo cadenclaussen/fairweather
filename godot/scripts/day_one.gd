@@ -4,8 +4,8 @@ extends Node
 ## share the last ration bar, see the light across the lake, and sleep until the morning of Day 2, which is scripts/day_two.gd.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars"]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES, RACE, HOWL, FIRESIDE, BRUISED, DAY_END}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars", "Get back to Tomas. Stay away from the flags", "Get back to the fire", "Put wood on the fire", "Talk to Tomas", "The story ends here for now. Day 3 comes next."]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -41,6 +41,8 @@ var speaking := false
 var cold: Node
 var two: Node # the morning of Day 2
 var crossing: Node # the rest of Day 2: the lake and the camp
+var race: Node # and its end: the way back, the wolves and Tomas
+var killed := "" # what the screen says when he dies of something else than the cold
 var places: Node # what the strip and the paper map show
 const WARNINGS := ["", "Wren! The fire's getting low!", "Wren! The fire's gone out!"]
 const DYING := 0.5 # branches left when he says the first
@@ -76,6 +78,8 @@ func _ready() -> void:
 	add_child(two)
 	crossing = preload("res://scripts/crossing.gd").new(self)
 	add_child(crossing)
+	race = preload("res://scripts/race.gd").new(self)
+	add_child(race)
 	places = preload("res://scripts/places.gd").new(self)
 	add_child(places)
 	hud.strip.places = places
@@ -148,7 +152,7 @@ func _notification(what: int) -> void:
 		keep_now()
 
 func can_save() -> bool:
-	return not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0
+	return not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0 and not race.fighting()
 
 func from_fire() -> float:
 	return Vector2(player.position.x - world.fire.position.x, player.position.z - world.fire.position.z).length()
@@ -338,6 +342,8 @@ func _room() -> bool:
 	return world.fire.fuel <= world.fire.MOST - 1.0
 
 func _fire_label() -> String:
+	if step >= RACE and step <= FIRESIDE:
+		return race.fire_label()
 	if _too_low():
 		return two.not_yet()
 	if step == COOK and two.can_cook() and (world.wood.carried == 0 or not _room()): # the wood in his hands goes on first
@@ -351,6 +357,9 @@ func _fire_label() -> String:
 	return "Put wood on the fire" if _room() else ""
 
 func _use_fire() -> void:
+	if step == FIRESIDE:
+		race.feed()
+		return
 	if _too_low():
 		return
 	if _fire_label() == "Cook the hare":
@@ -387,7 +396,7 @@ func _fed() -> void:
 func _watch_fire(dt: float) -> void:
 	quiet -= dt
 	var fire: Node3D = world.fire
-	if step < WARM or step == MORNING or fire.catching or busy:
+	if step < WARM or step == MORNING or step >= RACE and step <= FIRESIDE or fire.catching or busy:
 		return
 	var state := 2 if fire.heat <= 0.0 else (1 if fire.fuel < DYING and quiet <= 0.0 else 0)
 	if state > warned and not lines and not speaking and player.position.distance_to(fire.position) < 30.0:
@@ -732,10 +741,10 @@ func _die() -> void:
 	player.held = true
 	lines.clear()
 	line_left = 0.0
-	if not cold.burnt and not crossing.drowned:
+	if not cold.burnt and not crossing.drowned and not killed:
 		say("Wren", "Ines...")
-	await hud.fade(1.0, 1.5 if cold.burnt or crossing.drowned else 5.0)
-	hud.aim("You burned to death" if cold.burnt else "The lake took you" if crossing.drowned else "The cold took you")
+	await hud.fade(1.0, 1.5 if cold.burnt or crossing.drowned or killed else 5.0)
+	hud.aim(killed if killed else "You burned to death" if cold.burnt else "The lake took you" if crossing.drowned else "The cold took you")
 	await get_tree().create_timer(5.0).timeout
 	if get_tree().current_scene == world:
 		get_tree().reload_current_scene()
@@ -804,7 +813,7 @@ func _process(dt: float) -> void:
 	_rest(dt)
 	cold.paused = busy
 	knife.cold = smoothstep(0.5, 0.1, cold.warmth)
-	if busy and knife.out:
+	if (busy or player.sliding) and knife.out:
 		knife.stow()
 	if cold.health <= 0.0 and not busy:
 		_die()

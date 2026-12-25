@@ -126,6 +126,30 @@ func _run() -> void:
 	await _wait(0.6)
 	k.cut()
 	_expect(k.slow > 1.8, "tired and cold, he is slower (%.2f times)" % k.slow)
+	# they walk the way they point, and do not dither from side to side
+	_clear()
+	w.many = 2
+	w._again()
+	var was := {}
+	var slid := 0
+	var steps := 0
+	var flips := 0
+	var spins := {}
+	for i in 60 * 20:
+		await process_frame
+		for f: Node3D in get_nodes_in_group("foes"):
+			var id := f.get_instance_id()
+			if was.has(id) and f.state in [Foe.CIRCLE, Foe.CREEP]:
+				var moved: Vector3 = (f.position - was[id]) * Vector3(1, 0, 1) * 60.0
+				if moved.length() > 0.5:
+					steps += 1
+					slid += 1 if moved.angle_to(-f.global_basis.z * Vector3(1, 0, 1)) > 0.35 else 0
+			if spins.get(id, f.turn) != f.turn:
+				flips += 1
+			spins[id] = f.turn
+			was[id] = f.position
+	print("      %d steps, %d of them sideways, turned round %d times in 20 s" % [steps, slid, flips])
+	_expect(steps > 300 and slid < steps * 0.02 and flips <= 10, "they walk forwards round him")
 	# a whole fight: it can be beaten, and two at once take turns
 	_clear()
 	w.many = 2

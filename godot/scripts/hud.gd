@@ -16,6 +16,8 @@ var kept_left := 0.0
 var ice := ColorRect.new() # frost over the view, under everything else
 var ice_mat := ShaderMaterial.new()
 var flare := ColorRect.new() # the heat when he stands in the fire
+var bite := ColorRect.new() # a wolf has bitten him
+var bitten := 0.0
 var health := Control.new()
 var left := ColorRect.new() # what is left of it
 var strip: Control = preload("res://scripts/strip.gd").new() # which way things are
@@ -43,6 +45,13 @@ func _ready() -> void:
 	flare.visible = false
 	_place(flare, [0.0, 0.0, 1.0, 1.0])
 	add_child(flare)
+	var red := ShaderMaterial.new()
+	red.shader = load("res://shaders/bite.gdshader")
+	bite.material = red
+	bite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bite.visible = false
+	_place(bite, [0.0, 0.0, 1.0, 1.0])
+	add_child(bite)
 	var round_mat := ShaderMaterial.new()
 	round_mat.shader = load("res://shaders/lenses.gdshader")
 	rings.material = round_mat
@@ -155,6 +164,9 @@ func fade(to: float, seconds: float) -> void:
 	await create_tween().tween_property(black, "modulate:a", to, seconds).finished
 
 func _process(dt: float) -> void:
+	bitten = move_toward(bitten, 0.0, dt * 0.9)
+	bite.visible = bitten > 0.0
+	(bite.material as ShaderMaterial).set_shader_parameter("amount", bitten)
 	kept_left = maxf(0.0, kept_left - dt)
 	kept.modulate.a = 0.75 * clampf(minf(kept_left, 2.5 - kept_left) / 0.4, 0.0, 1.0)
 	goal_left = maxf(0.0, goal_left - dt)

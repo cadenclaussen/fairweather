@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## First-person walking: WASD to move, Shift to run, hold C to crouch, right click to roll,
+## First-person walking: WASD to move, Shift to run, hold C to crouch, right click to roll, hold R to slide on ice,
 ## mouse to look. The keys can be changed (scripts/settings.gd), and Esc belongs to scripts/menu.gd.
 
 const Settings := preload("res://scripts/settings.gd")
@@ -16,6 +16,11 @@ const ROLL_UP := 0.80 # how far it still has to come round when the dark goes
 const ROLL_LEAN := 0.16 # how far it leans when he rolls sideways
 const ROLL_LOW := 0.42 # how high the eyes are at the lowest
 const EYES := 0.09 # how far the eyes are below the top of the head
+const GLIDE := 9.0 # metres a second at most when he slides over the ice
+const PUSH := 1.15 # seconds from one push to the next
+const BRAKES := 6.0 # how hard he can brake, in metres a second, a second
+const STEERS := 1.5 # radians a second
+const SLIDE_LOW := 0.13 # how far his knees bend
 var cam := Camera3D.new()
 var neck := Node3D.new() # tips the camera in a roll, and is still otherwise
 var cap := CapsuleShape3D.new()
@@ -27,6 +32,16 @@ var pushed := false # the hands are down behind him in a backward roll
 var roll_from := 0.0 # how high the eyes were when it began
 var body: Node3D = preload("res://scripts/roll_body.gd").new()
 var roll_dir := Vector3.ZERO
+var white := Callable() # how many metres of ice that holds lie ahead (lake.gd). Without a lake he cannot slide.
+var sliding := false
+var slide_dir := Vector3.FORWARD
+var glide := 0.0 # how fast he slides
+var stride := 0.0 # counts his pushes
+var strong := 0.0 # how hard he pushes
+var lean := 0.0
+var slid := 0.0 # metres, all together
+var slider: Node3D # what he sees of himself. Made when he first gets near the ice.
+signal pushes
 var bob := 0.0
 var play := true
 var pace := 1.0 # the cold slows him down
@@ -72,6 +87,47 @@ func _way() -> Vector3:
 	var k := func(a: String) -> float: return 1.0 if Settings.down(a) else 0.0
 	return (global_basis * Vector3(k.call("right") - k.call("left"), 0, k.call("back") - k.call("forward"))).normalized()
 
+func get_ready_to_slide() -> void:
+	if not slider:
+		slider = preload("res://scripts/slide_body.gd").new()
+		add_child(slider)
+
+## Hold R on white ice: he pushes off like a skater, goes the way he looks, and brakes by himself before thin ice or the shore
+func _slide(dt: float) -> void:
+	var wants := Settings.down("slide") and not held and not crouched and rolling <= 0.0
+	if not sliding:
+		if not wants or not white.is_valid() or not is_on_floor():
+			return
+		var start := _way() if _way() else -global_basis.z
+		if white.call(position, start, 8.0) < 6.0:
+			return
+		get_ready_to_slide()
+		sliding = true
+		slide_dir = start
+		glide = maxf(1.4, Vector2(velocity.x, velocity.z).length())
+		stride = floorf(stride)
+		pushes.emit()
+	var ahead := -global_basis.z
+	var off := slide_dir.signed_angle_to(ahead, Vector3.UP)
+	var turned := clampf(off, -STEERS * dt, STEERS * dt)
+	slide_dir = slide_dir.rotated(Vector3.UP, turned).normalized()
+	lean = lerpf(lean, clampf(turned / dt / STEERS, -1.0, 1.0), 1.0 - exp(-dt * 4.0))
+	strong = move_toward(strong, 1.0 if wants else 0.0, dt * 2.5)
+	if wants:
+		var before := floorf(stride)
+		stride += dt / PUSH
+		if floorf(stride) > before:
+			pushes.emit()
+		var t := fposmod(stride, 1.0)
+		glide += dt * (6.2 * sin(PI * t / 0.55) if t < 0.55 else -0.35)
+	else:
+		glide -= dt * (BRAKES if Settings.down("back") else 2.6)
+	var room: float = white.call(position, slide_dir, 14.0)
+	glide = minf(glide, minf(GLIDE * pace, sqrt(2.0 * BRAKES * maxf(0.0, room - 1.5))))
+	slid += glide * dt
+	if glide < 1.3 or held or crouched or rolling > 0.0:
+		sliding = false
+
 ## Rolls the way he is walking, or forwards if he is standing still
 func _roll() -> void:
 	if rolling > 0.0 or held or not is_on_floor():
@@ -90,6 +146,7 @@ func _physics_process(dt: float) -> void:
 	var low := rolling > 0.0 or Settings.down("crouch")
 	if low != crouched and not held:
 		_crouch(low)
+	_slide(dt)
 	var dir := _way() * (CROUCH if crouched else (RUN if Settings.down("run") else WALK)) * pace
 	if rolling > 0.0:
 		dir = roll_dir * lerpf(ROLL_SPEED, WALK, done)
@@ -97,12 +154,15 @@ func _physics_process(dt: float) -> void:
 		dir = Vector3.ZERO
 	velocity.x = lerpf(velocity.x, dir.x, minf(1.0, dt * 8.0))
 	velocity.z = lerpf(velocity.z, dir.z, minf(1.0, dt * 8.0))
+	if sliding:
+		velocity.x = slide_dir.x * glide
+		velocity.z = slide_dir.z * glide
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * dt
 	move_and_slide()
 	var speed := Vector2(velocity.x, velocity.z).length()
-	if rolling <= 0.0:
+	if rolling <= 0.0 and not sliding:
 		bob += speed * dt * 4.2
-	eyes = lerpf(eyes, lying if lying > 0.0 else cap.height - EYES, 1.0 - exp(-dt * (2.5 if lying > 0.0 else 9.0)))
+	eyes = lerpf(eyes, lying if lying > 0.0 else cap.height - EYES - (SLIDE_LOW if sliding else 0.0), 1.0 - exp(-dt * (2.5 if lying > 0.0 else 9.0)))
 	if rolling > 0.0:
 		_tumble(done)
 		return
@@ -111,6 +171,19 @@ func _physics_process(dt: float) -> void:
 		body.done()
 	cam.position.y = eyes + sin(bob) * 0.022 * Settings.sway() * minf(speed, 1.0)
 	neck.transform = Transform3D.IDENTITY
+	if slider and (sliding or slider.visible):
+		if not sliding:
+			lean = lerpf(lean, 0.0, 1.0 - exp(-dt * 5.0))
+			strong = move_toward(strong, 0.0, dt * 3.0)
+		# a little from side to side with each push, and into a turn. Only a little: a tipped horizon is hard to look at
+		var side := 1.0 if int(floorf(stride)) % 2 == 0 else -1.0
+		var push: float = sin(PI * smoothstep(0.0, 0.8, fposmod(stride, 1.0))) * strong * slider.out
+		cam.position.y -= 0.028 * push * Settings.sway()
+		var tip: float = (0.022 * side * push + 0.035 * lean) * Settings.sway()
+		var turn := Basis(Vector3.BACK, tip)
+		neck.transform = Transform3D(turn, cam.position - turn * cam.position)
+		var wood: Node = get_parent().get("wood")
+		slider.glide(dt, cam.position, stride, strong, lean, not (wood and wood.carried > 0), not sliding)
 
 ## The view in a roll, at moment `t` from 0 to 1. A full turn seen from the eyes is dizzying (the user, and players of
 ## Mirror's Edge), so only its two ends are seen: down to the hands, dark while he is upside down, and up from the sky.

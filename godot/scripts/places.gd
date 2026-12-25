@@ -81,7 +81,7 @@ func _process(_dt: float) -> void:
 	if not found.has("knife") and day.step >= day.COOK and day.hud.goal_left <= 0.0 and not day.busy:
 		found["knife"] = true
 		day.hud.aim("%s   Use your knife" % Settings.key_name("cut"))
-	if not found.has("hint") and day.step >= day.FIND_KIT and day.hud.goal_left <= 0.0 and not day.busy:
+	if not found.has("hint") and not day.race.fighting() and day.step >= day.FIND_KIT and day.hud.goal_left <= 0.0 and not day.busy:
 		found["hint"] = true
 		day.hud.aim("%s   Look at the map" % Settings.key_name("map"))
 

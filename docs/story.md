@@ -161,13 +161,15 @@ Written by Claude and agreed by the user (2026-12-24). The blocked shores and th
 7. **The map and the scarf.** The map has the circle, and shows a safe path over the ice, marked with small flags. Under a crate is something bright red: Ines's scarf.
 8. **The binoculars.** Through them he sees two men at the wreck, standing over Tomas.
 
-    As built, up to here (Claude's choices, not yet confirmed by the user): two winding ways of white ice lead over, one in the west and one along the flags. The tent stands on the brow above the shore, and Wren sees it once he is halfway. In the camp there are also a card game left in the middle and a crate with the map, and the wind moves the canvas. The binoculars work at any time, but the men are only there once he has seen the map and the scarf. It is then late afternoon. After that the game says "To be continued", and Continue leads back to the binoculars.
+    As built, up to here (Claude's choices, not yet confirmed by the user): two winding ways of white ice lead over, one in the west and one along the flags. The tent stands on the brow above the shore, and Wren sees it once he is halfway. In the camp there are also a card game left in the middle and a crate with the map, and the wind moves the canvas. The binoculars work at any time, but the men are only there once he has seen the map and the scarf. It is then late afternoon.
 
 **Sunset: the race back**
 
 9. **The thin ice.** The men are coming back along the flagged path, so he cannot use it without being seen. He crosses the thin, beautiful ice instead, in fading light, without running.
 10. **The wolves.** After dark they attack for the first time, and he fights to reach the fire. It can be a real fight, and they run off once he reaches the fire (user, 2026-12-24).
 11. **Tomas.** Bruised but alive. "They were looking for the cargo. I told them nothing." Wren holds up the scarf. Tomas cannot look at it.
+
+    As built, 9 to 11 (Claude's choices, not yet confirmed by the user): through the binoculars Wren also sees that Tomas still moves, and the men setting out along the flags. The day's sun has thinned the ice everywhere but there, with white islands left to rest on. The men see him from about 125 m out on the ice, less when he crouches and in the dusk. The first howl is about 165 m from the fire, the wolves are seen at 128 m and attack at 92 m. Wren sees better in the dark wood than by the fire. Tomas has a black eye and a split lip, and three branches he could not reach lie beside him. After the scarf he says only "...Get some sleep." Then "The end of Day 2", and the player can go on by the fire.
 
 Fixes to the plot (proposed by Claude, agreed by the user, 2026-12-24):
 
@@ -176,6 +178,23 @@ Fixes to the plot (proposed by Claude, agreed by the user, 2026-12-24):
 - Halfway over Wren sees a tent, and that becomes the goal. The way up to the cave stays closed until Day 4.
 
 From Day 3 the player can use the flags when the men are not there.
+
+### Crossing the lake
+
+The trek took far too long, both ways, and had to be done too often (user, 2026-12-24). So (suggested by Claude, agreed by the user):
+
+- **Only the interesting part is played.** After Wren leaves Tomas, or leaves the camp, the picture fades, and he is at the edge of the ice. The way from the shore to the fire on Day 2 stays, because of the wolves.
+- **He can slide on white ice** with R (`survival.md`).
+- **No crossing is played twice.** Each has one new thing:
+
+| Crossing | What it is for |
+|----------|----------------|
+| Day 2, there | Learning the ice, and sliding |
+| Day 2, back | The thin ice, with the men on the flags |
+| Day 3, there | Hiding from the men in the golden fog |
+| Day 3, back | Not played: the view of the glowing lake, then he is at the fire |
+| Day 4, there | The start of the storm |
+| Day 4, back | Not played: the avalanche brings them home |
 
 ## Day 3 in detail
 
@@ -200,7 +219,7 @@ Written by Claude and made official by the user (2026-12-24). The lookouts have 
 
 **Sunset: the way home**
 
-10. **The view.** From the station he sees the whole lake glowing. It is the same view as before, but now he knows what it is. This is the heart of the day.
+10. **The view.** From the station he sees the whole lake glowing. It is the same view as before, but now he knows what it is. This is the heart of the day. The picture fades from here to the fire ("Crossing the lake").
 11. **Half the truth.** Back at the fire he tells Tomas that the rescuers are killers. Tomas says quietly, "I know. That's why I said no." It is true, but not the whole truth.
 
 ## Day 4 in detail
@@ -270,7 +289,7 @@ What happens to Tomas is never shown or explained.
 
 ## If Tomas dies
 
-The player loses, and starts again at the beginning of that day (user, 2026-12-24). On Day 2, dying after Wren has left for the lake goes back to the moment he left, not to the morning, so that the snare is not played twice (suggested by Claude, agreed by the user, 2026-12-24). The story has one path and Tomas is always in it: "it plays as the story plays". Keeping him alive costs wood and time.
+The player loses, and starts again at the beginning of that day (user, 2026-12-24). On Day 2, dying after Wren has left for the lake goes back to the moment he left, not to the morning, so that the snare is not played twice (suggested by Claude, agreed by the user, 2026-12-24). On the way back it is closer still: losing to the ice or the men goes back to the camp, and losing to the wolves to the shore, just before the howl, so that the lake and the camp are not played twice (suggested by Claude, agreed by the user, 2026-12-24). The story has one path and Tomas is always in it: "it plays as the story plays". Keeping him alive costs wood and time.
 
 ## How it serves the heart of the game
 

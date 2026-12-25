@@ -139,3 +139,36 @@ func _rate() -> void:
 		var frames := Engine.get_frames_drawn()
 		await create_timer(2.5).timeout
 		print("RATE %-10s %.0f a second" % [v[0], (Engine.get_frames_drawn() - frames) * 1e6 / (Time.get_ticks_usec() - a)])
+
+## Sliding over the ice (R): four pictures a second, looking ahead, then down at his boots, then in a turn
+func _slide() -> void:
+	d.crossing.seen = {"ice": true, "fish": true, "slid": true, "smooth": true}
+	w.lake.on = true
+	w.player.play = true
+	w.player.position = _on(-52, -262)
+	d._turn(_on(60, -345) + Vector3.UP * 1.0, 0.01)
+	for i in 30:
+		await process_frame
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_R
+	e.pressed = true
+	Input.parse_input_event(e)
+	for i in 36:
+		if i == 14:
+			create_tween().tween_property(w.player.cam, "rotation:x", -1.15, 0.5)
+		if i == 25:
+			create_tween().tween_property(w.player.cam, "rotation:x", -0.12, 0.4)
+		if i > 27:
+			create_tween().tween_property(w.player, "rotation:y", w.player.rotation.y + 0.22, 0.25)
+		await _snap("", 15)
+	e.pressed = false
+	Input.parse_input_event(e)
+
+## What he sees when the picture comes back at the edge of the ice, on the way there and on the way back
+func _edges() -> void:
+	await _look(w.at(d.crossing.SHORE.x, d.crossing.SHORE.y, 0.05), Vector3(-40, 2, -420), "there")
+	w.evening.midday(0.5)
+	w.lake.soften()
+	for i in 30:
+		await process_frame
+	await _look(w.at(d.crossing.BEACH.x, d.crossing.BEACH.y, 0.05), Vector3(60, 2, -560), "back")

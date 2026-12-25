@@ -10,7 +10,7 @@ const DUSK := 0.72
 const GOLD := Color("ffd28a")
 const PALE := Color(0.953, 0.929, 0.886, 0.8)
 const BRIGHT := Color("f3ede2")
-const NAMES := {"forward": "Walk forward", "back": "Walk back", "left": "Walk left", "right": "Walk right", "run": "Run", "crouch": "Crouch", "roll": "Roll", "cut": "Slash the knife", "use": "Use", "map": "Map"}
+const NAMES := {"forward": "Walk forward", "back": "Walk back", "left": "Walk left", "right": "Walk right", "run": "Run", "crouch": "Crouch", "roll": "Roll", "slide": "Slide on ice", "cut": "Slash the knife", "use": "Use", "map": "Map"}
 static var begun := false # true once a day has been started: loading the scene again then goes straight into it
 
 var world: Node3D
@@ -183,9 +183,11 @@ func _settings_page() -> void:
 	_place(back, [0.14, 0.88, 0.24, 0.93], p)
 
 func _row(text: String, c: Control) -> void:
+	var many := tab == "Controls" # twelve rows must fit above "Back"
+	rows.add_theme_constant_override("separation", 0 if many else 6)
 	var r := HBoxContainer.new()
-	r.custom_minimum_size.y = 50
-	var l := _words(text, plain, 30)
+	r.custom_minimum_size.y = 43 if many else 50
+	var l := _words(text, plain, 26 if many else 30)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(l)
 	c.custom_minimum_size.x = 390
@@ -260,7 +262,7 @@ func _show_tab(t: String) -> void:
 		"Controls":
 			_slider("Mouse speed", Settings.mouse, func(v: float) -> void: Settings.mouse = v)
 			for what: String in NAMES:
-				var b := _choice(Settings.key_name(what), 30, func() -> void: pass)
+				var b := _choice(Settings.key_name(what), 26, func() -> void: pass)
 				b.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 				b.pressed.connect(func() -> void:
 					waiting = what

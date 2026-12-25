@@ -22,6 +22,7 @@ var map := PackedFloat32Array()
 var wide := int(SIZE.x / CELL)
 var strain := 0.0
 var on := false # the player can fall through: only once the story has sent him out here
+var softer := false
 var reached := 0 # how many of SOUNDS
 var next_groan := 0.0
 
@@ -52,7 +53,7 @@ func _ready() -> void:
 	ice.position = Vector3(0, TOP, -600)
 	mat.shader = load("res://shaders/ice.gdshader")
 	mat.set_shader_parameter("noise_t", world.noise_tex)
-	mat.set_shader_parameter("thin_t", ImageTexture.create_from_image(Image.create_from_data(wide, deep, false, Image.FORMAT_RF, map.to_byte_array())))
+	_show()
 	mat.set_shader_parameter("thin_from", FROM)
 	mat.set_shader_parameter("thin_size", Vector2(wide, deep) * CELL)
 	ice.material_override = mat
@@ -67,10 +68,32 @@ func _ready() -> void:
 	body.add_child(c)
 	add_child(body)
 
+func _show() -> void:
+	mat.set_shader_parameter("thin_t", ImageTexture.create_from_image(Image.create_from_data(wide, map.size() / wide, false, Image.FORMAT_RF, map.to_byte_array())))
+
+## After a day of sun, on the way back (docs/story.md): only the lookouts' way is still white all along. Everywhere else
+## the white ice has gone thin, with islands left in it to rest on.
+func soften() -> void:
+	if softer:
+		return
+	softer = true
+	var n := FastNoiseLite.new()
+	n.seed = 8
+	n.frequency = 0.017
+	n.fractal_octaves = 2
+	for j in map.size() / wide:
+		for i in wide:
+			var p := FROM + Vector2(i + 0.5, j + 0.5) * CELL
+			var k := j * wide + i
+			var worn := 0.33 + n.get_noise_2d(p.x, p.y) * 0.75
+			if worn > map[k] and world.height(p.x, p.y) < TOP:
+				map[k] = lerpf(map[k], minf(worn, 0.74), smoothstep(16.0, 44.0, _from_way(p, [EAST])) * smoothstep(-1.0, -5.0, world.height(p.x, p.y)))
+	_show()
+
 ## How far this is from the nearer of the two safe ways, in metres
-func _from_way(p: Vector2) -> float:
+func _from_way(p: Vector2, ways := [WEST, EAST]) -> float:
 	var out := INF
-	for way: Array in [WEST, EAST]:
+	for way: Array in ways:
 		for i in way.size() - 1:
 			out = minf(out, p.distance_to(Geometry2D.get_closest_point_to_segment(p, way[i], way[i + 1])))
 	return out
@@ -87,6 +110,19 @@ func thin(x: float, z: float) -> float:
 ## Whether this is out on the ice, and not on the shore
 func is_ice(p: Vector3) -> bool:
 	return p.y < TOP + 0.25 and world.height(p.x, p.z) < TOP and Rect2(FROM, SIZE).has_point(Vector2(p.x, p.z))
+
+## How many metres of white ice lie this way, up to `most`
+func white_ahead(p: Vector3, way: Vector3, most: float) -> float:
+	if not on or not is_ice(p):
+		return 0.0
+	var far := 0.0
+	while far < most:
+		var x := p.x + way.x * far
+		var z := p.z + way.z * far
+		if thin(x, z) > WHITE or world.height(x, z) > TOP:
+			break
+		far += 1.0
+	return far
 
 ## The nearest place to here where the ice is white, a little way in
 func white_near(p: Vector3) -> Vector3:

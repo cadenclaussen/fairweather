@@ -57,8 +57,9 @@ func _say(what: String) -> void:
 	told = 1.1
 
 func _again() -> void:
-	for f in get_tree().get_nodes_in_group("foes"):
-		f.free()
+	for f in find_children("*", "Node3D", false, false):
+		if f is Foe: # the dead ones too
+			f.free()
 	health = 1.0
 	knife.tired = 0.0
 	for i in many:
@@ -66,7 +67,8 @@ func _again() -> void:
 
 func come(i := 0) -> Node3D:
 	var f := Foe.new(self)
-	f.add_child(preload("res://scripts/dummy.gd").new(f))
+	f.add_child(preload("res://scripts/wolf.gd").new(f, 0.15 + 0.5 * (i % 2)))
+	f.cut.connect(func(_deep: bool) -> void: sound.play("yelp", f.global_position + Vector3.UP * 0.5))
 	var p := player.position - player.global_basis.z.rotated(Vector3.UP, i * 2.2 - 0.3 * many) * 9.0
 	f.position = at(p.x, p.z, 0.0)
 	add_child(f)
@@ -76,10 +78,10 @@ func come(i := 0) -> Node3D:
 		since = 0.0
 		red.color.a = 0.55
 		knife.hurt(side)
-		sound.play("thud", Vector3.INF, 4.0)
+		sound.play("bite")
 		_say("Bitten" if health > 0.0 else "That was the end of you. Again."))
 	f.beaten.connect(func() -> void:
-		_say("It has had enough")
+		_say("You killed it")
 		get_tree().create_timer(5.0).timeout.connect(func() -> void:
 			if get_tree().get_nodes_in_group("foes").size() < many:
 				come(randi() % 3)))
