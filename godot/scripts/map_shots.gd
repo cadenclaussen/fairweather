@@ -44,6 +44,8 @@ func _run() -> void:
 	for i in 8:
 		p.plant([Vector2(-420, 260), Vector2(180, -330), Vector2(420, 120), Vector2(-560, -420), Vector2(-20, -1050), Vector2(700, -420), Vector2(300, 330), Vector2(60, -820)][i], i)
 	m.paper.colour = 4
+	d.step = d.LIGHT
+	await _snap("strip_at_fire", 6)
 	d.step = d.MORNING
 	w.player.position = w.at(-31.0, -186.0, 0.1)
 	w.player.rotation.y = atan2(-91.0, 234.0)

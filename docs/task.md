@@ -494,3 +494,14 @@
   - [ ] The user plays it and says whether it feels right
 - **Failures**: The second drawing had pen strokes and dozens of small drawn peaks. The user: "no i dont like that map, there is one mountain, not a 100 at each spot, redraw that, don't take my handrawn thing so literally". Half of one river had looked empty because it was drawn grey above the mine.
 - **Solution**: `scripts/places.gd`, `strip.gd` and `map.gd`, opened with M by `menu.gd`. The land is shaded from the game's own heights and forest (`tools/map_land.gd`, then `docs/map/maps/source/draw.sh paper`). `map_check.gd` passes, and so do the checks for Day 1, the camp limit, the cold, the menus and saving. The pictures were looked at. Later requests, both done: "get rid of the little mountain icons on the map", and "instead of x's, use 8 different markers of differently small colored flags". The lookouts' flags and the far places cannot be found yet, because Day 2 is not built.
+
+### 44. Options for the icon of the current goal
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested**: "I want a better icon for where the mission currently is poitning you to, gimme 10 options on the artifact"
+- **Acceptance Criteria**:
+  - [x] 10 icons on the map page, each drawn on the strip and on the paper map
+  - [x] None can be taken for the fire, a place, a flag or the lookouts' flags, and none is bright red
+  - [x] The user can pick one and send it back
+  - [x] The user picks, and the pick is recorded in `docs/look.md`
+- **Solution**: A "Choose the goal icon" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#goal, with 10 icons in 4 colours (`docs/map/maps/goal.js`). All ideas are Claude's. Checked in headless Chrome. The user picked G1 and asked for it in the game: `Places.diamond()`, drawn by `strip.gd` and `map.gd`. `map_check.gd` and `day_one_check.gd` pass, and the pictures were looked at.

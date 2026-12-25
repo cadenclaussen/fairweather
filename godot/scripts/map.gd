@@ -8,6 +8,7 @@ const Places := preload("res://scripts/places.gd")
 const INK := Color("33271a")
 const PAPER := Color(0.918, 0.878, 0.76, 0.9)
 const FIRE := Color("c4661a")
+const GOAL := Color("a8660c")
 const GOLD := Color("ffd28a")
 const BOX := 50.0 # the room for each flag to choose from
 # what the picture shows, in metres from the wreck
@@ -153,16 +154,18 @@ func _draw_over() -> void:
 	# close to the camp Wren would stand on top of the flame, so it is drawn beside him
 	var me := on_paper(places.here())
 	var fire := on_paper(places.home())
-	var ring: Variant = places.goal()
+	var goal: Variant = places.goal()
 	if me.distance_to(fire) < 24.0:
 		fire = me + Vector2(25, 1)
-	if ring != null:
-		var g := on_paper(ring)
-		over.draw_arc(fire if g.distance_to(on_paper(places.home())) < 24.0 else g, 17.0, 0.3, TAU + 0.15, 30, FIRE, 2.6, true)
 	var f := Places.flame(fire, 0.9)
 	over.draw_polyline(f, PAPER, 5.0, true)
 	over.draw_colored_polygon(f, FIRE)
 	_word("The wreck", fire + Vector2(6, 0), 1)
+	if goal != null:
+		var g := on_paper(goal)
+		if g.distance_to(on_paper(places.home())) < 24.0:
+			g = fire + Vector2(0, -31) # at the camp: over the flame
+		Places.diamond(over, g, GOAL, PAPER)
 	for m: Vector3 in places.marks:
 		Places.flag(over, on_paper(Vector2(m.x, m.y)), Places.COLOURS[int(m.z)], INK, 1.15)
 	var arrow := PackedVector2Array()

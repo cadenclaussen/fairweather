@@ -18,3 +18,6 @@
 .fr .folds.few{background:linear-gradient(90deg,transparent 49%,rgba(80,60,30,.25) 50%,rgba(255,255,255,.35) 51%,transparent 53%)}
 .k-home,.k-place,.k-walk,.k-flag,.k-north,.k-goal,.k-name{display:none}
 .s-home .k-home,.s-place .k-place,.s-walk .k-walk,.s-flag .k-flag,.s-north .k-north,.s-goal .k-goal,.s-name .k-name{display:inline}
+.opts .card .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#goal .fr{cursor:default}
+#goal .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,600px),1fr))}
+@media(max-width:560px){#goal .card .two{grid-template-columns:1fr}}

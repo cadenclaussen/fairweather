@@ -28,6 +28,7 @@ Picked from the options on the map page, https://claude.ai/artifact/D4Am6PcgxS9D
 - **While playing:** only directions (M4), a thin strip at the top of the screen. No land. Always there.
 - **The big map:** Wren's folded paper map (B1), with north always up. The game stops while it is open. He has it from the start.
 - **What they show:** the wreck and the fire, places the player has found, the flags once found, north, the next goal, and the player's own marks: small flags in eight colours (user; Claude chose the colours, with no red because of the scarf and no yellow because of the lookouts' flags). Not where he has walked, and no warning about thin ice.
+- **The next goal:** a gold diamond with a small hole (G1, picked from 10 on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#goal). At the camp it sits beside or above the flame, never on it.
 - **How it is drawn:** accurate, but not very detailed, on old paper with the names written by hand. The gorges have water in both halves. One mountain at each spot, never a crowd of little drawn peaks: "don't take my handrawn thing so literally" (user). No icons on the summits (user).
 - **Claude's choices, free to change:** M opens it, not in the middle of a scene. The light Wren sees on the first night is written on it as "The light" until he finds the cave. A place is found by walking up to it.
 

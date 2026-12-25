@@ -88,6 +88,14 @@ static func flag(c: CanvasItem, foot: Vector2, colour: Color, pole: Color, big :
 	cloth.append(top)
 	c.draw_polyline(cloth, Color(pole, a), 1.2 * big, true)
 
+## Draws the diamond that marks the next goal, with its middle here
+static func diamond(c: CanvasItem, at: Vector2, colour: Color, edge: Color) -> void:
+	var shape := PackedVector2Array([Vector2(0, -14), Vector2(11, 0), Vector2(0, 14), Vector2(-11, 0), Vector2(0, -14), Vector2(11, 0)])
+	var out := Transform2D(0.0, at) * shape
+	c.draw_polyline(out, edge, 4.5, true)
+	c.draw_colored_polygon(out.slice(0, 4), colour)
+	c.draw_colored_polygon((Transform2D(0.0, Vector2.ONE * 0.33, 0.0, at) * shape).slice(0, 4), edge)
+
 ## The outline of a small flame, about 24 high, with its middle at 0
 static func flame(at: Vector2, size := 1.0) -> PackedVector2Array:
 	var out := PackedVector2Array()
