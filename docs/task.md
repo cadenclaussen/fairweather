@@ -548,3 +548,66 @@
   - [x] His jacket looks right from every side the player can see, in every pose
   - [x] All checks pass
 - **Solution**: Made, waiting for the user to see it. The boots reached almost to his knees inside the trousers: `godot/tools/tomas/clothes.gd` cuts off what is hidden and draws the bandages in to the leg. The jacket model had large flat faces with sharp corners, and neighbouring points followed different bones: the faces are split and rounded, the pockets lie flat, and the cloth moves together. A badge with lettering on the chest and dark stains that looked like camouflage are gone. Looked at from all sides, sitting and eating, and in the game, and every check passes.
+
+### 48. Sound for Day 1 and Day 2
+- **Status**: IN_PROGRESS (made, waiting for the user to hear it)
+- **Type**: Feature
+- **Requested**: "the kill scene is pretty good. sounds good, continue with sound and in fact add it for both day 1 and dday 2, leave the dialgoue sound out for now, we will worry about that later."
+- **Acceptance Criteria**:
+  - [x] The places sound alive: wind, forest and lake, changing from afternoon to night to frosty morning
+  - [x] The fire is heard from where it burns, and follows how strongly it burns
+  - [x] Steps, crouching and rolling are heard, and fit the ground
+  - [x] Everything the player does with E on both days has a sound, and the kill has its own
+  - [x] No voices: dialogue stays silent for now
+  - [x] The volume setting works, and the sound stops with the pause
+  - [x] Every sound is free, with its licence in `CREDITS.md`
+  - [x] All checks pass
+- **Solution**: `godot/scripts/sound.gd` plays everything, and `godot/tools/sound/make.py` makes its 88 files from fourteen free recordings (links in `CREDITS.md`) and noise made in code. `docs/sound.md` says what is heard when. Checked with `sound_check.gd`, new tests in both days' checks, and by measuring the game's own mix.
+- **Still weak**: Claude cannot hear. Levels, lengths and pitches were measured, but whether it sounds right is for the user to say. Made without a recording, so the likeliest to sound artificial: the knife, the cut, the cloth, the wire, the wind and the owl.
+- **Failures**: Freesound, OpenGameArt, Kenney and BigSoundBank do not allow AI programs, so nothing was taken from them. The free owl recording had only beak-clacking.
+
+### 49. A squishing sound while running and on branches
+- **Status**: IN_PROGRESS (fixed, waiting for the user to hear it)
+- **Type**: Bug
+- **Requested**: "there is a raelly weird squishing sound while running or stepping on a branch"
+- **Acceptance Criteria**:
+  - [x] Steps in leaves, on frost and on earth sound dry, walking and running
+  - [x] Branches sound like dry wood
+  - [ ] The user no longer hears squishing
+- **Failures**: The steps, twigs, branches and the fire's crackle used a recording called "bones breaking", which is a wet crunch. Each step also swelled twice, softly, with a low note falling in pitch under it.
+- **Solution**: In `tools/sound/make.py` the steps are now cut from real recordings of walking through leaves and sticks. Each starts at once and dies away. Twigs, branches and wood come from a snapped twig and a knocked wooden pole. The wet recording is gone everywhere.
+
+### 50. The fire, the copper, the snare, the cut and the drops sound weird
+- **Status**: IN_PROGRESS (changed, waiting for the user to hear it)
+- **Type**: Bug
+- **Requested**: "there is a short almost radio noise, i dont know where it is coming from, maybe the fire? in fact, the fire generally sounds wierd"; "copper sounds wierd"; "setting up the snare sounds wierd"; "the sound of the cut is wierd"; "the blood dropping is wierd"
+- **Acceptance Criteria**:
+  - [x] The short radio noise is found and gone
+  - [x] The fire is a real recording of a fire
+  - [x] The copper wire, setting the snare and the cut come from real recordings
+  - [x] No strange drops
+  - [ ] The user says they sound right
+- **Failures**: The radio noise was most likely the fire's "pop", 0.16 seconds of noise every 4 to 14 seconds. The flames, the sizzle, the copper, the cut and the drops were made in code from noise and tones. A first new wire, from a cord pulled through a hole, had a rising tone and was replaced before the user heard it.
+- **Solution**: In `tools/sound/make.py` the fire, its catching, flaring up and the cooking are now two real camp fires, with the recordings' hiss turned down between the pops. The copper is real thin metal ticking over a faint real rub, the snare rustling leaves and that wire, the knife and the cut real leather. The drops are gone.
+
+### 51. Quieter, softer footsteps
+- **Status**: IN_PROGRESS (made, waiting for the user to hear it)
+- **Type**: Feature
+- **Requested**: "can you make the footsteps sounds a lot more lowk, i dont like what you have here, just make them quiter andl ike the snow/grass sounds"
+- **Acceptance Criteria**:
+  - [x] Much quieter, walking and running
+  - [x] Soft, like grass on Day 1 and thin snow on the frosty morning, with no crackling sticks
+  - [ ] The user likes them
+- **Solution**: `footfall()` in `tools/sound/make.py` uses only the recording of leaves, without the bright part and with single crackles held back. The loudness is in `TAKES` in `scripts/sound.gd`.
+- **Failures**: On the bare earth by the fire, a low thump under each step "sounds like someone is banging on a door" (user, 2026-12-25). The thump is gone.
+  - "honestly the footsteps sounds are just horrible, can you please just make them simpler and better" (user, 2026-12-25): steps built from filtered and layered pieces are gone. Now `footsteps()` only cuts single steps out of a real walk on grass (all of Day 1) and in snow (the morning of Day 2).
+
+### 59. Snow steps a little too crunchy
+- **Status**: IN_PROGRESS
+- **Type**: Bug
+- **Requested**: "ok the sound is not too bad for the snow, its just a little bit too crunchy for me"
+- **Acceptance Criteria**:
+  - [x] The same snow steps, with less crunch; the grass steps stay as they are
+  - [x] `sound_check.gd` passes
+  - [ ] The user likes it
+- **Solution**: `even()` in `tools/sound/make.py` turns down the sharp grains inside each step, and the highest notes are softened. Measured: about a quarter less jumpy, and a fifth of the sound above 2.5 kHz that there was.

@@ -231,6 +231,7 @@ func offer() -> void:
 ## To his mouth, below the view, and back. The second bite finishes it.
 func bite() -> void:
 	await _move(MOUTH + Vector3.DOWN * 0.12, 0.7)
+	_chew()
 	var last: bool = held[HALF].scale.x < 1.0
 	if not last:
 		held[HALF].translate_object_local(Vector3(LONG * -0.19, 0.0, 0.0)) # shorter at the top, still in his fist
@@ -241,10 +242,15 @@ func bite() -> void:
 	else:
 		await _move(UP, 0.7)
 
+func _chew() -> void:
+	for i in 3:
+		world.sound.later(0.1 + i * 0.42, "chew", Vector3.INF, -2.0 * i)
+
 ## One piece off the stick
 func nibble(piece: Node3D) -> void:
 	await _move(MOUTH + Vector3.DOWN * 0.12, 0.7)
 	piece.visible = false
+	_chew()
 	await get_tree().create_timer(0.35).timeout
 	await _move(UP, 0.7)
 

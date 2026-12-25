@@ -85,6 +85,8 @@ func _run() -> void:
 		await _saves()
 	else:
 		await _play()
+		var silent := ["step_snow", "wire", "cloth", "rustle", "knife", "cut", "wood", "branch", "thud", "chew"].filter(func(n: String) -> bool: return not w.sound.heard.has(n))
+		_expect(silent.is_empty() and w.sound.hush == 0.0, "everything he does is heard %s" % [silent])
 	print("failures: ", failures)
 	quit(failures)
 

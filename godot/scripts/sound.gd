@@ -1,0 +1,211 @@
+extends Node
+## Every sound of the game except voices, which are left for later (the user, 2026-12-25).
+## What is always there follows the hour, the weather and the place: wind, leaves, the fire, far-off animals. Steps follow
+## the player. Everything else is asked for with play("name"), or play("name", where) if it comes from a place.
+## The files are made by tools/sound/make.py, and their sources are in assets/CREDITS.md.
+
+const Settings := preload("res://scripts/settings.gd")
+const DIR := "res://assets/sound/"
+# how many takes there are of each, how loud it is, and how much each playing differs in pitch
+const TAKES := {
+	"step_grass": [8, -16.0, 0.04], "step_snow": [8, -16.0, 0.04], "cloth": [5, -14.0, 0.10],
+	"thud": [3, -8.0, 0.08], "rustle": [5, -8.0, 0.10], "branch": [5, -8.0, 0.08], "snap": [3, -10.0, 0.10],
+	"wood": [5, -6.0, 0.08], "flare": [2, -6.0, 0.06], "catch": [1, -4.0, 0.0], "hiss": [2, -6.0, 0.08],
+	"box": [1, -10.0, 0.0], "tear": [3, -8.0, 0.06], "wrapper": [3, -10.0, 0.06], "chew": [4, -14.0, 0.05], "paper": [2, -14.0, 0.05],
+	"click": [2, -12.0, 0.04], "metal": [3, -14.0, 0.06], "wire": [3, -10.0, 0.05], "knife": [2, -14.0, 0.03], "cut": [1, -10.0, 0.0],
+	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08]}
+const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle"]
+const STILL := 60.0 # as quiet as nothing, in decibels
+const FAR_WOLF := Vector3(-160, 60, -260)
+
+var world: Node3D
+var clock := 0.0
+var hush := 0.0 # in a scene: the wind holds its breath, from 0 to 1
+var hushed := 0.0
+var takes := {}
+var last := {} # the take played last, so that it is not played twice in a row
+var loops := {}
+var gusts := FastNoiseLite.new()
+var steps := 0 # how many he has taken
+var was_low := false
+var was_rolling := false
+var next_far := 14.0 # seconds until something is heard far away
+var fight := false
+var heard := {} # how often each has been played, for the checks
+
+func _init(w: Node3D) -> void:
+	world = w
+
+func _ready() -> void:
+	Settings.buses()
+	gusts.frequency = 1.0
+	gusts.seed = 5
+	for n: String in TAKES:
+		var all: Array[AudioStream] = []
+		for i in TAKES[n][0]:
+			all.append(load(DIR + "%s_%d.ogg" % [n, i + 1]))
+		takes[n] = all
+	for n: String in LOOPS:
+		var s := load(DIR + n + ".ogg") as AudioStreamOggVorbis
+		s.loop = true
+		var p: Node
+		if n in ["wind", "leaves", "air"]:
+			p = AudioStreamPlayer.new()
+			add_child(p)
+		else:
+			p = _place(3.0, 45.0)
+			world.add_child.call_deferred(p)
+		p.stream = s
+		p.bus = "Sound"
+		p.volume_db = -STILL
+		loops[n] = p
+	_begin.call_deferred() # once the loops are in the world
+
+func _begin() -> void:
+	for n: String in loops:
+		loops[n].play(randf() * loops[n].stream.get_length())
+	loops.fire.position = world.fire.position + Vector3.UP * 0.3
+	loops.crackle.position = loops.fire.position
+	loops.sizzle.position = loops.fire.position
+
+## A sound that comes from a place. It is `near` metres away when it is as loud as it was made.
+func _place(near: float, far: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.unit_size = near
+	p.max_distance = far
+	p.max_db = 0.0 # never louder than it was made, however near
+	p.attenuation_filter_cutoff_hz = 9000.0
+	p.attenuation_filter_db = -14.0
+	p.panning_strength = 0.8
+	p.bus = "Sound"
+	return p
+
+## Plays one take of a sound: in his ears, or at a place. `louder` is in decibels.
+func play(n: String, at := Vector3.INF, louder := 0.0, in_menu := false) -> void:
+	var how: Array = TAKES[n]
+	var i: int = randi() % takes[n].size()
+	if i == last.get(n, -1):
+		i = (i + 1) % takes[n].size()
+	last[n] = i
+	heard[n] = heard.get(n, 0) + 1
+	var p: Node
+	if at == Vector3.INF:
+		p = AudioStreamPlayer.new()
+		p.bus = "Sound"
+	else:
+		p = _place(3.0, 60.0)
+		p.position = at
+	p.stream = takes[n][i]
+	p.volume_db = how[1] + louder + randf_range(-1.0, 1.0)
+	p.pitch_scale = 1.0 + randf_range(-how[2], how[2])
+	(self if at == Vector3.INF else world).add_child(p)
+	if in_menu:
+		p.process_mode = Node.PROCESS_MODE_ALWAYS
+	p.finished.connect(p.queue_free)
+	p.play()
+
+## The same after a while, in a scene that goes on. Connected, not awaited: if he leaves the game, it goes with this node
+func later(seconds: float, n: String, at := Vector3.INF, louder := 0.0) -> void:
+	get_tree().create_timer(seconds, false).timeout.connect(play.bind(n, at, louder))
+
+## Heard far off: from this direction, however far he has walked
+func _far(n: String, way: Vector3) -> void:
+	var p := _place(40.0, 4000.0)
+	p.stream = takes[n][randi() % takes[n].size()]
+	p.volume_db = TAKES[n][1] + 6.0
+	p.pitch_scale = 1.0 + randf_range(-TAKES[n][2], TAKES[n][2])
+	p.attenuation_filter_cutoff_hz = 3500.0
+	world.add_child(p)
+	p.global_position = world.player.global_position + way
+	p.finished.connect(p.queue_free)
+	p.play()
+	heard[n] = heard.get(n, 0) + 1
+
+## Goes softly to this loudness. 0 is nothing, 1 as it was made.
+func _level(n: String, to: float, dt: float, quick := 1.5) -> void:
+	var p: Node = loops[n]
+	p.volume_linear = lerpf(p.volume_linear, maxf(to, 0.001), 1.0 - exp(-dt * quick))
+
+func _process(dt: float) -> void:
+	clock += dt
+	hushed = move_toward(hushed, hush, dt * 0.45)
+	var e: Node = world.evening
+	var night: float = 0.0 if e.morning else smoothstep(0.55, 0.85, e.now)
+	var calm := 1.0 - 0.8 * hushed
+	var d: Node = world.day_one
+	var snowing: bool = d != null and is_instance_valid(d.snow)
+	if snowing:
+		calm *= 0.45 # snow swallows sound
+	# slow gusts: the leaves answer a little after the wind
+	var gust := smoothstep(-0.25, 0.55, gusts.get_noise_1d(clock * 0.09))
+	var after := smoothstep(-0.25, 0.55, gusts.get_noise_1d((clock - 1.2) * 0.09))
+	_level("wind", (0.10 + 0.22 * gust) * lerpf(1.0, 1.5, night) * (0.6 if e.morning else 1.0) * calm, dt)
+	_level("leaves", (0.05 + 0.30 * after) * (0.5 if e.morning else lerpf(1.0, 0.7, night)) * calm, dt)
+	_level("air", 0.16 * (1.0 - night * 0.6) * calm, dt)
+	_burn(dt)
+	_walk()
+	_far_off(dt, night, snowing)
+	_hare()
+	var on: bool = d != null and is_instance_valid(d.radio) and d.step == d.RADIO
+	if on:
+		loops.static.position = d.radio.position + Vector3.UP * 0.1
+	_level("static", (0.34 if d.radio.voice else 0.13) if on else 0.0, dt, 14.0)
+
+## The flames roar and crackle as strongly as they burn
+func _burn(dt: float) -> void:
+	var f: Node3D = world.fire
+	var heat: float = f.heat
+	var d: Node = world.day_one
+	var on_him: float = d.cold.burning if d and d.cold else 0.0
+	_level("fire", 0.42 * smoothstep(0.1, 1.0, heat) + on_him * 0.6, dt, 4.0)
+	_level("crackle", 0.60 * smoothstep(0.0, 0.6, heat), dt, 4.0)
+	var cooking: bool = d != null and d.two and d.two.snare and not d.two.snare.meat.is_empty()
+	_level("sizzle", 0.30 if cooking else 0.0, dt, 2.0)
+
+## A step for each time the view dips
+func _walk() -> void:
+	var p: CharacterBody3D = world.player
+	var n := floori((p.bob + PI / 2.0) / TAU)
+	var speed := Vector2(p.velocity.x, p.velocity.z).length()
+	if n != steps:
+		steps = n
+		if speed > 0.35 and p.is_on_floor() and p.rolling <= 0.0:
+			play(step(), Vector3.INF, -7.0 if p.crouched else lerpf(-1.0, 2.0, smoothstep(1.4, 4.2, speed)))
+	var low: bool = p.crouched and p.rolling <= 0.0
+	if low != was_low:
+		was_low = low
+		play("cloth")
+	var rolls: bool = p.rolling > 0.0
+	if rolls and not was_rolling:
+		play("cloth", Vector3.INF, 4.0)
+		later(0.18, "thud")
+		later(0.30, "rustle")
+		later(0.62, step(), Vector3.INF, 2.0)
+	was_rolling = rolls
+
+## One soft step for everywhere, and thin snow on the frosty morning
+func step() -> String:
+	return "step_snow" if world.evening.morning else "step_grass"
+
+## Now and then something far away: ravens by day, an owl at dusk, and wolves once it is dark (docs/story.md)
+func _far_off(dt: float, night: float, snowing: bool) -> void:
+	next_far -= dt
+	if next_far > 0.0 or hush > 0.0 or snowing:
+		return
+	next_far = randf_range(28.0, 75.0)
+	var round_him := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+	if night > 0.9 and randf() < 0.45:
+		_far("wolf", FAR_WOLF)
+	elif night > 0.4:
+		_far("owl" if randf() < 0.6 else "creak", round_him * 70.0 + Vector3.UP * 12.0)
+	else:
+		_far("raven" if randf() < 0.55 else "creak", round_him * 90.0 + Vector3.UP * 30.0)
+
+## The hare struggles in the snare: heard as he comes near, and in the scene
+func _hare() -> void:
+	var d: Node = world.day_one
+	var h: Node3D = d.two.snare.hare if d and d.two and d.two.snare else null
+	var now: bool = h != null and h.is_visible_in_tree() and h.alive and h.dying < 0.0 and h.fight > 0.5
+	if now and not fight and world.player.position.distance_to(h.global_position) < 18.0:
+		play("rustle", h.global_position, -2.0 - 5.0 * h.held)
+	fight = now

@@ -263,6 +263,11 @@ func _show_tab(t: String) -> void:
 					b.text = "Press a key")
 				_row(NAMES[what], b)
 
+## Heard even while the game stands still
+func _tick(n: String, louder := 0.0) -> void:
+	if world.sound:
+		world.sound.play(n, Vector3.INF, louder, true)
+
 func _show(which: int) -> void:
 	now = which
 	for p: int in pages:
@@ -358,6 +363,7 @@ func _open_map() -> void:
 	_stop()
 	_focus(1.0, 0.25)
 	paper.unfold(d.places)
+	_tick("paper", 4.0)
 	_show(MAP)
 
 func _mouse(free: bool) -> void:

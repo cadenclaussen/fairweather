@@ -67,6 +67,8 @@ func _process(dt: float) -> void:
 	var flames := in_fire()
 	singed = SINGED if flames > 0.0 else maxf(0.0, singed - dt)
 	if flames > 0.0:
+		if burning <= 0.0 and not paused:
+			world.sound.play("hiss")
 		touched = flames
 	burning = touched if singed > 0.0 and not paused else 0.0
 	if burning > 0.0:

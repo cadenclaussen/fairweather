@@ -1,0 +1,32 @@
+# Sound
+
+How the game sounds. Built for Day 1 and Day 2 on 2026-12-25.
+
+## Decisions
+
+- **Both days have sound** (user, 2026-12-25).
+- **No dialogue sound yet** (user, 2026-12-25): "leave the dialogue sound out for now, we will worry about that later." Nobody speaks, breathes or shouts. The radio only hisses.
+- **Quiet, soft steps** (user, 2026-12-25): low-key, like walking on grass or snow. No crackling sticks. Kept simple: a real walk, only cut into steps. The snow was "not too bad" but "a little bit too crunchy", so its sharp grains are turned down.
+- **Everything is free**, like the models (`docs/look.md`). Sources and licences are in `godot/assets/CREDITS.md`.
+
+## What is heard
+
+Chosen by Claude while building, not discussed. The user has not heard it yet.
+
+| Where | What |
+|-------|------|
+| Always | Wind in slow gusts, with the leaves answering a second later. Stronger at night, faint on the frosty morning, muffled while it snows |
+| Far away | Ravens by day, an owl from dusk, wolves at night (`docs/story.md`: they do not attack until Day 2), a trunk creaking. One every half minute to a minute and a quarter |
+| The fire | From where it burns: a low roar and crackling that follow its strength, new wood landing and flaring up |
+| Wren | Soft steps in grass everywhere on Day 1, and in thin snow on the frosty morning. Louder running, softer crouching. His coat as he crouches, and a roll |
+| Day 1 | The kit, bandages torn in the dark, branches, the fire catching, the fuel line, the radio, the ration bar, the photo, the blanket |
+| Day 2 | The wire, setting the snare, the hare struggling, cooking, eating |
+| The kill | The wind falls still. The knife is drawn, one short soft stroke like leather, and the legs beating the leaves more and more weakly. No drops: they sounded weird (user, 2026-12-25). No squelching, to match the picture: not gory, not peaceful |
+| Menus | Only the paper map unfolding |
+
+The sound stops with the pause. The volume is "sound" in the settings.
+
+## OPEN
+
+- Dialogue: recorded voices, mumbling, or none?
+- Music: is there any, and when? The settings already have a slider for it.

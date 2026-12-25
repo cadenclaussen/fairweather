@@ -126,6 +126,7 @@ func talk() -> void:
 
 func _take_wire() -> void:
 	snare.loose.visible = false
+	w.sound.play("wire")
 	d.say("Wren", "Thin enough.")
 	d._go(d.LEARN)
 
@@ -141,6 +142,7 @@ func _teach() -> void:
 	d.say("Tomas", "Make a small eye in one end. Then pull the rest through it.")
 	await d._said()
 	d.ration.hold(snare.loop_held)
+	w.sound.play("wire", Vector3.INF, -5.0)
 	await d._turn(face + Vector3(0.10, -0.10, 0.0), 1.0, 48.0)
 	await _pause(1.0)
 	d.say("Wren", "Like this?")
@@ -192,6 +194,8 @@ func _set_it() -> void:
 	await _pause(0.6)
 	await d.ration.reach()
 	snare.show_trap(true)
+	w.sound.play("rustle", Vector3.INF, -8.0)
+	w.sound.later(0.45, "wire", Vector3.INF, -5.0)
 	await d.ration.lower()
 	await d._turn(gap, 1.0, 34.0)
 	d.say("Wren", "Four fingers.")
@@ -237,12 +241,16 @@ func _finish() -> void:
 	kill = preload("res://scripts/kill.gd").new(snare, hare)
 	kill.transform = Transform3D(Basis(tracks.way.cross(Vector3.UP), Vector3.UP, -tracks.way), w.at(neck.x, neck.z))
 	add_child(kill)
+	w.sound.hush = 1.0 # the wind holds its breath
+	w.sound.play("cloth")
 	await _lean(kill.to_global(kill.EYE), kill.to_global(kill.AT), kill.FOV)
 	d.say("Wren", "It's still alive.")
 	await d._said()
 	await _to("hold", 1.0, 1.2)
+	w.sound.play("rustle", neck, -4.0)
 	create_tween().tween_property(hare, "held", 1.0, 1.5)
 	await _pause(1.0)
+	w.sound.play("knife")
 	await _to("near", 1.0, 1.3)
 	await _pause(0.6)
 	d.say("Wren", "...I'm sorry.")
@@ -252,6 +260,10 @@ func _finish() -> void:
 	await _to("press", 1.0, 0.32)
 	await _pause(0.12)
 	hare.dying = 0.0
+	w.sound.play("cut", neck)
+	# its legs beat the leaves as in hare.gd's _die()
+	for beat: Array in [[0.15, 0.0], [0.45, -1.0], [0.85, -4.0], [1.95, -5.0], [3.62, -11.0]]:
+		w.sound.later(beat[0], "rustle", neck, beat[1])
 	create_tween().tween_property(kill, "draw", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	while kill.draw < 1.0:
 		hare.wound(kill.opened(), 0.0)
@@ -267,6 +279,7 @@ func _finish() -> void:
 	await _pause(6.6)
 	await _to("hold", 0.0, 1.5)
 	await _pause(1.8)
+	w.sound.hush = 0.0
 	await d.hud.fade(1.0, 0.8)
 	kill.queue_free()
 	kill = null
@@ -278,6 +291,7 @@ func _finish() -> void:
 	d.player.eyes = eyes
 	hare_at = "hand"
 	_carry()
+	w.sound.play("cloth", Vector3.INF, 2.0)
 	await _pause(0.8)
 	await d.hud.fade(0.0, 1.0)
 	d._rise()
@@ -315,6 +329,7 @@ func belt() -> void:
 	if hare_at != "hand":
 		return
 	d.busy = true
+	w.sound.play("cloth")
 	await d.ration.put_away()
 	hare_at = "belt"
 	d.say("Wren", "On my belt. I need both hands.")
@@ -329,6 +344,7 @@ func lay_down() -> void:
 	hare_at = "laid"
 	d.ration.hand.visible = false
 	snare.lay_by_fire(true)
+	w.sound.play("thud", snare.rest.global_position, -8.0)
 	d._turn(snare.rest.global_position + Vector3.UP * 0.1, 0.05)
 	await _pause(0.35)
 	await d.hud.fade(0.0, 0.5)

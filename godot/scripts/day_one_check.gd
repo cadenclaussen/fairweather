@@ -288,5 +288,7 @@ func _run() -> void:
 	w.kit.visible = false
 	await _use(w.tomas.global_position + Vector3.UP * 0.9)
 	_expect(d.step == 2, "finding the kit before Tomas works too")
+	var silent := ["step_grass", "box", "tear", "cloth", "branch", "wood", "catch", "flare", "metal", "click", "paper", "wrapper", "chew"].filter(func(n: String) -> bool: return not w.sound.heard.has(n))
+	_expect(silent.is_empty(), "everything he does is heard %s" % [silent])
 	print("failures: ", failures)
 	quit(failures)

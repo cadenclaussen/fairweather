@@ -50,6 +50,7 @@ var tomas: Node3D
 var kit: Node3D # the medical kit
 var wreck: Node3D
 var day_one: Node
+var sound: Node
 var clock := 0.0
 var env: Environment
 var leaf_mat: ShaderMaterial
@@ -106,6 +107,8 @@ func _ready() -> void:
 	bases.update_around(player.position)
 	forest.update_around(player.position)
 	tomas.player = player
+	sound = preload("res://scripts/sound.gd").new(self)
+	add_child(sound)
 	player.rotation.y = atan2(-(18.0 - 8.4), -(-60.0 - 12.8))
 	if player.play and get_tree().current_scene == self:
 		add_child(preload("res://scripts/menu.gd").new(self)) # it begins the day after the title screen

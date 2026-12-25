@@ -51,10 +51,17 @@ static func apply(world: Node3D) -> void:
 	world.moon.directional_shadow_max_distance = q[2]
 	if world.day_one:
 		world.day_one.hud.speech.add_theme_font_size_override("normal_font_size", SIZES[subtitles])
-	for bus: Array in [["Sound", sound], ["Music", music]]: # nothing in the game makes a sound yet
+	buses()
+
+## Everything that is heard goes through one of these two. There is no music yet.
+static func buses() -> void:
+	for bus: Array in [["Sound", sound], ["Music", music]]:
 		if AudioServer.get_bus_index(bus[0]) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus[0])
+			var top := AudioEffectHardLimiter.new() # many sounds at once must not distort
+			top.ceiling_db = -1.0
+			AudioServer.add_bus_effect(AudioServer.bus_count - 1, top)
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus[0]), linear_to_db(maxf(bus[1], 0.0001)))
 
 ## How far the view turns for each step of the mouse

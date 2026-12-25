@@ -228,6 +228,7 @@ func _use_tomas() -> void:
 func _take_kit() -> void:
 	var met := step == FIND_KIT
 	kit.visible = false
+	world.sound.play("box")
 	await _see_lake()
 	if met:
 		_go(BRING_KIT)
@@ -260,6 +261,9 @@ func _treat() -> void:
 	busy = true
 	player.held = true
 	say("Wren", "I'll cut this for bandages. Hold still.")
+	world.sound.later(1.1, "tear")
+	world.sound.later(2.3, "tear")
+	world.sound.later(3.0, "cloth", Vector3.INF, 4.0)
 	await hud.fade(1.0, 1.4)
 	tomas.set_treated(true)
 	kit.global_transform = Transform3D(Basis(Vector3.UP, 0.6), world.at(2.9, 1.9))
@@ -278,6 +282,7 @@ func _treat() -> void:
 func _take_branch(b: MeshInstance3D) -> void:
 	if step == COOK:
 		await two.belt() # the hare, so that both hands are free
+	world.sound.play("branch", world.wood.where(b))
 	world.wood.take(b)
 	if step >= WARM:
 		if world.wood.carried == world.wood.FULL:
@@ -325,10 +330,16 @@ func _use_fire() -> void:
 		world.wood.carry(world.wood.carried - 1)
 		world.wood.dip = 0.12
 		world.fire.feed()
+		_wood_on()
 		await get_tree().create_timer(0.28).timeout
 	if step == COOK:
 		await two.lay_down()
 	busy = false
+
+## It lands in the flames, and they flare up
+func _wood_on() -> void:
+	world.sound.play("wood", world.fire.global_position)
+	world.sound.later(0.12, "flare", world.fire.global_position)
 
 ## There is new wood on the fire: what Tomas was about to say of it is no longer true
 func _fed() -> void:
@@ -397,6 +408,7 @@ func _find_cut() -> void:
 	turn.tween_property(player, "rotation:y", player.rotation.y + angle_difference(player.rotation.y, atan2(-to.x, -to.z)), 1.3)
 	turn.tween_property(player.cam, "rotation:x", atan2(to.y, Vector2(to.x, to.z).length()), 1.3)
 	await turn.finished
+	world.sound.play("metal")
 	say("Wren", "Nothing left in it.")
 	await _said()
 	await _turn(end, 1.8, 24.0)
@@ -451,6 +463,7 @@ func _call() -> void:
 	var set_at: Vector3 = radio.global_position + Vector3.UP * 0.13
 	var wide: float = player.cam.fov
 	tomas.gaze = set_at
+	world.sound.play("click", radio.position)
 	await get_tree().create_timer(0.8).timeout
 	say("Tomas", "Mayday, mayday. Helicopter down in the valley. Can anyone hear me?")
 	await _said()
@@ -519,6 +532,7 @@ func _see_light() -> void:
 	await _said()
 	await _turn(world.fire.global_position + Vector3.UP * 0.5, 2.0, wide)
 	ration.hold(ration.PHOTO)
+	world.sound.later(0.4, "paper")
 	await get_tree().create_timer(4.6).timeout
 	say("Wren", "Is that you?")
 	await _said()
@@ -554,6 +568,8 @@ func _sleep() -> void:
 	player.velocity = Vector3.ZERO
 	player._crouch(true)
 	player.lying = 0.34
+	world.sound.play("cloth", Vector3.INF, 5.0)
+	world.sound.later(0.7, "cloth", Vector3.INF, 2.0)
 	await get_tree().create_timer(1.6).timeout
 	await _turn(flames + Vector3.UP * 0.35, 0.05)
 	await hud.fade(0.0, 1.6)
@@ -586,6 +602,7 @@ func _sleep() -> void:
 	await hud.fade(0.0, 4.5)
 	await get_tree().create_timer(1.6).timeout
 	player.lying = 0.0
+	world.sound.play("cloth", Vector3.INF, 5.0)
 	await get_tree().create_timer(1.0).timeout
 	_rise()
 	_go(MORNING)
@@ -594,6 +611,7 @@ func _sleep() -> void:
 
 func _take_ration() -> void:
 	ration.bar.visible = false
+	world.sound.play("wrapper")
 	say("Wren", "One ration bar. That's all there is.")
 	if step == FETCH:
 		_go(SHARE)
@@ -645,6 +663,8 @@ func _share() -> void:
 	say("Wren", "Here. Half each.")
 	await get_tree().create_timer(0.6).timeout
 	await ration.lower()
+	world.sound.play("wrapper")
+	world.sound.later(0.7, "snap", Vector3.INF, -4.0)
 	ration.hold(ration.HALF)
 	await ration.offer()
 	await _said()
@@ -708,10 +728,12 @@ func _light_fire() -> void:
 	for i in n:
 		world.wood.carry(n - 1 - i)
 		fire.lay(i + 1)
+		world.sound.play("wood", fire.global_position)
 		await get_tree().create_timer(0.32).timeout
 	say("Wren", "Come on. Catch.")
 	await get_tree().create_timer(0.8).timeout
 	fire.kindle()
+	world.sound.play("catch", fire.global_position)
 	_fed()
 	await get_tree().create_timer(6.0).timeout
 	if step == COOK:
@@ -767,6 +789,8 @@ func _speak(dt: float) -> void:
 		speaking = false
 		hud.says("", "")
 		tomas.talking = false
+		if radio and radio.voice:
+			world.sound.play("click", radio.position) # he lets go of the button
 		if radio:
 			radio.voice = false
 		line_left = 0.35 # a short pause between lines

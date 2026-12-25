@@ -51,7 +51,7 @@ As built in Godot (`godot/scripts/cold.gd`), warmth and health only. The numbers
 - Wren speaks once at each stage. The cold waits during cutscenes.
 - Standing in the flames burns away all his health in 4 seconds in a full fire, slower in a small one, and Tomas shouts at him. Rolling through burns him for a moment too (asked for by the user, 2026-12-25; the numbers are Claude's).
 - When health runs out the screen goes dark and Day 1 starts again (`story.md`).
-- Not built: sounds, hunger, stamina, and Tomas weakening without a fire.
+- Not built: hunger, stamina, and Tomas weakening without a fire.
 
 As built in the prototype:
 
