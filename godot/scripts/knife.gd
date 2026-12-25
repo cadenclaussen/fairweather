@@ -44,6 +44,9 @@ var world: Node3D
 var player: CharacterBody3D
 var hand: Node3D
 var knife: Node3D
+var wet_blade: ArrayMesh
+var dry_blade: ArrayMesh
+var blood := 0.0 # on the knife and the glove, from 0 to 1
 var sleeve: Sleeve
 var grip := Transform3D.IDENTITY
 var out := false # in his hand
@@ -92,6 +95,8 @@ func _made() -> Node3D:
 	var bark := maker.bark as StandardMaterial3D
 	bark.normal_texture = load("res://assets/textures/brown_leather/brown_leather_nor_gl.jpg")
 	var made: Node3D = maker.make_knife()
+	dry_blade = (made.get_node("blade") as MeshInstance3D).mesh
+	wet_blade = maker._blade(true)
 	maker.free()
 	return made
 
@@ -194,6 +199,7 @@ func _try() -> void:
 			free_at = clock_end() + BACK * slow
 			f.cut_by((1.0 - tired * 0.45) * (2.0 if deep else 1.0), deep)
 			world.sound.play("cut", Vector3.INF, 3.0)
+			bloody(minf(1.0, maxf(blood, 0.25) + (0.4 if deep else 0.25)))
 			struck.emit(f, deep)
 			return
 
@@ -300,4 +306,6 @@ func _place(dt: float) -> void:
 
 ## Dark blood on the glove and the blade, a little more with every cut
 func bloody(much: float) -> void:
-	Blood.glove(hand, grip.origin + grip.basis.y * 0.045, 0.042, much)
+	blood = much
+	(knife.get_node("blade") as MeshInstance3D).mesh = wet_blade if much > 0.0 else dry_blade
+	Blood.glove(hand, grip.origin + grip.basis.y * 0.045, 0.055, much)

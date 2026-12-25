@@ -6,6 +6,8 @@ const RANGE := 128.0
 const STEP := 4.0
 const SEARCH := 5
 const FULL_SHADOW := 52.0 # metres to the middle of a block: trees further off cast their shadow from a lighter copy
+const FIRS := [0, 1, 2, 8, 9] # their lighter copies have the same main branches. A birch's has none, so it is only good for shadows
+const SIMPLE := 64.0 # metres to the middle of a block: firs further off are drawn from the lighter copy as well
 var blocks := {}
 var visible_blocks := {}
 var models: Array[Mesh]
@@ -73,22 +75,27 @@ func update_around(eye: Vector3) -> void:
 			keep[key] = true
 			if not visible_blocks.has(key):
 				_load_block(key)
-			_shadows(visible_blocks[key], center.distance_to(mid) < FULL_SHADOW)
+			_detail(visible_blocks[key], center.distance_to(mid))
 	for key: Vector2i in visible_blocks.keys():
 		if not keep.has(key):
 			visible_blocks[key].hide()
 			visible_blocks[key].queue_free()
 			visible_blocks.erase(key)
 
-func _shadows(group: Node3D, full: bool) -> void:
-	if group.has_meta("full") and group.get_meta("full") == full:
+## Which copy of each tree is drawn at this distance, and which one casts the shadow
+func _detail(group: Node3D, far: float) -> void:
+	var level := 0 if far < FULL_SHADOW else 1 if far < SIMPLE else 2
+	if group.has_meta("level") and group.get_meta("level") == level:
 		return
-	group.set_meta("full", full)
+	group.set_meta("level", level)
 	for node: MultiMeshInstance3D in group.get_children():
-		if node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-			node.visible = not full
+		var light: bool = level == 2 and node.get_meta("kind") in FIRS
+		if node.get_meta("caster"):
+			node.visible = level > 0
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if light else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		else:
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if full else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.visible = not light
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if level == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _load_block(key: Vector2i) -> void:
 	var group := Node3D.new()
@@ -102,6 +109,8 @@ func _load_block(key: Vector2i) -> void:
 			mm.set_instance_transform(i, positions[i])
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = mm
+		node.set_meta("kind", kind)
+		node.set_meta("caster", false)
 		group.add_child(node)
 		var light := MultiMesh.new()
 		light.transform_format = MultiMesh.TRANSFORM_3D
@@ -111,7 +120,8 @@ func _load_block(key: Vector2i) -> void:
 			light.set_instance_transform(i, positions[i])
 		var caster := MultiMeshInstance3D.new()
 		caster.multimesh = light
-		caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		caster.set_meta("kind", kind)
+		caster.set_meta("caster", true)
 		group.add_child(caster)
 	visible_blocks[key] = group
 	add_child(group)

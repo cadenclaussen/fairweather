@@ -35,6 +35,7 @@ The user asked how to keep the player from running off into the wild. The land i
 - **Warnings first:** towards the edge the trees stop, the wind gets louder, snow blows across, frost closes in quickly, and Wren says something like "There's no way over. Not without gear."
 - **It looks endless:** more mountains fade into the haze beyond the ridges, and cannot be reached.
 - **A reason to stay:** Tomas cannot walk and Ines is somewhere in the valley. The only way in or out is by air, so the helicopter is the only escape.
+- **As built in Godot** (`godot/scripts/border.gd`, the numbers are Claude's): the wind, blowing snow and biting cold begin at 80% of the way from the middle of the valley to the ridge, and are full at 95%. In the full wind he freezes in under 2 minutes. Checked by script over the whole map: on foot the only ways out were the two river beds, because the rivers have no ice. There he says "It's too fast. It never froze." and turns back to the bank.
 - **On Day 1** there is a second, much smaller limit round the camp, so that the player does not get lost (user, 2026-12-25, who left the way it works to Claude). Tomas calls after Wren 42 m from the fire. At 54 m Wren stops, looks back, says he cannot leave Tomas, and the screen goes dark while he walks back. It ends when Day 2 begins. In Godot: `HOME`, `CALL` and `TURN` in `day_one.gd`.
 - **Rule:** anything that looks climbable is climbable, so the border must look impossible from far away.
 
@@ -90,7 +91,7 @@ Drawn as an interactive map in `docs/map/index.html`, proposed by Claude and agr
 | Golden sunsets | Only minutes left to find warmth | Yes |
 | Clear, starry nights | The deadliest cold | Yes |
 | The slopes | You lose your footing and slide | Yes |
-| Wildlife | Wolves at night. Elk are not built | In part |
+| Wildlife | Wolves at night, and a black bear at its den (`wildlife.md`). The elk hunt is not built | In part |
 | Fresh snow | Hides crevices, can avalanche | No |
 | Morning fog | Hides cliff edges | No |
 

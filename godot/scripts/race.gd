@@ -260,7 +260,6 @@ func _come() -> void:
 		wolves.append(f)
 		f.growled.connect(func() -> void: w.sound.play("growl", f.global_position + Vector3.UP * 0.6, 3.0))
 		f.cut.connect(func(deep: bool) -> void:
-			d.knife.bloody(clampf(0.35 + f.wound * 0.2, 0.0, 1.0))
 			w.sound.play("yelp", f.global_position + Vector3.UP * 0.6, 2.0 if deep else 0.0))
 		f.beaten.connect(func() -> void: # the other one has seen enough
 			beaten += 1

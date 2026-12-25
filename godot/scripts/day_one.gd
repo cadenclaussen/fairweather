@@ -42,6 +42,8 @@ var cold: Node
 var two: Node # the morning of Day 2
 var crossing: Node # the rest of Day 2: the lake and the camp
 var race: Node # and its end: the way back, the wolves and Tomas
+var border: Node # the edge of the valley
+var wild: Node3D # the animals
 var killed := "" # what the screen says when he dies of something else than the cold
 var places: Node # what the strip and the paper map show
 const WARNINGS := ["", "Wren! The fire's getting low!", "Wren! The fire's gone out!"]
@@ -61,6 +63,7 @@ var talked := false # they have said something since the last save
 var save_wait := 0.0
 var call_wait := 0.0
 var knife: Node3D
+var opening: Tween # the picture coming up at the start
 var busy := false # while something is being done, nothing can be used
 
 func _init(w: Node3D) -> void:
@@ -80,6 +83,10 @@ func _ready() -> void:
 	add_child(crossing)
 	race = preload("res://scripts/race.gd").new(self)
 	add_child(race)
+	border = preload("res://scripts/border.gd").new(self)
+	add_child(border)
+	wild = preload("res://scripts/wildlife.gd").new(self)
+	world.add_child(wild)
 	places = preload("res://scripts/places.gd").new(self)
 	add_child(places)
 	hud.strip.places = places
@@ -97,6 +104,7 @@ func _ready() -> void:
 		{"at": func() -> Vector3: return world.at(BED.x, BED.y, 0.1), "label": _bed_label, "can": func() -> bool: return _wood_missing() == 0, "act": _use_bed}]
 	things.append_array(two.things())
 	things.append_array(crossing.things())
+	things.append_array(wild.things())
 	for b: MeshInstance3D in world.wood.lying:
 		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step >= WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
 	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
@@ -106,9 +114,42 @@ func _ready() -> void:
 	knife = preload("res://scripts/knife.gd").new(world)
 	knife.click = _slash
 	player.cam.add_child(knife)
+	cold.shout = _shout
 	hud.black.modulate.a = 1.0
-	hud.fade(0.0, 4.0)
+	opening = create_tween()
+	opening.tween_property(hud.black, "modulate:a", 0.0, 4.0)
 	say("Wren", "...Tomas?")
+	hud.aim(GOALS[step])
+
+## How a new game begins (docs/story.md): he comes round on the ground, hours after the crash, looks up into the golden
+## trees, turns his head to the wreck, and gets up. Only menu.gd asks for it, so the checks start on their feet.
+func wake() -> void:
+	busy = true
+	player.held = true
+	opening.kill()
+	lines.clear()
+	hud.goal_left = 0.0
+	hud.cutscene(true)
+	player._crouch(true)
+	player.lying = 0.24
+	player.eyes = 0.24
+	var up := func(yaw: float, pitch: float) -> Vector3: return player.position + Vector3(-sin(yaw), tan(pitch), -cos(yaw)) * 20.0
+	await _turn(up.call(2.75, 0.98), 0.05)
+	await get_tree().create_timer(1.0).timeout # only the wind
+	await hud.fade(0.35, 1.7) # his eyes open, fall shut, and open
+	await hud.fade(0.95, 0.8)
+	await get_tree().create_timer(0.5).timeout
+	hud.fade(0.0, 2.0)
+	await _turn(up.call(2.4, 0.80), 3.6) # the birch on the slope
+	world.sound.play("cloth", Vector3.INF, 2.0)
+	await _turn(world.at(0, 0, 1.2), 2.6)
+	await get_tree().create_timer(0.8).timeout
+	say("Wren", "...Tomas?")
+	await _said()
+	world.sound.play("cloth", Vector3.INF, 5.0)
+	player.lying = 0.0 # up onto his knees, and then his feet
+	await get_tree().create_timer(1.5).timeout
+	_rise()
 	hud.aim(GOALS[step])
 
 func say(who: String, what: String) -> void:
@@ -152,7 +193,7 @@ func _notification(what: int) -> void:
 		keep_now()
 
 func can_save() -> bool:
-	return not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0 and not race.fighting()
+	return not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0 and not race.fighting() and not wild.fighting()
 
 func from_fire() -> float:
 	return Vector2(player.position.x - world.fire.position.x, player.position.z - world.fire.position.z).length()
@@ -310,7 +351,7 @@ func _treat() -> void:
 
 ## Left click. He has used his knife on the hare, and from then on it is there (the user, 2026-12-24).
 func _slash() -> void:
-	if step < COOK or busy or over or player.held or player.rolling > 0.0:
+	if step < COOK and not (step >= MORNING and wild.bear_near()) or busy or over or player.held or player.rolling > 0.0:
 		return
 	places.found["knife"] = true # he need not be told
 	if step == COOK and two.hare_at == "hand":
@@ -637,6 +678,7 @@ func _sleep() -> void:
 	snow.queue_free() # it has stopped by morning
 	world.evening.dawn()
 	two.begin()
+	cold.his_life = 1.0
 	world.fire.burn_to(0.5)
 	cold.warmth = 0.7
 	hud.aim("Day 2")
@@ -812,6 +854,11 @@ func _process(dt: float) -> void:
 	_watch_fire(dt)
 	_rest(dt)
 	cold.paused = busy
+	cold.hungry = step >= MORNING and step < FED # the hare is the day's one real meal
+	cold.in_care = step >= GATHER and step <= FED # afterwards he is away, and the story looks after the fire
+	if cold.his_life <= 0.0 and not busy and not over:
+		killed = "Tomas froze"
+		_die()
 	knife.cold = smoothstep(0.5, 0.1, cold.warmth)
 	if (busy or player.sliding) and knife.out:
 		knife.stow()

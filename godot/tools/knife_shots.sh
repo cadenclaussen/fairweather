@@ -1,6 +1,6 @@
 #!/bin/sh
 # Films the knife into godot/shots/knife_*.png, in a window on the laptop's own screen.
-# knife_shots.sh draw | slash | meet | deep | bite: one move, frame by frame. rate: the frame rate with and without the knife.
+# knife_shots.sh draw | slash | meet | deep | bite | kill | dark: one move, frame by frame. rate: the frame rate with and without the knife.
 cd "$(dirname "$0")/.." || exit 1
 S=$(tools/laptop_screen.sh) || { echo "no laptop screen"; exit 1; }
 rm -f "shots/knife_$1"_*.png

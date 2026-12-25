@@ -104,6 +104,8 @@ Written by Claude and agreed by the user, who changed the radio scene (2026-12-2
 
 **Afternoon: golden light**
 1. **Waking up.** Hours after the crash. The forest is quiet and golden, with leaves drifting down (leaves replaced snow when the season was decided, `world.md`). Then Wren sees the wreck.
+
+    As built (Claude's choices, not yet confirmed by the user): about 15 seconds. The wind is heard in the dark, his eyes open, close and open again on a golden birch, he turns his head and sees the wreck through the grass, says "...Tomas?" and gets up. It plays only in a new game, and after dying on Day 1 (`wake()` in `day_one.gd`).
 2. **Finding Tomas.** Alive, with a broken leg. The medical kit is in the tail, which tore off uphill.
 3. **The climb.** Wren takes the kit from the tail, and from there sees the whole valley and the blue lake. Taking the kit starts a short cutscene: the view turns to the lake, Wren says his line about it, and the player gets control back (user, 2026-12-25).
 4. **Treating Tomas.** He bandages the leg, using his knife to cut the cloth. The sun starts to set.

@@ -21,6 +21,11 @@ func _open() -> Node:
 	await _wait(4)
 	return _menu()
 
+## A new game begins with Wren coming round
+func _awake(d: Node) -> void:
+	while d.busy:
+		await process_frame
+
 func _menu() -> Node:
 	for c in current_scene.get_children():
 		if c.get_script() == load("res://scripts/menu.gd"):
@@ -73,6 +78,7 @@ func _run(second: bool) -> void:
 		await m._new_game()
 		await _wait(5)
 		d = current_scene.day_one
+		await _awake(d)
 		_expect(d.step == d.FIND_TOMAS, "New game starts from the beginning")
 		d.step = d.GATHER
 		await _wait(5)
@@ -108,6 +114,7 @@ func _run(second: bool) -> void:
 		await _wait(70)
 		await m._new_game()
 		var d: Node = w.day_one
+		await _awake(d)
 		await _wait(150)
 		w.evening.show_at(0.95)
 		w.evening.hold = 1.0

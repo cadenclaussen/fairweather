@@ -81,7 +81,7 @@ static func keep(d: Node) -> void:
 		"carried": w.wood.carried, "lying": lying,
 		"kit": w.kit.global_transform, "kit_there": w.kit.visible, "bar_there": d.ration.bar.visible, "eaten": d.ration.eaten if d.ration.his else 0.0,
 		"warmth": c.warmth, "health": c.health, "food": c.food, "said": c.said,
-		"found": d.places.found, "marks": d.places.marks, "wet": c.wet, "noon": w.evening.noon, "melted": w.evening.melted, "crossing": d.crossing.keep()}
+		"found": d.places.found, "marks": d.places.marks, "wet": c.wet, "his": c.his_life, "breath": w.player.breath, "noon": w.evening.noon, "melted": w.evening.melted, "crossing": d.crossing.keep(), "wild": d.wild.keep()}
 	var all := {"version": VERSION, "now": now}
 	var old := read()
 	if d.step >= d.MORNING:
@@ -151,7 +151,11 @@ static func restore(d: Node) -> bool:
 	d.cold.health = s.health
 	d.cold.food = s.food
 	d.cold.wet = s.get("wet", 0.0)
+	d.cold.his_life = s.get("his", 1.0)
+	w.player.breath = s.get("breath", 1.0)
+	w.player.winded = w.player.breath < w.player.READY * 0.5
 	d.crossing.resume(s.get("crossing", {}))
+	d.wild.resume(s.get("wild", {}))
 	d.cold.said = s.said
 	d.places.found = s.get("found", {}) # older saves have no map
 	d.places.marks.clear()

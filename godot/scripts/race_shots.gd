@@ -107,6 +107,66 @@ func _rate() -> void:
 		print("RATE %-12s %.0f a second" % ["two wolves" if with else "no wolves", (Engine.get_frames_drawn() - frames) * 1e6 / (Time.get_ticks_usec() - a)])
 	await _snap("rate")
 
+## The wolf that he cuts in the dark wood: from his eyes after each cut, its bloody mouth, and dead. Then what the wounds cost.
+func _cuts() -> void:
+	_begin(d.HOWL, 0.95)
+	var at := Vector2(-150, -215).normalized() * 112.0
+	w.player.position = w.at(at.x, at.y, 0.05)
+	d.race._come()
+	d.race.wolves[1].free()
+	d.race.wolves.remove_at(1)
+	var f: Node3D = d.race.wolves[0]
+	d.knife.draw()
+	await create_timer(1.0).timeout
+	for i in 2:
+		await _before(f, 2.0, 1.3 - 2.0 * i)
+		while d.knife.clock < d.knife.free_at:
+			await process_frame
+		d.knife.cut()
+		while f.wound < i + 0.9:
+			await process_frame
+		await _snap("hit", 2)
+		await _snap("hit", 3)
+		await create_timer(0.9).timeout
+		await _snap("after")
+	f.get_child(0).mouth = 1.0
+	await _before(f, 2.3, 0.0)
+	await _snap("mouth", 20)
+	await _before(f, 2.0, 1.3)
+	d.knife.cut()
+	await create_timer(7.0).timeout
+	d._turn(f.global_position, 0.01)
+	await _snap("dead", 20)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	for wounded: bool in [false, true, false, true]:
+		var look: Node3D = f.get_child(0)
+		var none: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
+		look.hurts = 0 # nothing changes them now
+		for m: ShaderMaterial in look.fur:
+			m.set_shader_parameter("cuts", look.cuts if wounded else none)
+		for m: Decal in w.get_node("spill").marks:
+			m.visible = wounded
+		await create_timer(0.6).timeout
+		var a := Time.get_ticks_usec()
+		var frames := Engine.get_frames_drawn()
+		await create_timer(3.0).timeout
+		print("RATE close to it, %-10s %.0f a second" % ["bleeding" if wounded else "unhurt", (Engine.get_frames_drawn() - frames) * 1e6 / (Time.get_ticks_usec() - a)])
+
+## Stands it in front of him, turned this far from facing him
+func _before(f: Node3D, far: float, turned: float) -> void:
+	var to: Vector3 = w.player.position + d.race._off(-0.5, far)
+	f._go(Foe.OPEN)
+	f.opens = 60.0
+	f.done = false
+	f.slip = Vector3.ZERO
+	f.global_position = Vector3(to.x, w.height(to.x, to.z), to.z)
+	f.look_at(Vector3(w.player.position.x, f.position.y, w.player.position.z), Vector3.UP, false)
+	f.rotation.y += turned
+	d._turn(f.global_position + Vector3.UP * 0.6, 0.01)
+	await create_timer(0.4).timeout
+const Foe := preload("res://scripts/foe.gd")
+
 ## One wolf circling, seen from outside: three pictures a second
 func _circle() -> void:
 	_begin(d.HOWL, 0.60)

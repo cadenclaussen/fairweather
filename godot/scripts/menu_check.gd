@@ -54,7 +54,9 @@ func _run() -> void:
 	_expect(m.now == m.TITLE, "and Esc goes back to it")
 	await m._new_game()
 	await _wait(4)
-	_expect(w.day_one != null and absf(w.evening.now - w.evening.AFTERNOON) < 0.01 and w.fire.heat == 0.0 and not w.player.held and m.now == m.NONE, "New game begins Day 1 in the afternoon, with no fire")
+	_expect(w.day_one != null and absf(w.evening.now - w.evening.AFTERNOON) < 0.01 and w.fire.heat == 0.0 and w.player.held and m.now == m.NONE, "New game begins Day 1 in the afternoon, with no fire, and he wakes")
+	while w.day_one.busy:
+		await process_frame
 	await _wait(150)
 	# in the middle of a cutscene
 	w.kit.visible = true

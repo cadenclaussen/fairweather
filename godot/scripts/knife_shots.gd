@@ -5,6 +5,7 @@ var w: Node3D
 var k: Node3D
 var n := 0
 var part := ""
+var shine := 0.0
 
 func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)
@@ -98,6 +99,57 @@ func _bite() -> void:
 	await _wait(40)
 	_foe(Foe.LUNGE, 4.3).way = w.player.global_basis.z
 	await _film(20, 3)
+
+## Cut three times until it is dead, seen from his eyes, and then the marks up close. dark: the same at night
+func _kill() -> void:
+	k.draw()
+	await _wait(40)
+	var f := _foe(Foe.OPEN, 1.9)
+	f.get_child(0).shine = shine
+	f.rotation.y = w.player.rotation.y + PI / 2.0
+	for i in 3:
+		w.player.cam.rotation.x = -0.32
+		f.done = false
+		f.opens = 9.0
+		f._go(Foe.OPEN)
+		var p: Vector3 = w.player.position - w.player.global_basis.z * 1.9
+		f.position = w.at(p.x, p.z, 0.0)
+		w.player.rotation.y = atan2(-(f.position.x - w.player.position.x), -(f.position.z - w.player.position.z))
+		while k.clock < k.free_at:
+			await process_frame
+		k.cut()
+		await _wait(8)
+		await _film(8, 2)
+		await _wait(70)
+		await _near(f)
+	await _wait(60 * 8)
+	await _near(f)
+	w.player.rotation.y = atan2(-(f.position.x - w.player.position.x), -(f.position.z - w.player.position.z))
+	w.player.cam.rotation.x = -0.45
+	await _wait(3)
+	await _film(1)
+
+func _dark() -> void:
+	w.evening.show_at(0.95)
+	shine = 1.0
+	await _kill()
+
+## The side that was cut, from close by
+func _near(f: Node3D) -> void:
+	var look: Node3D = f.get_child(0)
+	var c: Vector4 = look.cuts[(look.hurts - 1) % 3]
+	var m: Transform3D = look._carried(look.held_by[(look.hurts - 1) % 3])
+	var at := m * Vector3(c.x, c.y, c.z)
+	var out: Vector3 = (m.basis * look.outs[(look.hurts - 1) % 3]).normalized()
+	var cam := Camera3D.new()
+	w.add_child(cam)
+	cam.fov = 50.0
+	cam.global_position = at + out * 1.1 + Vector3.UP * 0.35
+	cam.look_at(at)
+	cam.make_current()
+	await _film(1)
+	w.player.cam.make_current()
+	cam.free()
 
 func _rate() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)

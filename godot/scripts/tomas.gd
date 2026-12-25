@@ -28,6 +28,7 @@ const BRUISES := [[Vector2(0.848, 0.560), Vector2(0.034, 0.042), Color(0.30, 0.1
 	[Vector2(0.915, 0.543), Vector2(0.016, 0.007), Color(0.35, 0.05, 0.05), 0.95]]
 var gaze := Vector3.ZERO # in a scene: where he looks, whatever else is near
 var mouth := 0.0
+var weak := 0.0 # from the cold (cold.gd): he shakes, his head sinks and his eyes fall shut
 var feeling := WORN
 var face := {} # each part of the expression now
 
@@ -239,8 +240,9 @@ func _process(dt: float) -> void:
 	clock += dt
 	# breathing, slower and deeper than normal
 	var br := sin(clock * 1.45)
-	_bone("spine02", Quaternion(Vector3.RIGHT, br * 0.010))
-	_bone("spine01", Quaternion(Vector3.RIGHT, br * 0.012))
+	var shakes := weak * smoothstep(-0.3, 0.4, sin(clock * 0.9)) * sin(clock * 41.0) * 0.007 # in bouts
+	_bone("spine02", Quaternion(Vector3.RIGHT, br * 0.010 + weak * 0.05 + shakes))
+	_bone("spine01", Quaternion(Vector3.RIGHT, br * 0.012 + weak * 0.05 + shakes))
 	# the eyes and head turn towards the player when they are close, and drift back to the fire
 	var goal := fire
 	if player and player.global_position.distance_to(global_position) < 5.0 and (talking or fmod(clock, 11.0) < 6.5):
@@ -252,7 +254,7 @@ func _process(dt: float) -> void:
 	var want := Vector3(clampf(atan2(to.x, to.z), -0.9, 0.9), clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.5, 0.6), 0)
 	look = look.lerp(want, 1.0 - exp(-dt * 2.2))
 	_bone("neck01", Quaternion(Vector3.UP, look.x * 0.25))
-	_bone("head", Quaternion(Vector3.UP, look.x * 0.4) * Quaternion(Vector3.RIGHT, -look.y * 0.35 + 0.02 * sin(clock * 0.37)))
+	_bone("head", Quaternion(Vector3.UP, look.x * 0.4) * Quaternion(Vector3.RIGHT, -look.y * 0.35 + 0.02 * sin(clock * 0.37) + weak * 0.30 + shakes * 1.5))
 	var dart := 0.03 * signf(sin(clock * 1.9)) * signf(sin(clock * 0.83))
 	for e in ["eye_L", "eye_R"]:
 		_bone(e, Quaternion(Vector3.UP, clampf(look.x * 0.3 + dart, -0.4, 0.4)) * Quaternion(Vector3.RIGHT, clampf(-look.y * 0.4, -0.25, 0.25)))
@@ -262,7 +264,7 @@ func _process(dt: float) -> void:
 		blink = 1.0
 	if blink > 0.0:
 		blink = maxf(0.0, blink - dt * 5.0)
-	var b := sin(blink * PI)
+	var b := maxf(sin(blink * PI), weak * 0.62)
 	# not real lip movement: the jaw opens and closes unevenly while he speaks
 	mouth = lerpf(mouth, absf(sin(clock * 9.0) * sin(clock * 5.3 + 1.0)) * 0.32 if talking else 0.0, 1.0 - exp(-dt * 18.0))
 	for n: String in feeling:

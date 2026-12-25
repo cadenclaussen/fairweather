@@ -78,6 +78,7 @@ func sleeve(wrist: Vector3, elbow: Vector3) -> void:
 	m.normal_scale = 0.5
 	m.normal_texture = load("res://assets/textures/curly_teddy_natural/curly_teddy_natural_nor_gl.jpg")
 	m.uv1_scale = Vector3(3, 3, 1)
+	preload("res://scripts/pelt.gd").over(m, true)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = m

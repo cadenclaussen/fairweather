@@ -51,14 +51,15 @@ As built in Godot (`godot/scripts/cold.gd`), warmth and health only. The numbers
 - Wren speaks once at each stage. The cold waits during cutscenes.
 - Standing in the flames burns away all his health in 4 seconds in a full fire, slower in a small one, and Tomas shouts at him. Rolling through burns him for a moment too (asked for by the user, 2026-12-25; the numbers are Claude's).
 - When health runs out the screen goes dark and Day 1 starts again (`story.md`).
-- Not built: hunger, stamina, and Tomas weakening without a fire.
+- **Stamina** (`_breathe()` in `scripts/player.gd`): he runs for about 28 seconds before he must stop. From half of that on, his breath comes faster and the view heaves a little ("Less head movement" calms it). Worn out he says so and can only walk, until he has 40% back: about 4 seconds standing still, longer walking. Sliding and rolling cost nothing. Running for his life on Day 2 he lasts more than twice as long, so that the wolves can always be outrun. No heartbeat or breathing is heard: nobody breathes aloud in this game yet (`sound.md`).
+- **Hunger**: on the morning of Day 2, until the hare is eaten, he gets cold 25% faster and tires 40% faster. There is no sign of its own for it yet.
 
 As built in the prototype:
 
 | Bar | Falls | Comes back |
 |-----|-------|------------|
 | Health | Injuries, or warmth or food at zero | Slowly, while warm and fed |
-| Warmth | Faster at night, higher up and when wet. The wool blanket slows it | Beside a lit fire |
+| Warmth | Faster at night, higher up and when wet. The wool blanket slows it, and the bear's fur halves it | Beside a lit fire |
 | Food | 4 an hour | Berries, 9 each |
 | Stamina | Running and jumping | Walking or resting |
 
@@ -112,6 +113,7 @@ One good cut beats five wild ones. Fights are rare and short, and are won by wat
 - **Two wolves:** they hold back while he looks at them, so one keeps his eyes while the other circles behind.
 - **Full hands:** slashing drops the branches he carries.
 - **No health bars for enemies:** a hurt wolf limps, bleeds and backs off, and the third cut kills it.
+- **The blood is shown** (user, 2026-12-25: "make the wolf fight look a lot more real"). Each cut opens a wound where the knife hit, and blood runs down the coat, flies off the knife, drips behind the wolf and gathers under it when it is dead. It stays dark red (`look.md`).
 - **Later:** the same moves against one wolf in the whiteout of Day 4, and quiet attacks from behind in the fog of Day 5.
 
 As built (Claude's numbers, to be changed once the user has tried it):
@@ -122,7 +124,26 @@ As built (Claude's numbers, to be changed once the user has tried it):
 - After it is rolled past, its side is open for 1.9 seconds, long enough to roll, turn and run at it.
 - His tiredness shows in his hand, which sinks and heaves. It is not heard yet, because there are no voices or breathing so far (`sound.md`).
 
+## The bear
+
+It can kill him, is hard, and can be killed (user, 2026-12-25). When it warns and when it attacks is in `wildlife.md`. As built (Claude's numbers):
+
+| Attack | Its sign | Costs | What to do |
+|--------|----------|-------|------------|
+| Paws, one to three blows | A paw goes up, 0.4 seconds | 20% health each | Step back, or roll |
+| Bite | The head goes low, 0.3 seconds | 16% | Step back |
+| Charge | It gathers itself, 0.9 seconds | 30% | Roll out of its way. Then it is open |
+| Rearing up and slamming down | It stands up, 0.95 seconds | 36% | Get away or roll. Then it is open |
+
+- **Tough:** fourteen ordinary cuts. A deep one, while it is open, counts as two. Only a deep cut stops it.
+- **Its fur** (user, 2026-12-25): if he kills it he gets warm fur, and loses heat half as fast. As built: he takes it with E from the dead bear, while the screen is dark for a few seconds. It halves every loss of warmth: the air, wet clothes and the wind at the edge of the valley. It does not help Tomas. It is seen on his sleeves.
+- **The knife:** he can draw it near the bear from the morning of Day 2, before the hare is caught.
+- **Saving:** the game is not saved while it is angry. A dead bear stays dead.
+- In the checks a careful player wins 8 times of 8 in about 20 seconds, but hurt, and one who only hacks away wins 0 of 8. The user has not tried it yet.
+
 ## Tomas
+
+As built in Godot (`_look_after()` in `scripts/cold.gd`, the numbers are Claude's): from gathering the first wood until the meal on Day 2, he loses strength while the fire is out, faster the colder it is. In full night he lasts about 6 and a half minutes. He says so three times, at 65%, 38% and 15%, and is seen to shake, sink forward and close his eyes, and his breath gets thinner. A good fire gives him everything back in 75 seconds. If he dies the screen says "Tomas froze", and the day starts again. On the way to the lake and back it does not count: there the story looks after the fire.
 
 - He weakens until treated, and at night without a lit fire near him. He recovers slowly beside one. If he dies the player loses, and starts again at the beginning of that day (user, 2026-12-24). The prototype still lets the story go on.
 

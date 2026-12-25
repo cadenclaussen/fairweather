@@ -348,7 +348,8 @@ func begin() -> void:
 	_mouse(false)
 	world.begin_day()
 	if world.day_one:
-		Save.restore(world.day_one)
+		if not Save.restore(world.day_one):
+			world.day_one.wake()
 	Settings.apply(world)
 
 func _pause() -> void:

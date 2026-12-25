@@ -20,6 +20,9 @@ const GLIDE := 9.0 # metres a second at most when he slides over the ice
 const PUSH := 1.15 # seconds from one push to the next
 const BRAKES := 6.0 # how hard he can brake, in metres a second, a second
 const STEERS := 1.5 # radians a second
+const TIRES := 28.0 # seconds he can run, rested and fed
+const RESTS := 11.0 # seconds until he has his breath back, standing still. Walking it takes longer
+const READY := 0.4 # worn out he cannot run until he has this much of it back
 const SLIDE_LOW := 0.13 # how far his knees bend
 var cam := Camera3D.new()
 var neck := Node3D.new() # tips the camera in a roll, and is still otherwise
@@ -43,6 +46,10 @@ var slid := 0.0 # metres, all together
 var slider: Node3D # what he sees of himself. Made when he first gets near the ice.
 signal pushes
 var bob := 0.0
+var breath := 1.0 # 1 is rested, 0 worn out. No bar shows it: the view heaves (docs/survival.md)
+var winded := false # he cannot run until he has caught his breath
+var tires := 1.0 # how quickly he does: hunger makes it more, fear less (cold.gd)
+var huff := 0.0
 var play := true
 var pace := 1.0 # the cold slows him down
 var lying := 0.0 # in a scene: how high his eyes are when he lies down
@@ -81,6 +88,22 @@ func _crouch(on: bool) -> void:
 	crouched = on
 	cap.height = LOW if on else TALL
 	shape.position.y = cap.height / 2.0
+
+## Running wears him out, and standing still gives him his breath back
+func _breathe(dt: float, speed: float) -> void:
+	if speed > (RUN + WALK) * 0.5 * pace and not sliding and rolling <= 0.0:
+		breath = maxf(0.0, breath - dt / TIRES * tires)
+	else:
+		breath = minf(1.0, breath + dt / RESTS * lerpf(1.0, 0.6, minf(1.0, speed / WALK)))
+	if breath <= 0.0:
+		winded = true
+	elif breath >= READY:
+		winded = false
+	huff += dt * TAU / lerpf(3.0, 1.15, tired()) # one breath
+
+## How hard he breathes, from 0 to 1. Nothing shows until half of it is gone.
+func tired() -> float:
+	return smoothstep(0.5, 0.0, breath)
 
 ## Which way the keys point, over the ground. Zero if none is pressed.
 func _way() -> Vector3:
@@ -147,7 +170,8 @@ func _physics_process(dt: float) -> void:
 	if low != crouched and not held:
 		_crouch(low)
 	_slide(dt)
-	var dir := _way() * (CROUCH if crouched else (RUN if Settings.down("run") else WALK)) * pace
+	var runs := Settings.down("run") and not crouched and not winded
+	var dir := _way() * (CROUCH if crouched else (RUN if runs else WALK)) * pace
 	if rolling > 0.0:
 		dir = roll_dir * lerpf(ROLL_SPEED, WALK, done)
 	if held:
@@ -160,6 +184,7 @@ func _physics_process(dt: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * dt
 	move_and_slide()
 	var speed := Vector2(velocity.x, velocity.z).length()
+	_breathe(dt, speed)
 	if rolling <= 0.0 and not sliding:
 		bob += speed * dt * 4.2
 	eyes = lerpf(eyes, lying if lying > 0.0 else cap.height - EYES - (SLIDE_LOW if sliding else 0.0), 1.0 - exp(-dt * (2.5 if lying > 0.0 else 9.0)))
@@ -169,7 +194,7 @@ func _physics_process(dt: float) -> void:
 	if body.visible:
 		eyes = LOW - EYES # up from here
 		body.done()
-	cam.position.y = eyes + sin(bob) * 0.022 * Settings.sway() * minf(speed, 1.0)
+	cam.position.y = eyes + (sin(bob) * 0.022 * minf(speed, 1.0) + sin(huff) * 0.016 * tired()) * Settings.sway()
 	neck.transform = Transform3D.IDENTITY
 	if slider and (sliding or slider.visible):
 		if not sliding:

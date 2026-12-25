@@ -15,7 +15,10 @@ const TAKES := {
 	"click": [2, -12.0, 0.04], "metal": [3, -14.0, 0.06], "wire": [3, -10.0, 0.05], "knife": [2, -14.0, 0.03], "cut": [1, -10.0, 0.0],
 	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08],
 	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "climb": [1, -5.0, 0.0], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05],
-	"yelp": [3, -9.0, 0.06], "push": [4, -11.0, 0.06], "bite": [2, -5.0, 0.05], "shot": [1, 0.0, 0.0]}
+	"yelp": [3, -9.0, 0.06], "push": [4, -11.0, 0.06], "bite": [2, -5.0, 0.05], "shot": [1, 0.0, 0.0],
+	# the wild animals (tools/sound/wild.py)
+	"bear_huff": [3, -8.0, 0.06], "bear_growl": [3, -5.0, 0.06], "bear_roar": [3, -1.0, 0.05], "bear_clack": [2, -10.0, 0.05], "chickadee": [3, -20.0, 0.04], "goose": [3, -22.0, 0.04],
+	"elk": [1, -20.0, 0.03], "marmot": [3, -17.0, 0.03], "squirrel": [3, -19.0, 0.06], "chipmunk": [2, -21.0, 0.05], "grouse": [2, -6.0, 0.06]}
 const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide"]
 const STILL := 60.0 # as quiet as nothing, in decibels
 const FAR_WOLF := Vector3(-160, 60, -260)
@@ -24,6 +27,7 @@ var world: Node3D
 var clock := 0.0
 var hush := 0.0 # in a scene: the wind holds its breath, from 0 to 1
 var hushed := 0.0
+var gale := 0.0 # under the ridge the wind is much louder (border.gd)
 var takes := {}
 var last := {} # the take played last, so that it is not played twice in a row
 var loops := {}
@@ -141,7 +145,7 @@ func _process(dt: float) -> void:
 	# slow gusts: the leaves answer a little after the wind
 	var gust := smoothstep(-0.25, 0.55, gusts.get_noise_1d(clock * 0.09))
 	var after := smoothstep(-0.25, 0.55, gusts.get_noise_1d((clock - 1.2) * 0.09))
-	_level("wind", (0.10 + 0.22 * gust) * lerpf(1.0, 1.5, night) * (0.6 if e.morning else 1.0) * calm, dt)
+	_level("wind", (0.10 + 0.22 * gust) * lerpf(1.0, 1.5, night) * (0.6 if e.morning else 1.0) * calm * (1.0 + 2.5 * gale), dt)
 	_level("leaves", (0.05 + 0.30 * after) * (0.5 if e.morning else lerpf(1.0, 0.7, night)) * calm, dt)
 	_level("air", 0.16 * (1.0 - night * 0.6) * calm, dt)
 	_burn(dt)
@@ -223,3 +227,13 @@ func _hare() -> void:
 	if now and not fight and world.player.position.distance_to(h.global_position) < 18.0:
 		play("rustle", h.global_position, -2.0 - 5.0 * h.held)
 	fight = now
+
+## The voice of the bear (scripts/bear.gd)
+func bear(what: String, where: Vector3) -> void:
+	match what:
+		"slap":
+			play("thud", where, 2.0)
+		_:
+			var n := "bear_" + what
+			if TAKES.has(n):
+				play(n, where)

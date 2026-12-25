@@ -45,6 +45,8 @@ func _run() -> void:
 	await m._new_game()
 	await _wait(5)
 	var d: Node = w.day_one
+	while d.busy: # he wakes first
+		await process_frame
 	var p: Node = d.places
 	var strip: Control = d.hud.strip
 	# directions

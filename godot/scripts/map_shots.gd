@@ -30,7 +30,9 @@ func _run() -> void:
 	w.add_child(m)
 	await create_timer(3.0).timeout
 	await m._new_game()
-	await create_timer(5.0).timeout
+	while w.day_one.busy: # he wakes first
+		await process_frame
+	await create_timer(1.0).timeout
 	await _snap("strip_start", 2)
 	m._open_map()
 	await _snap("paper_start")

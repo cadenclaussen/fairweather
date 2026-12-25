@@ -9,7 +9,7 @@
 - **The game stays in Godot, and Unreal is not installed.** Tomas is made to look as good as possible without it (user, 2026-12-24).
 - **The first Godot test is the wreck at night**, with Tomas by the fire (user, 2026-12-24).
 - **Late autumn, with no snow in the forest until the Day 4 storm** (user, 2026-12-24, `world.md`). It replaces the snowy ground of the first Godot test. Leaves are gold, never bright red.
-- Nothing but Ines's scarf is bright red (`world.md`). The hare's blood on Day 2 is dark red.
+- Nothing but Ines's scarf is bright red (`world.md`). The hare's blood on Day 2 is dark red, and so is the wolves'.
 
 ## Menus (user, 2026-12-24)
 

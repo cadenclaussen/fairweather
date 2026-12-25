@@ -242,7 +242,7 @@ func scare(fast := 6.6) -> void:
 
 ## The knife has reached it
 func cut_by(power: float, deep: bool) -> void:
-	wound += maxf(power, 0.99) # tired cuts are slower, but not worth less
+	wound += maxf(power, 1.0) # tired cuts are slower, but not worth less. (At 0.99 it took four to kill it, not three)
 	cut.emit(deep)
 	var side := _to_him().normalized().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
 	slip = (-_to_him().normalized() + side * 0.25) * (3.6 if deep else 2.8)

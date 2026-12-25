@@ -1,15 +1,17 @@
 extends "res://scripts/wreck_night.gd"
 ## A place to try the knife, on the open ground by the lookouts' camp (scenes/practice.tscn). It is not part of the story and saves nothing.
 ##   Godot --path godot res://scenes/practice.tscn
-## 1 or 2: how many come. 3: cold hands on or off. R: again. Esc: quit.
+## 1 or 2: how many wolves come. B: the bear. 3: cold hands on or off. R: again. Esc: quit.
 
 const Knife := preload("res://scripts/knife.gd")
 const Foe := preload("res://scripts/foe.gd")
+const Bear := preload("res://scripts/bear.gd")
 const SPOT := Vector2(343, -850)
-const HELP := "Left click: slash        Right click: roll        1 / 2: how many come        3: cold hands        R: again        Esc: quit"
+const HELP := "Left click: slash        Right click: roll        1 / 2: how many wolves        B: the bear        3: cold hands        R: again        Esc: quit"
 var knife: Knife
 var health := 1.0
 var many := 1
+var bear := false # it comes instead of the wolves
 var words := Label.new()
 var bar := ColorRect.new()
 var red := ColorRect.new()
@@ -58,10 +60,15 @@ func _say(what: String) -> void:
 
 func _again() -> void:
 	for f in find_children("*", "Node3D", false, false):
-		if f is Foe: # the dead ones too
+		if f is Foe or f is Bear: # the dead ones too
 			f.free()
 	health = 1.0
 	knife.tired = 0.0
+	knife.bloody(0.0)
+	preload("res://scripts/spill.gd").of(self).clear()
+	if bear:
+		come_bear()
+		return
 	for i in many:
 		come(i)
 
@@ -87,12 +94,33 @@ func come(i := 0) -> Node3D:
 				come(randi() % 3)))
 	return f
 
+func come_bear() -> Node3D:
+	var p := player.position - player.global_basis.z * 13.0
+	var b := Bear.new(self, at(p.x, p.z))
+	b.position = b.den
+	add_child(b)
+	b.rotation.y = player.rotation.y + PI
+	b.says.connect(func(what: String) -> void: sound.bear(what, b.global_position + Vector3.UP * 1.2))
+	b.hits.connect(func(harm: float, side: float, how: String) -> void:
+		health = maxf(0.0, health - harm)
+		since = 0.0
+		red.color.a = 0.6
+		knife.hurt(side)
+		sound.play("bite" if how == "bite" else "thud", Vector3.INF, 4.0)
+		_say(how.capitalize() if health > 0.0 else "The bear killed you. Again: R"))
+	b.beaten.connect(func() -> void: _say("You killed the bear"))
+	return b
+
 func _unhandled_input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo):
 		return
 	match e.physical_keycode:
 		KEY_1, KEY_2:
+			bear = false
 			many = 1 if e.physical_keycode == KEY_1 else 2
+			_again()
+		KEY_B:
+			bear = true
 			_again()
 		KEY_3:
 			knife.cold = 0.0 if knife.cold > 0.0 else 1.0

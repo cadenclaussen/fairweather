@@ -10,6 +10,11 @@ const CLOSE := 3.5 # metres from the fire: all of its warmth, and none of it
 const AWAY := 7.0
 const WET := 300.0 # seconds from warm to frozen in wet clothes, whatever the hour
 const DRY := 25.0 # seconds to dry close to a full fire
+const STARVED := 1.25 # how much quicker he gets cold before the first meal of the day, and how much quicker he tires
+const PUFFED := 1.4
+const HIS := 0.7 # Tomas loses his strength more slowly than Wren his warmth: he has the wreck behind him
+const MENDS := 75.0 # seconds by a full fire until Tomas has all of it back
+const HIS_WORDS := [[0.65, "Wren... I can't stop shaking. We need that fire."], [0.38, "Wren. Please. The fire."], [0.15, "...Wren..."]]
 const EMBERS := 0.55 # how warm the ashes are, against a full fire
 const DYING := 90.0 # seconds from full health to none, once there is no warmth left
 const IN_FIRE := 0.65 # metres from the middle: he is standing in the flames
@@ -31,10 +36,18 @@ var touched := 0.0 # how hot the flames were that he was last in
 var burnt := false # the fire hurt him last, not the cold
 var paused := false # during cutscenes
 var ease := 1.0 # less while he runs for his life (race.gd)
+var coat := 1.0 # the share of the cold that gets through to him: half with the bear's fur (wildlife.gd)
+var gale := 0.0 # the share of his warmth that the wind under the ridge takes each second (border.gd)
 var wet := 0.0 # 1 when he has just climbed out of the lake. It only dries by a fire.
 var ashes := Vector3.INF # the lookouts' fire: only warm ashes, but he can dry himself there
 var say := Callable()
 var said := 0 # how many of WORDS
+var hungry := false # he has not eaten today
+var his_life := 1.0 # Tomas's strength. Without a fire it runs out, and then the day is lost (docs/survival.md)
+var in_care := false # it only counts while the fire is Wren's to look after (day_one.gd)
+var his_said := 0 # how many of HIS_WORDS
+var shout := Callable()
+var out_of_breath := 0.0 # seconds before he says so again
 var clock := 0.0
 var effort := 0.0
 var mine := Breath.new()
@@ -93,12 +106,29 @@ func _process(dt: float) -> void:
 		health = minf(1.0, health + gain)
 		var near := by_fire()
 		wet = maxf(0.0, wet - near * dt / DRY)
-		warmth = clampf(warmth + dt * (near / THAW - (chill() * ease + wet / WET) * (1.0 - near)), 0.0, 1.0)
+		warmth = clampf(warmth + dt * (near / THAW - (chill() * ease * (STARVED if hungry else 1.0) + wet / WET + gale) * coat * (1.0 - near)), 0.0, 1.0)
 		if warmth <= 0.0:
 			health = maxf(0.0, health - dt / DYING)
 			burnt = burning > 0.0
+		_look_after(dt)
 		_speak()
+		out_of_breath -= dt
+		if world.player.winded and out_of_breath <= 0.0 and say:
+			out_of_breath = 90.0
+			say.call("Wren", "Can't... run. Need a moment.")
 	show_it(dt)
+
+## Tomas cannot move, so only the fire keeps him alive
+func _look_after(dt: float) -> void:
+	if not in_care:
+		return
+	var warm: float = smoothstep(0.1, 0.6, world.fire.heat)
+	his_life = clampf(his_life + dt * (warm / MENDS - chill() * HIS * (1.0 - warm)), 0.0, 1.0)
+	if his_said > 0 and his_life > HIS_WORDS[his_said - 1][0] + 0.2:
+		his_said -= 1
+	if his_said < HIS_WORDS.size() and his_life < HIS_WORDS[his_said][0] and shout:
+		shout.call("Tomas", HIS_WORDS[his_said][1])
+		his_said += 1
 
 func _speak() -> void:
 	if said > 0 and warmth > WORDS[said - 1][0] + 0.25:
@@ -118,12 +148,14 @@ func show_it(dt: float) -> void:
 	var bout := shiver * smoothstep(-0.15, 0.35, shake.get_noise_1d(clock * 0.45))
 	p.cam.rotation.z = shake.get_noise_1d(500.0 + clock * 9.0) * 0.006 * bout * Settings.sway()
 	world.wood.shiver = maxf(bout, shiver * 0.35)
+	p.tires = ease * (PUFFED if hungry else 1.0)
 	p.pace = lerpf(1.0, 0.68, smoothstep(0.2, 0.0, warmth))
 	var speed := Vector2(p.velocity.x, p.velocity.z).length()
 	effort = lerpf(effort, smoothstep(2.2, 4.2, speed), 1.0 - exp(-dt * 0.35))
 	var air := smoothstep(0.32, 0.56, world.evening.now)
 	mine.strength = air * 1.3 if p.rolling <= 0.0 else 0.0
-	mine.effort = maxf(effort, shiver * 0.35)
-	his.strength = air
+	mine.effort = maxf(maxf(effort, shiver * 0.35), p.tired())
+	his.strength = air * lerpf(0.35, 1.0, his_life) # it gets thinner as he gets weaker
 	his.effort = 0.1
+	world.tomas.weak = smoothstep(0.75, 0.1, his_life)
 	his.transform = world.tomas.mouth_at()

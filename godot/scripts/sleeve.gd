@@ -20,6 +20,7 @@ func _init(which: int) -> void:
 	cloth.normal_texture = load("res://assets/textures/curly_teddy_natural/curly_teddy_natural_nor_gl.jpg")
 	cloth.uv1_scale = Vector3(2.5, 6.0, 1.0)
 	material_override = cloth
+	preload("res://scripts/pelt.gd").over(cloth)
 
 ## Bends the arm from this shoulder to where the hand is. `pole` is the side the elbow goes to.
 func follow(hand: Node3D, shoulder: Vector3, pole: Vector3) -> void:

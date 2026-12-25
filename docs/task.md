@@ -266,23 +266,6 @@
   - [ ] The user says whether it looks right
 - **Solution**: `_see_lake()` in `godot/scripts/day_one.gd`, about 7 seconds: black strips slide in, the view turns to the lake and closes in a little, Wren speaks, and the view widens again as control comes back. The line "The medical kit." is gone, so that his only words are about the lake. Wind, fire and water keep moving. `day_one_check.gd` checks the turn and the return of control, and pictures from four spots round the kit all show the lake.
 
-### 29. Roll with right click
-- **Status**: IN_PROGRESS (third version made, waiting for the user's opinion)
-- **Type**: Feature
-- **Requested**: "can you add a right click to roll, and rolling works while crouched as well", then "do some research of how to make a first person roll, look at some other games, it has to make sense and actually seem like a roll"
-- **Acceptance Criteria**:
-  - [x] Right click rolls, standing or crouched
-  - [x] After a roll he is crouched if C is held, and standing if not
-  - [x] He stays down if the roll ends where there is no room to stand
-  - [x] The story can still be played through
-  - [ ] The user says it looks like a roll and is not dizzying
-- **Failures**:
-  - The view turned a full circle: "wayyy too trippy". Players of Mirror's Edge complained of the same.
-  - The view only dipped and leaned 8 degrees: "definitely doesn't work". Nothing in it showed a roll.
-  - Tipping the horizon for sideways rolls looked wrong in pictures. They now go over one shoulder with a slight lean.
-- **Solution**: From DICE's talk on Mirror's Edge: animate what the movement is like from the eyes, not what the head does, and keep the body in view. The hands go down on the ground, the dark of his coat hides the moment he is upside down, then the boots swing over against the sky and the view comes level. Backwards runs the other way round. The camera is `_tumble()` in `godot/scripts/player.gd`; the body is `godot/scripts/roll_body.gd` (parts of Tomas's model, bent in code) and the dark `godot/shaders/tuck.gdshader`. It takes 0.95 s and goes about 4 m (3 m at first; the user asked for "a bit more"). Checked frame by frame in pictures forwards, right and backwards, and with `roll_check.gd`, `crouch_check.gd` and `day_one_check.gd`. How it feels in motion was not checked.
-- **Still weak**: Wren has Tomas's hands, trousers and boots, and his jacket in another colour, until Wren has a look of his own. The body is only seen in a roll. There is no sound.
-
 ### 30. Gather wood and light the fire, and a better-looking fire
 - **Status**: IN_PROGRESS (made, waiting for the user to play it)
 - **Type**: Feature
@@ -372,17 +355,6 @@
 - **Solution**: Four new steps in `day_one.gd` between `WARM` and the ration bar. `fuel_line.gd` makes the hose, with a bright flat end and a last drop of fuel, and `hand_radio.gd` the radio, whose lamp follows the voice. Tomas can now change expression (`feel()`) and look at a chosen place (`gaze`). The call takes 58 seconds. `day_one_check.gd` plays it all, and `tools/call_shots.sh` takes the pictures.
 - **Still weak**: Only seen in still pictures. No sound: the voice on the radio is only words on screen. The dialogue that `story.md` does not give is Claude's.
 
-### 35. Options for the title, Esc and settings screens
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested**: "can you work the in the claude code artifact that is for this project, and determine some ideas for title screen + esc screen /setting screen configurations and have a ton of options for me to pick from, all fitting in with the theme, and not necessarily overcomplicating"
-- **Acceptance Criteria**:
-  - [x] Many options for each of the three screens, drawn on the game's own pictures, on the project's artifact
-  - [x] They fit the theme: no bright red, no exact time shown, no story given away
-  - [x] The user can mark the ones they like and send them back
-  - [x] The user picks, and the picks are recorded in `docs/look.md`
-- **Solution**: A "Choose the menus" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#menus, with 12 title screens, 12 Esc screens, 8 settings screens, 6 letterings and a list of settings to include. The copy is `docs/map/index.html` with `docs/map/menus/`. All ideas are Claude's. Checked in headless Chrome at laptop and phone width. The user picked T2, E2, S2 and the Carved lettering, and building them is task 36.
-
 ### 34. The light across the lake, and sleeping
 - **Status**: IN_PROGRESS
 - **Type**: Feature
@@ -471,17 +443,6 @@
   - [ ] The user plays it and says whether it works
 - **Solution**: There was no saving at all, only the settings were kept. `scripts/save.gd` saves at each step of the story, every 8 seconds and on Quit to title, but never in the middle of a scene. `tools/save_check.sh` plays, closes, opens the game as a second program and continues. The checks for Day 1, the camp limit and the menus pass.
 
-### 42. Options for the minimap and the expanded map
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested**: "I want you to do the same kind of planning + options thing on the same artifact for the minimap, with the same styling ideas, and a minimap + expanded map version"
-- **Acceptance Criteria**:
-  - [x] Many designs on the project's artifact, each drawn both as a minimap over the game and as an expanded map
-  - [x] They use the real shape and places of the valley, and fit the theme and the menus already picked
-  - [x] The user can mark the ones they like and send them back
-  - [x] The user picks, and the picks are recorded in `docs/look.md`
-- **Solution**: A "Choose the minimap" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#maps, with 12 designs drawn both ways, 10 things the map can show and 5 choices for how it works. The copy is `docs/map/index.html` with `docs/map/maps/`; `maps/source/draw.sh` draws the maps from the terrain code in the page. All ideas are Claude's. Checked in headless Chrome at laptop and phone width, and the buttons by script. The user picked M4 and B1, and building them is task 43.
-
 ### 43. Build the direction strip and the paper map
 - **Status**: IN_PROGRESS
 - **Type**: Feature
@@ -494,17 +455,6 @@
   - [ ] The user plays it and says whether it feels right
 - **Failures**: The second drawing had pen strokes and dozens of small drawn peaks. The user: "no i dont like that map, there is one mountain, not a 100 at each spot, redraw that, don't take my handrawn thing so literally". Half of one river had looked empty because it was drawn grey above the mine.
 - **Solution**: `scripts/places.gd`, `strip.gd` and `map.gd`, opened with M by `menu.gd`. The land is shaded from the game's own heights and forest (`tools/map_land.gd`, then `docs/map/maps/source/draw.sh paper`). `map_check.gd` passes, and so do the checks for Day 1, the camp limit, the cold, the menus and saving. The pictures were looked at. Later requests, both done: "get rid of the little mountain icons on the map", and "instead of x's, use 8 different markers of differently small colored flags". The lookouts' flags and the far places cannot be found yet, because Day 2 is not built.
-
-### 44. Options for the icon of the current goal
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested**: "I want a better icon for where the mission currently is poitning you to, gimme 10 options on the artifact"
-- **Acceptance Criteria**:
-  - [x] 10 icons on the map page, each drawn on the strip and on the paper map
-  - [x] None can be taken for the fire, a place, a flag or the lookouts' flags, and none is bright red
-  - [x] The user can pick one and send it back
-  - [x] The user picks, and the pick is recorded in `docs/look.md`
-- **Solution**: A "Choose the goal icon" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#goal, with 10 icons in 4 colours (`docs/map/maps/goal.js`). All ideas are Claude's. Checked in headless Chrome. The user picked G1 and asked for it in the game: `Places.diamond()`, drawn by `strip.gd` and `map.gd`. `map_check.gd` and `day_one_check.gd` pass, and the pictures were looked at.
 
 ### 45. The morning of Day 2: the snare and the hare
 - **Status**: IN_PROGRESS
@@ -522,22 +472,6 @@
 - **Solution**: Made, waiting for the user to play it. Eight new steps after `MORNING`, played by `godot/scripts/day_two.gd`. The hare is a free rigged rabbit, given longer ears with black tips, longer legs and greyer fur. The tracks are prints in the frost. `day_two_check.gd` walks through the whole morning from the sleep scene on, and saves and loads at every step. The checks for Day 1, the camp, the cold, the evening, the menus, the map, saving, branches, crouching and rolling pass. The tracks, the snare and the hare add nothing that could be measured to the time a frame takes.
 - **Failures**: The wire was a coil floating beside the tail, and was only there on Day 2, which made no sense (user). It is now copper inside one of the wreck's own torn cables (`split_cable.gd`), beside the fuel hose from Day 1 on. The empty cover stays when he takes it.
 - **Still weak**: Only seen in still pictures, not in motion. No sound. The dialogue is Claude's. Tomas's meat hardly shows behind his knee. The first snare is the only one that can be set.
-
-### 46. The hare again: the kill, carrying it, cooking it and the fire's warnings
-- **Status**: IN_PROGRESS
-- **Type**: Bug
-- **Requested**: After playing Day 2: "when tomas holds the meal after, it clips through his leg"; "when you pick up wood while lighting a new campfire, the hare dissapears and reappears"; "when you light a flame with only 2 peieces of wood, the warning 'the flame is getting low' is immediately said"; the kill is "too on the middle", with no blood, "not gorey enough, but not completely peaceful"; and the hare can be cooked with the wood still in his hand although the fire is not high enough. The user agreed to Claude's plan, with one change: "its fine if the cut is visible, just dont show any insides, just a red streak", and "make sure the hands are all good, i agere that is 100% the hardest part".
-- **Acceptance Criteria**:
-  - [ ] The kill is shown: he holds the hare down with one hand, the player presses E, the cut is a red streak with no insides, it kicks and goes still, and the blood stays in the frost
-  - [ ] Both hands look natural in every part of the kill, from the player's eyes
-  - [x] With the first branch he hangs the hare on his belt, and it does not come back by itself. By the fire he lays it down, and it stays in sight
-  - [x] Cooking needs three branches in the fire and strong flames. Wood in his hands goes on first, and the words say how many are missing
-  - [x] Adding wood stops the warning, and it is not said again soon after
-  - [x] Tomas's meal touches neither his leg nor his body, seen from several sides
-  - [x] Saving works in every new state, and all checks pass
-- **Solution**: The kill was rebuilt after the user's second look, and waits for them to play it. `godot/scripts/hand.gd` closes each finger on the handle until it touches. `godot/scripts/kill.gd` puts the knife on the hare first, then the hand on the knife, then an arm with bones of true length from a shoulder below his eyes, and he leans in close. The cut is opened by the blade's own movement, so it only shows where the knife has passed. The blood wells up, runs down through the fur (`fur.gdshader`), and then soaks into the ground between the leaves (`ground.gdshader`) in place of a picture laid on top. Tomas lifts his arm and closes his hand round the stick (`take()` in `tomas.gd`). The warning came from Tomas's line still waiting to be said when wood was added, and is now dropped. Looked at in pictures taken in quick succession, and every check passes.
-- **Still weak**: Seen in pictures, not played. No sound, which the kill needs most.
-- **Failures**: The user played it and did not like the animation (2026-12-25): the knife is not held properly, the hands look really weird, the arms look too long, the cut appears before he makes it, the blood just appears on the ground, and it looks fake. The arms had been stretched to reach, and the fingers were bent by fixed angles instead of closing on the handle.
 
 ### 47. Tomas's boots and jacket
 - **Status**: IN_PROGRESS
@@ -562,7 +496,7 @@
   - [x] The volume setting works, and the sound stops with the pause
   - [x] Every sound is free, with its licence in `CREDITS.md`
   - [x] All checks pass
-- **Solution**: `godot/scripts/sound.gd` plays everything, and `godot/tools/sound/make.py` makes its 88 files from fourteen free recordings (links in `CREDITS.md`) and noise made in code. `docs/sound.md` says what is heard when. Checked with `sound_check.gd`, new tests in both days' checks, and by measuring the game's own mix.
+- **Solution**: `godot/scripts/sound.gd` plays everything, and `godot/tools/sound/make.py` makes its 103 files (2.2 MB) from fourteen free recordings (links in `CREDITS.md`) and noise made in code. `docs/sound.md` says what is heard when. Checked with `sound_check.gd`, new tests in both days' checks, and by measuring the game's own mix.
 - **Still weak**: Claude cannot hear. Levels, lengths and pitches were measured, but whether it sounds right is for the user to say. Made without a recording, so the likeliest to sound artificial: the knife, the cut, the cloth, the wire, the wind and the owl.
 - **Failures**: Freesound, OpenGameArt, Kenney and BigSoundBank do not allow AI programs, so nothing was taken from them. The free owl recording had only beak-clacking.
 
@@ -602,20 +536,6 @@
 - **Failures**: On the bare earth by the fire, a low thump under each step "sounds like someone is banging on a door" (user, 2026-12-25). The thump is gone.
   - "honestly the footsteps sounds are just horrible, can you please just make them simpler and better" (user, 2026-12-25): steps built from filtered and layered pieces are gone. Now `footsteps()` only cuts single steps out of a real walk on grass (all of Day 1) and in snow (the morning of Day 2).
 
-### 52. Day 2, first half: the lake and the camp
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: "I want you to begin working on the next section of the plot, talk to me first, then plan it". Beats 3 to 8 of Day 2 in `story.md`, from leaving to the binoculars.
-- **Acceptance Criteria**:
-  - [x] The user agrees to the plan, and to Claude's three fixes to the plot: the men cross at dawn and are hidden in the meadow when Wren leaves, Tomas hides every sign of Wren, and the cave cannot be reached before Day 4
-  - [x] White and clear ice can be told apart, and clear ice breaks as `survival.md` says
-  - [x] The camp can be explored in any order, and is quiet
-  - [x] It ends with the two men seen through the binoculars
-  - [x] Dying after leaving goes back to when he left
-  - [x] Saving works at every new step, and all checks pass
-- **Failures**: No way over the white ice existed at first: it was left to chance. Two ways are now always white. The tent could not be seen from the ice until it stood on the brow, and trees hid one of the men.
-- **Solution**: `crossing.gd`, `lake.gd`, `camp.gd` and `men.gd` (see `CLAUDE.md`). Checked with `crossing_check.gd` (all four parts), every older check, and pictures of each place and scene. 61 to 149 pictures a second in the new places, 42 by the wreck. Not judged yet by the user: how it plays, and the new sounds, which Claude cannot hear.
-
 ### 53. Fighting with the knife
 - **Status**: IN_PROGRESS (made, waiting for the user to try it)
 - **Type**: Feature
@@ -626,57 +546,6 @@
   - [x] The animations are looked at in motion, not only in single pictures
   - [ ] The user tries it and says whether it feels right
 - **Solution**: `knife.gd`, `foe.gd` and the practice scene (see `CLAUDE.md`). Checked with `knife_check.gd`, and every move filmed frame by frame.
-
-### 54. Day 2, second half: the race back, the wolves and Tomas
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: The rest of Day 2 in `story.md`, beats 9 to 11, split off from task 52 with the user's agreement. "a real fight is fine as well, but if you reach the fire, then the wolves run off". Then: "the wolves are next right, can you build that?", and "yes" to the plan below (2026-12-24).
-- **Acceptance Criteria**:
-  - [x] After the binoculars the men walk back along the flags. If they see Wren there is a shot, and he starts again at the camp
-  - [x] He crosses the clear ice as the light goes: no running, and he has to keep moving
-  - [x] Between the shore and the fire: a howl close by, eyes between the trees, then two wolves. One holds his eyes while the other circles
-  - [x] He can fight or back away to the fire. Running with his back turned brings them in sooner. Three good cuts drive one off, and it limps away. At the firelight the rest run
-  - [x] The wolves look real up close: stalking, growling, lunging, biting, limping. They go round trees
-  - [x] Tomas is bruised but alive and the fire nearly out. Wren feeds it, they talk, he holds up the scarf, and Day 2 ends
-  - [x] Losing to the wolves goes back to the shore just before the howl. Losing to the ice or the men goes back to the camp
-  - [x] It can be saved and continued, and all checks pass
-- **Failures**: The first free wolf looked like a cartoon up close (round blue eyes, human teeth), so another was used. In the first pictures the fight was too dark to read, the bruises were painted inside the eyelids, and the scarf hid Tomas's face.
-- **Solution**: `scripts/race.gd`, with `wolf.gd`, `foe.gd`, `men.gd`, `lake.gd`, `tomas.gd`, `show_scarf.gd` and `save.gd`. The wolf is "Fully Rigged IK/FK Wolf" by stephenmmichie (CC-BY 4.0), with fur, face and most moves made in code. Played by the new `race_check.gd` in seven parts, and looked at in pictures (`tools/race_shots.sh`). Two wolves close by cost about 4 pictures a second (44 to 40). Not yet played by the user, and Claude cannot hear the new sounds.
-
-### 60. The wolves are too hard, and their eyes too creepy
-- **Status**: COMPLETED
-- **Type**: Bug
-- **Requested**: "the wolves are way too hard, they track you down, outrun you, and are literally unkillable. their eyes are also a little bit too creepy, not the vibe i was going for, so let's fix that" (2026-12-24)
-- **Acceptance Criteria**:
-  - [x] They can be killed, also by someone who plays badly
-  - [x] He can outrun them, and they give up
-  - [x] Their eyes look like a wolf's and do not glow
-  - [x] The checks for the knife and the end of Day 2 pass
-- **Solution**: `foe.gd`, `knife.gd`, `wolf.gd`, `race.gd`. A cut only counted in full for about a quarter of a second in the lunge, and they growled out of the knife's reach. Now every cut that lands counts, three kill, and the second wolf runs when the first dies. They run 3.7 metres a second at most and he runs 4.2. A new part of `race_check.gd`, `clumsy`, turns slowly and clicks at random: it won four times out of four with 70 to 90% health left. Not yet played by the user.
-
-### 61. The wolves move weirdly from side to side
-- **Status**: COMPLETED
-- **Type**: Bug
-- **Requested**: "also the way that the wolves move side to side is really really weird" (2026-12-24)
-- **Acceptance Criteria**:
-  - [x] They walk the way their body points, and only the head watches him
-  - [x] They do not keep changing direction
-  - [x] The checks for the knife and the wolves pass
-- **Solution**: In `foe.gd` the body kept pointing at him while it slid sideways, and could change direction from one moment to the next. Now it steers like an animal: it turns first and walks forwards, and keeps its way round for at least 3.5 seconds. `knife_check.gd` measures it: 1641 steps in 20 seconds, none sideways, 3 turns. Looked at with `tools/race_shots.sh circle`.
-
-### 62. A shorter trek across the lake
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: "i feel like the trek across the ice takes really really long, both ways, and we have to do it multiple times." Then, to Claude's ideas: "ok yeah lets do 1, 2, and 3, and use r to slide on ice, you are going to have to make an animation for that, and introduce the key somewhere that makes sense" (2026-12-24). 1: the walk through the woods is skipped with a fade. 2: he slides on white ice. 3: no crossing is played twice, each has one new thing (Days 3 and 4, in the plan only)
-- **Acceptance Criteria**:
-  - [x] After leaving Tomas he is at the edge of the ice, and after the binoculars at the edge on the camp's side
-  - [x] R slides on the ice, much faster than running, and never carries him onto thin ice
-  - [x] What is seen of him while he slides is animated, and looks right up close
-  - [x] The key is explained the first time he stands on the ice, and is in the settings
-  - [x] Both crossings of Day 2 are measured before and after
-  - [x] `story.md` says what each crossing on Days 3 and 4 is for
-  - [x] Saving works, and all checks pass
-- **Solution**: `to_ice()` in `crossing.gd` fades to the edge of the ice both ways. `_slide()` in `player.gd` is the slide: up to 9 m a second, and he stops by himself before thin ice and the shore, so thin ice is always walked (11 tries straight at it, no strain). `scripts/slide_body.gd` is what he sees: arms out for balance and legs that push in turn. The scrape is made from the snow recording. Measured by the scripted player: there 273 s to 132 s, back 322 s to 195 s. The thin stretch on the way back was also halved (114 to 56 m). All checks pass, also saving. Not judged by a person yet: how it feels and sounds.
 
 ### 52. Saving seems not to work
 - **Status**: IN_PROGRESS (made, waiting for the user to try it)
@@ -746,3 +615,62 @@
   - [x] `sound_check.gd` passes
   - [ ] The user likes it
 - **Solution**: `even()` in `tools/sound/make.py` turns down the sharp grains inside each step, and the highest notes are softened. Measured: about a quarter less jumpy, and a fifth of the sound above 2.5 kHz that there was.
+
+### 63. Ten areas to improve, and work on them
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "I just want you to work on the game a bunch, like a lot a lot of work, identify 10 areas that can be improved first" (2026-12-25)
+- **The ten areas** (found by Claude in the docs, the code, pictures and measurements):
+  1. Stamina: agreed in `survival.md`, not built (task 64)
+  2. Tomas does not weaken without a fire: agreed, not built (task 65)
+  3. The opening: he does not wake up, as `story.md` has it (task 66)
+  4. The edge of the valley: the agreed warnings are not built (task 67)
+  5. The frame rate at the wreck: 40 to 46, elsewhere 60 to 149 (task 68)
+  6. Hunger: agreed signs, not built (with task 64)
+  7. Snares: only the first one can be set
+  8. Music: none, and nothing decided
+  9. Voices: none, and nothing decided
+  10. The story: no prologue, and nothing after Day 2
+- **Acceptance Criteria**:
+  - [x] Ten areas are identified
+  - [ ] The ones that need no decision from the user are built and checked
+
+### 68. The frame rate at the wreck
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: From task 63
+- **Acceptance Criteria**:
+  - [x] What each part costs is measured
+  - [ ] The wreck is clearly faster, and looks the same in pictures from before and after
+- **Failures**: Shorter shadow distances and half-size contact shadows gained little or nothing. A cheaper shadow edge made grass and leaves speckle, so it is only used by the setting "Smooth". No soft edge on sunlight saves about 2 ms, but looked dark and heavy
+- **Solution so far**: Firs more than 64 m away are drawn from their lighter copy. Old and new code measured in turn, twice each: beside the helicopter 43 to 46, by the fire 39 to 42 frames a second, about 8%. That is not clearly faster yet. By the fire the forest costs most (13 of 27 ms), then low plants (7) and sun shadow (6). The laptop also varies by itself: the same code once gave 25
+
+### 69. Wildlife
+- **Status**: IN_PROGRESS (made, waiting for the user to try the bear and hear the sounds)
+- **Type**: Feature
+- **Requested**: "I want you to add wildlife. Little critters on the grind like squirrels and chipmunks, birds in the air, maybe some bears with dens, come up with 10 - 20 ideas for aniimals to add as wildlife". Claude gave 16, and the user: "do all of them step by step, and yes the bear can kill you. Make the bear challenging, but killable with attack patterns that are realistic and blood actually taken similar to the wolves when you attack. The other animals should have a full animation kit, and actually look good."
+- **Acceptance Criteria**:
+  - [x] 10 to 20 ideas that fit the season and the story
+  - [x] Free models found, with sources and licences in `CREDITS.md`
+  - [x] On the ground: red squirrel, chipmunk, live hares, ermine, red fox, marmot
+  - [x] In the air and trees: ravens, chickadees, golden eagle, owl, grouse, geese
+  - [x] Big: black bear with a den, mountain goats, deer, elk herd
+  - [x] Each has a full set of moves (rests, looks about, eats, walks, runs or flies, startles) and looks good up close in pictures
+  - [x] The bear warns first, can kill Wren, has several realistic attacks, is hard but can be killed, and bleeds where the knife hits
+  - [x] None come near the lake (the clue of Day 2), and none disturb the story's scenes
+  - [x] The frame rate at the wreck is not clearly worse
+  - [x] Checks pass, and the saved game remembers a dead bear
+- **Failures**: Deer in the meadow could not be seen in its tall grass, elk stood behind the trees round the lookouts' camp, and goats sank into the steepest rock. Their places are now picked by a search through the real forest from where he stands.
+- **Solution**: `docs/wildlife.md`. 17 free models remade with fur, feathers, faces and bones, moved by `beast.gd` and `bird.gd`. `wild_check.gd` (4 runs), `bear_check.gd` (4 runs) and all earlier checks of the story, the menus, the map, the sounds and the saving pass. All of them together cost 0.7 ms a frame by the fire (42.9 to 41.6 pictures a second).
+
+### 70. A warm fur from the bear
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "if you kill a bear, you get warm fur, which makes you lose heat 1/2 as fast"
+- **Acceptance Criteria**:
+  - [x] Once the bear is dead, he can take its fur
+  - [x] With it he loses heat half as fast, everywhere he loses heat
+  - [x] He can see that he has it
+  - [x] The saved game remembers it, and starting the day again or a new game does not keep it wrongly
+  - [x] Checks pass, and the docs are current
+- **Solution**: E at the dead bear takes the fur (`wildlife.gd`). `coat` in `cold.gd` is 0.5 with it: in the check he loses 0.031 of his warmth where it was 0.061. `pelt.gd` and `pelt.gdshader` grow the fur on his sleeves, and the bear lies there without it. Saved with the dead bear.

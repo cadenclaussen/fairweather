@@ -34,7 +34,9 @@ func _run() -> void:
 	await _snap("title_settings")
 	m._back()
 	await m._new_game()
-	await create_timer(5.0).timeout
+	while w.day_one.busy: # he wakes first
+		await process_frame
+	await create_timer(1.0).timeout
 	w.day_one.say("Tomas", "There's a medical kit in the tail. It tore off uphill, behind us.")
 	await create_timer(3.0).timeout
 	await _snap("game", 2)

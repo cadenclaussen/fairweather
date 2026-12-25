@@ -6,6 +6,7 @@ extends Node3D
 ## All of the posing is in the model's own units, on the standing wolf: Y up, +Z ahead, and SIZE makes metres of them.
 
 const Foe := preload("res://scripts/foe.gd")
+const Spill := preload("res://scripts/spill.gd")
 const SIZE := 0.0047 # 0.82 m at the shoulder
 const SHELLS := 20
 const SPINE := ["COG_Jnt_01", "Spine_1_Jnt_02", "Spint_2_Jnt_03", "Spine_3_Jnt_04", "Spine_4_Jnt_05", "Head_Jnt_06"]
@@ -21,6 +22,7 @@ const TROT := [0.0, 0.5, 0.5, 0.0]
 const GALLOP := 3.1 # metres in one stride of the model's own gallop
 const LEAP := [0.30, 0.67] # the part of that gallop in which it flies
 static var made := {} # the coat is worked out once
+static var spots: Array[Array] = [] # places a knife can reach: [where on the standing wolf, which way it faces, which bone holds it]
 var foe: Node3D
 var model: Node3D
 var skel: Skeleton3D
@@ -50,7 +52,19 @@ var bend := 0.0 # of the back, to its left
 var spun := 0.0
 var flinch := 0.0
 var pitch := 0.0 # of the ground under it
-var cuts: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]
+# its wounds, for shaders/wolf_fur.gdshader, all on the standing wolf
+var cuts: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO] # where, and how much blood has run from it
+var ways: Array[Vector4] = [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO] # which way the blade went, and half as long as the cut
+var outs: Array[Vector3] = [Vector3.UP, Vector3.UP, Vector3.UP] # which way the skin faces there
+var held_by := [0, 0, 0] # the bone each moves with
+var flows := [0.0, 0.0, 0.0] # how much blood runs from each in the end
+var hit := 1.0 # the side it was last hit on: 1 its left
+var falls := 1.0 # the side that is up when it lies dead
+var mouth := 0.0 # his blood round its mouth
+var next_drip := 0.0
+var pooled := false
+var skin: Skin
+var spill: Node3D
 var shine := 0.0
 var hurts := 0 # how often it has been cut
 var look_at_him := true
@@ -85,7 +99,9 @@ func _ready() -> void:
 				bind[n if n else skel.get_bone_name(m.skin.get_bind_bone(i))] = t
 		m.extra_cull_margin = 60.0
 	_dress()
-	foe.cut.connect(func(_deep: bool) -> void: bleed(hurts, foe.lean <= 0.0))
+	spill = Spill.of(foe.world)
+	foe.cut.connect(bleed)
+	foe.bit.connect(func(_side: float) -> void: mouth = 1.0)
 	was = global_position
 	for i in 4:
 		paws.append(_home(i))
@@ -101,7 +117,12 @@ func _dress() -> void:
 		if not made.has(key):
 			made[key] = _painted(m.mesh, kind)
 		m.mesh = made[key]
+		m.layers = 2 # the blood on the ground stays on layer 1
 		if kind.contains("body") or kind.contains("face"):
+			skin = m.skin
+			if not made.has(key + " spots"):
+				made[key + " spots"] = true
+				_reachable(m.mesh)
 			_grow(m)
 		elif kind.contains("eye"):
 			var e := ShaderMaterial.new()
@@ -135,6 +156,23 @@ func _grow(m: MeshInstance3D) -> void:
 			m.material_override = s
 		last = s
 		fur.append(s)
+
+## Remembers the places on this piece that a knife can open: not the legs, the tail, the ears or the muzzle
+func _reachable(mesh: Mesh) -> void:
+	var a := mesh.surface_get_arrays(0)
+	var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var each := bones.size() / at.size()
+	for i in at.size():
+		var p := at[i]
+		if p.y < 112.0 or p.y > 222.0 or p.z < -88.0 or p.z > 138.0:
+			continue
+		var most := i * each
+		for k in each:
+			if weights[i * each + k] > weights[most]:
+				most = i * each + k
+		spots.append([p, a[Mesh.ARRAY_NORMAL][i], bones[most]])
 
 ## Paints a piece of the model, corner by corner, by where it is on the standing wolf
 func _painted(mesh: Mesh, kind: String) -> ArrayMesh:
@@ -279,6 +317,8 @@ func _down(p: Vector3) -> Vector3:
 func _process(dt: float) -> void:
 	if dt <= 0.0:
 		return
+	if hurts > 0:
+		_bleeding(dt)
 	if foe.state == Foe.DEAD:
 		if fallen < 1.0:
 			_fall(dt)
@@ -303,12 +343,11 @@ func _fall(dt: float) -> void:
 	going = Vector3.ZERO
 	for m in fur:
 		m.set_shader_parameter("raised", hackles)
-		m.set_shader_parameter("cuts", cuts)
 	# it lies on the slope as it is
 	var p := foe.global_position as Vector3
 	var up := Vector3(foe.ground(p.x - 0.5, p.z) - foe.ground(p.x + 0.5, p.z), 1.0, foe.ground(p.x, p.z - 0.5) - foe.ground(p.x, p.z + 0.5)).normalized()
 	global_basis = Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, up), down)) * (foe.global_basis as Basis)
-	model.rotation = Vector3(0, PI, 1.50 * down)
+	model.rotation = Vector3(0, PI, 1.50 * down * falls)
 	model.position.y = 0.10 * down
 	for i in 4: # the legs go slack
 		var rest := _bind(LEGS[i][3])
@@ -354,8 +393,8 @@ func _mood(dt: float) -> void:
 	bend = _to(bend, clampf(turning * 0.10, -0.30, 0.30) + gaze.x * 0.10, 6.0, dt)
 	for m in fur:
 		m.set_shader_parameter("raised", hackles)
-		m.set_shader_parameter("cuts", cuts)
 		m.set_shader_parameter("night", shine)
+		m.set_shader_parameter("mouth", mouth)
 	for e in eyes:
 		e.set_shader_parameter("shine", shine)
 
@@ -418,10 +457,10 @@ func _pose(dt: float) -> void:
 	var nod := lame * (4.0 + 7.0 * maxf(0.0, sin((stride - paces[0]) * TAU)) * minf(speed, 1.0))
 	var breath := sin(clock * lerpf(2.4, 7.0, maxf(lame, 0.0)))
 	var sink := 25.0 * crouch + 5.0 * lame
-	var over := bend + flinch * 0.42
+	var over := bend - hit * flinch * 0.42 # away from the knife
 	var cog := Transform3D(Basis.IDENTITY, Vector3(0, level - sink * 0.75 + bob - 12.0 * flinch, 0))
 	cog = cog * _about(_bind(SPINE[0]), Vector3.RIGHT, -pitch + 0.085 * crouch + 0.02 * breath * 0.3)
-	cog = cog * _about(_bind(SPINE[0]), Vector3.BACK, foe.lean * 0.22 + sin(stride * TAU) * 0.025 * minf(speed, 2.0))
+	cog = cog * _about(_bind(SPINE[0]), Vector3.BACK, foe.lean * 0.26 * hit + sin(stride * TAU) * 0.025 * minf(speed, 2.0))
 	_put(SPINE[0], cog)
 	var m := cog
 	for i in range(1, 4):
@@ -433,8 +472,8 @@ func _pose(dt: float) -> void:
 	var low := clampf(0.30 + 0.62 * crouch + 0.35 * lame, 0.0, 1.0)
 	m = m * _about(_bind(SPINE[4]), Vector3.UP, gaze.x * 0.48) * _about(_bind(SPINE[4]), Vector3.RIGHT, 0.95 * low - gaze.y * 0.35 - 0.012 * nod + 0.5 * flinch)
 	_put(SPINE[4], m)
-	var head := m * _about(_bind(SPINE[5]), Vector3.UP, gaze.x * 0.42 + flinch * 0.7) * _about(_bind(SPINE[5]), Vector3.RIGHT, -0.86 * low - 0.34 * crouch + pitch * 0.7 - gaze.y * 0.55 + 0.10 * snarl - 0.30 * jaw * float(flying))
-	head = head * _about(_bind(SPINE[5]), Vector3.BACK, flinch * 0.35 + sin(clock * 0.7) * 0.03)
+	var head := m * _about(_bind(SPINE[5]), Vector3.UP, gaze.x * 0.42 - hit * flinch * 0.7) * _about(_bind(SPINE[5]), Vector3.RIGHT, -0.86 * low - 0.34 * crouch + pitch * 0.7 - gaze.y * 0.55 + 0.10 * snarl - 0.30 * jaw * float(flying))
+	head = head * _about(_bind(SPINE[5]), Vector3.BACK, hit * flinch * 0.35 + sin(clock * 0.7) * 0.03)
 	_put(SPINE[5], head)
 	_head(head)
 	_tail(cog)
@@ -534,8 +573,78 @@ func _blend() -> void:
 		if tracks[n].has(Animation.TYPE_POSITION_3D) and keep > 0.0:
 			skel.set_bone_pose_position(i, skel.get_bone_pose_position(i).lerp(run.position_track_interpolate(tracks[n][Animation.TYPE_POSITION_3D], gallop), keep))
 
-## It has been cut: at the shoulder, the ribs or the flank
-func bleed(n: int, left: bool) -> void:
+# ---------- its wounds
+
+## What moves a place on the standing wolf to where it is in the world now
+func _carried(b: int) -> Transform3D:
+	var n := String(skin.get_bind_name(b))
+	var on: int = bone[n] if n else skin.get_bind_bone(b)
+	return skel.global_transform * skel.get_bone_global_pose(on) * skin.get_bind_pose(b)
+
+## The knife has gone through it: opens a cut on the side he sees, where he aims
+func bleed(deep: bool) -> void:
+	var cam: Camera3D = foe.player.cam
+	var eye := cam.global_position
+	var aim: Vector3 = ((foe.middle() - eye).normalized() - cam.global_basis.z).normalized()
+	aim = (aim + cam.global_basis.x * randf_range(-0.10, 0.10) + cam.global_basis.y * randf_range(-0.08, 0.08)).normalized()
+	var carried := {}
+	var best: Array = []
+	var least := INF
+	for s in spots:
+		if not carried.has(s[2]):
+			carried[s[2]] = _carried(s[2])
+		var m: Transform3D = carried[s[2]]
+		var p: Vector3 = m * (s[0] as Vector3)
+		var to := p - eye
+		var facing := -(m.basis * (s[1] as Vector3)).normalized().dot(to.normalized())
+		if facing < 0.25:
+			continue
+		var score := aim.angle_to(to) + 0.35 * (1.0 - facing) + 0.15 * to.length()
+		for i in mini(hurts, 3): # not twice in the same place
+			score += 0.6 * smoothstep(62.0, 24.0, (s[0] as Vector3).distance_to(Vector3(cuts[i].x, cuts[i].y, cuts[i].z)))
+		if score < least:
+			least = score
+			best = s
+	if best.is_empty():
+		return
+	var moved: Transform3D = carried[best[2]]
+	var blade := (-cam.global_basis.x * (0.5 if deep else 1.0) - cam.global_basis.y * (0.85 if deep else 0.28 + randf_range(-0.30, 0.40))).normalized()
+	var out: Vector3 = best[1]
+	var way := moved.basis.inverse() * blade
+	way = (way - out * way.dot(out)).normalized()
+	var at: Vector3 = best[0]
+	var n := hurts % 3
 	hurts += 1
-	var at: Vector3 = [Vector3(20, 150, 72), Vector3(24, 158, 20), Vector3(22, 150, -50)][n % 3]
-	cuts[n % 3] = Vector4(at.x * (1.0 if left else -1.0), at.y, at.z, 1.0)
+	cuts[n] = Vector4(at.x, at.y, at.z, 0.12)
+	ways[n] = Vector4(way.x, way.y, way.z, randf_range(19.0, 23.0) if deep else randf_range(13.0, 18.0))
+	outs[n] = out
+	held_by[n] = best[2]
+	flows[n] = 1.0 if deep else 0.75
+	hit = signf(at.x) if absf(at.x) > 9.0 else -signf(way.x)
+	hit = hit if hit != 0.0 else 1.0
+	falls = hit
+	next_drip = 0.25
+	for m in fur:
+		m.set_shader_parameter("ways", ways)
+		m.set_shader_parameter("outs", outs)
+	spill.burst(moved * at, blade, (moved.basis * out).normalized(), deep)
+
+## The blood runs down its coat and drips, and when it is dead it gathers under it
+func _bleeding(dt: float) -> void:
+	for i in 3:
+		cuts[i].w = lerpf(cuts[i].w, flows[i], 1.0 - exp(-dt * 0.9))
+	for m in fur:
+		m.set_shader_parameter("cuts", cuts)
+	if foe.state == Foe.DEAD:
+		if fallen >= 1.0 and not pooled:
+			pooled = true
+			var under := Vector3.ZERO
+			for i in mini(hurts, 3):
+				under += _carried(held_by[i]) * Vector3(cuts[i].x, cuts[i].y, cuts[i].z) / minf(hurts, 3.0)
+			spill.pool(under, 1.35)
+		return
+	next_drip -= dt
+	if next_drip <= 0.0:
+		var i := randi() % mini(hurts, 3)
+		next_drip = randf_range(0.18, 0.55) / minf(hurts, 3.0)
+		spill.drip(_carried(held_by[i]) * (Vector3(cuts[i].x, cuts[i].y - 14.0, cuts[i].z) + outs[i] * 3.0), going * 0.6)

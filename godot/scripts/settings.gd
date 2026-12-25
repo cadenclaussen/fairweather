@@ -4,8 +4,9 @@ extends RefCounted
 
 const FILE := "user://settings.cfg"
 const SIZES := {"Small": 20, "Medium": 25, "Large": 33}
-# how wide the 3D picture is drawn before it is sharpened up to the screen, whether corners are shaded, and how far shadows reach
-const QUALITY := {"Smooth": [1200.0, false, 70.0], "Balanced": [1600.0, true, 120.0], "Beautiful": [2300.0, true, 160.0]}
+# how wide the 3D picture is drawn before it is sharpened up to the screen, whether corners are shaded, how far shadows
+# reach, and how finely their soft edges are drawn (very low is quicker, but speckles the grass)
+const QUALITY := {"Smooth": [1200.0, false, 70.0, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW], "Balanced": [1600.0, true, 120.0, RenderingServer.SHADOW_QUALITY_SOFT_LOW], "Beautiful": [2300.0, true, 160.0, RenderingServer.SHADOW_QUALITY_SOFT_LOW]}
 const KEYS := {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D, "run": KEY_SHIFT, "crouch": KEY_C, "roll": -MOUSE_BUTTON_RIGHT, "slide": KEY_R, "cut": -MOUSE_BUTTON_LEFT, "use": KEY_E, "map": KEY_M}
 const TAKEN := [KEY_ESCAPE, KEY_N] # the menu, and skipping ahead (scripts/wreck_night.gd)
 
@@ -49,6 +50,7 @@ static func apply(world: Node3D) -> void:
 	world.get_viewport().scaling_3d_scale = clampf(q[0] / world.get_window().size.x, 0.4, 1.0)
 	world.env.ssao_enabled = q[1]
 	world.moon.directional_shadow_max_distance = q[2]
+	RenderingServer.directional_soft_shadow_filter_set_quality(q[3])
 	if world.day_one:
 		world.day_one.hud.speech.add_theme_font_size_override("normal_font_size", SIZES[subtitles])
 	buses()

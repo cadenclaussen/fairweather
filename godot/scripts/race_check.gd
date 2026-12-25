@@ -105,6 +105,7 @@ func _men() -> void:
 func _fight(home: bool, cuts: bool, most: int) -> Dictionary:
 	var out := {"tree": 0, "n": 0, "near": INF}
 	var aside := 0
+	var tries := 0
 	while d.step == d.HOWL and not d.over and out.n < most * 2:
 		out.n += 1
 		var foes := get_nodes_in_group("foes")
@@ -121,10 +122,11 @@ func _fight(home: bool, cuts: bool, most: int) -> Dictionary:
 			_key(KEY_D, home and back.x > 0.5)
 		else:
 			_look(w.fire.position + Vector3.UP)
-			if home and w.player.velocity.length() < 0.4: # round what stands in his way
-				aside = 50
 			aside -= 1
-			w.player.rotation.y += 1.2 if aside > 0 else 0.0
+			if home and w.player.velocity.length() < 0.4 and aside < 35: # round what stands in his way, another way each time
+				aside = 50
+				tries += 1
+			w.player.rotation.y += [1.2, -1.2, 2.2, -2.2][tries % 4] if aside > 0 else 0.0
 			for k: Key in [KEY_S, KEY_A, KEY_D]:
 				_key(k, false)
 			_key(KEY_W, home)
