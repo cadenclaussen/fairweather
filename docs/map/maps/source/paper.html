@@ -1,0 +1,74 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="terrain.js"></script><script src="land.js"></script><script>
+// Wren's paper map, shaded from the land of the game: paper.html#x,y,width,height,pixels per map unit. Run by draw.sh.
+const[X,Y,WW,HH,K]=location.hash.slice(1).split(',').map(Number),cv=document.getElementById('c');cv.width=Math.round(WW*K);cv.height=Math.round(HH*K);
+const g=cv.getContext('2d');let sd=5;const R=()=>{sd=sd*16807%2147483647;return sd/2147483647};
+const at=(A,x,y)=>{const u=clamp(x/8,0,149.99),v=clamp(y/8,0,129.99),i=u|0,j=v|0,k=j*151+i,a=u-i,b=v-j;return lerp(lerp(+A[k],+A[k+1],a),lerp(+A[k+151],+A[k+152],a),b)};
+const high=(x,y)=>at(HIGH,x,y),grad=(x,y)=>[(high(x+7,y)-high(x-7,y))/28,(high(x,y+7)-high(x,y-7))/28];
+const wob=(x,y,s=3)=>[x+fbm(x*.045+5,y*.045,2)*s*2,y+fbm(x*.045,y*.045+50,2)*s*2];
+const INK='74,56,34';
+// paper
+g.fillStyle='#eadfbf';g.fillRect(0,0,cv.width,cv.height);g.scale(K,K);g.translate(-X,-Y);g.lineCap=g.lineJoin='round';
+const wash=(f,blur)=>{const c=document.createElement('canvas');c.width=161;c.height=141;const q=c.getContext('2d'),m=q.createImageData(161,141);for(let j=0;j<141;j++)for(let i=0;i<161;i++){const v=f((i-5)*8,(j-5)*8),k=(j*161+i)*4;m.data.set([v[0],v[1],v[2],v[3]*255],k)}q.putImageData(m,0,0);g.save();g.filter=`blur(${blur*K}px)`;g.drawImage(c,-44,-44,161*8,141*8);g.restore()};
+const edge=(x,y)=>smooth(-34,14,Math.min(x,y,1200-x,1040-y)+fbm(x*.02,y*.02)*20);
+wash((x,y)=>[150,110,60,clamp(.10+fbm(x*.006,y*.006)*.22+fbm(x*.03+9,y*.03)*.08,0,.3)],4);
+// the land. SOFT is the shape of each mountain as a whole, and HIGH its ridges: together one mountain reads as one mountain
+const blurred=(A,r)=>{let B=[...A];for(let n=0;n<3;n++)for(const[dx,dy]of[[1,0],[0,1]]){const C=B.slice();for(let j=0;j<131;j++)for(let i=0;i<151;i++){let t=0;for(let k=-r;k<=r;k++)t+=B[clamp(j+k*dy,0,130)*151+clamp(i+k*dx,0,150)];C[j*151+i]=t/(2*r+1)}B=C}return B};
+const FINE=blurred(HIGH,1),SOFT=blurred(HIGH,4);
+const spline=(A,x,y)=>{const u=clamp(x/8,0,150),v=clamp(y/8,0,130),i=Math.floor(u),j=Math.floor(v),w=t=>[(1-t)**3/6,(3*t**3-6*t*t+4)/6,(-3*t**3+3*t*t+3*t+1)/6,t**3/6],a=w(u-i),b=w(v-j);let t=0;for(let q=0;q<4;q++)for(let p=0;p<4;p++)t+=a[p]*b[q]*A[clamp(j+q-1,0,130)*151+clamp(i+p-1,0,150)];return t};
+{const Z=K>2?1:2,w=Math.round(WW*K/Z),h=Math.round(HH*K/Z),P=w+2,F=new Float32Array(P*(h+2)),T=new Float32Array(P*(h+2)),k=K/Z;
+for(let j=0;j<h+2;j++)for(let i=0;i<P;i++){const x=X+(i-1)/k,y=Y+(j-1)/k,f=spline(FINE,x,y),q=spline(SOFT,x,y);F[j*P+i]=f;T[j*P+i]=q*1.0+(f-q)*.95}
+const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),m=q.createImageData(w,h),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=(j+1)*P+i+1,x=X+i/k,y=Y+j/k,gx=(T[n+1]-T[n-1])/2*k/2,gy=(T[n+P]-T[n-P])/2*k/2,l=(gx+gy*1.05),f=F[n],big=Math.max(...PEAKS.map(([a,b,,r])=>Math.exp(-((x-a)**2+(y-b)**2)/(r*r)))),e=Math.max(smooth(14,48,rim(x,y)),smooth(.35,.62,big+fbm(x*.02,y*.02)*.12)*smooth(-34,14,Math.min(x,y,1200-x,1040-y)));
+  const wood=at(THICK,x,y)/9*smooth(215,160,f),gold=smooth(.5,.85,at(GOLD,x,y)/9)*smooth(200,120,f),snow=smooth(165,250,f+fbm(x*.03,y*.03,3)*34);
+  let v=[232,221,189];v=mix(v,[190,190,142],wood*.62);v=mix(v,[216,176,104],wood*gold*.6);v=mix(v,[247,244,234],snow*.92);
+  const dark=clamp(-l*.95,0,1),pale=clamp(l*.6,0,1);v=mix(v,mix([112,88,58],[124,118,116],snow),dark*.74);v=mix(v,[250,244,224],pale*.55);
+  // height lines, thin, a heavier one now and then
+  const st=40,z=f/st,gr=Math.hypot(F[n+1]-F[n-1],F[n+P]-F[n-P])/2+1e-4,d=Math.abs(z-Math.round(z))*st/gr*(Z/1);v=mix(v,[104,78,46],smooth(1.9,.5,d)*.3*(Math.round(z)%4?.65:1)*smooth(20,40,lakeD(x,y)));
+  const o=(j*w+i)*4;m.data[o]=v[0];m.data[o+1]=v[1];m.data[o+2]=v[2];m.data[o+3]=255*e}
+q.putImageData(m,0,0);g.drawImage(c,X,Y,WW,HH)}
+wash((x,y)=>[222,178,92,smooth(56,36,Math.hypot(x-535,y-757))*.6],4);
+// the water's edge, followed all the way round and out through both gorges
+const S=3,NX=460,NY=400,OX=-60,OY=-60,hh=new Float32Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)hh[j*NX+i]=height(OX+i*S,OY+j*S);
+const seg=new Map(),key=p=>p[0].toFixed(2)+','+p[1].toFixed(2),add=(a,b)=>{for(const[p,q]of[[a,b],[b,a]]){const k=key(p);seg.has(k)||seg.set(k,[]);seg.get(k).push(q)}};
+for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){const v=[hh[j*NX+i],hh[j*NX+i+1],hh[(j+1)*NX+i+1],hh[(j+1)*NX+i]],P=[[0,0],[1,0],[1,1],[0,1]],o=[];
+  for(let e=0;e<4;e++){const a=v[e],b=v[(e+1)%4];if((a<0)!=(b<0)){const t=a/(a-b),p=P[e],q=P[(e+1)%4];o.push([OX+(i+lerp(p[0],q[0],t))*S,OY+(j+lerp(p[1],q[1],t))*S])}}
+  for(let k=0;k+1<o.length;k+=2)add(o[k],o[k+1])}
+const used=new Set(),chains=[];const run=k=>{const out=[k.split(',').map(Number)];used.add(k);for(;;){const n=(seg.get(key(out.at(-1)))||[]).find(q=>!used.has(key(q)));if(!n)return out;used.add(key(n));out.push(n)}};
+for(const[k,v]of seg)if(v.length==1&&!used.has(k))chains.push(run(k));
+const soft=P=>{for(let n=0;n<16;n++)P=P.map((p,i)=>i&&i<P.length-1?[(P[i-1][0]+2*p[0]+P[i+1][0])/4,(P[i-1][1]+2*p[1]+P[i+1][1])/4]:p);return P.map(p=>wob(...p))};
+let banks=chains.filter(c=>c.length>100).sort((a,b)=>b.length-a.length).slice(0,2).map(c=>soft(c[0][0]>c.at(-1)[0]?c.reverse():c)).sort((a,b)=>a[0][1]-b[0][1]);
+const trace=P=>P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));
+g.save();g.beginPath();trace(banks[0]);trace([...banks[1]].reverse().map((p,i)=>p));
+g.beginPath();[...banks[0],...[...banks[1]].reverse()].forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();
+g.fillStyle='#e7e6d2';g.fill();g.fillStyle='rgba(98,156,176,.42)';g.fill();g.clip();
+g.filter=`blur(${3*K}px)`;g.strokeStyle='rgba(52,112,140,.5)';g.lineWidth=11;for(const b of banks){g.beginPath();trace(b);g.stroke()}g.filter='none';
+g.restore();
+// a pen line that is pressed harder in some places
+const pen=(P,w,a=.85)=>{for(let i=1;i<P.length;i++){g.beginPath();g.moveTo(...P[i-1]);g.lineTo(...P[i]);g.lineWidth=w*(1+.55*fbm(P[i][0]*.05,P[i][1]*.05+30,2));g.strokeStyle=`rgba(${INK},${a})`;g.stroke()}};
+for(const b of banks)pen(b,1.5);
+const gorge=(x,y)=>Math.min(segD(x,y,WEST),segD(x,y,EAST));
+// lines in the water: along the shore of the lake, and down the rivers
+const inside=(P,s,d)=>{const o=[];let cur=[];P.forEach((p,i)=>{const a=P[Math.max(0,i-3)],b=P[Math.min(P.length-1,i+3)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=[p[0]-(b[1]-a[1])/l*d*s,p[1]+(b[0]-a[0])/l*d*s];if(gorge(...p)>30&&fbm(q[0]*.03+d,q[1]*.03,2)>-.12)cur.push(q);else{if(cur.length>4)o.push(cur);cur=[]}});if(cur.length>4)o.push(cur);return o};
+g.strokeStyle='rgba(46,98,124,.5)';for(const[d,w]of[[6,1],[12.5,.8]])banks.forEach((b,n)=>inside(b,n?-1:1,d).forEach(P=>{g.lineWidth=w;g.beginPath();trace(P);g.stroke()}));
+const walk=(L,st,f)=>{for(let i=1;i<L.length;i++){const[a,b]=L[i-1],[c,d]=L[i],l=Math.hypot(c-a,d-b);for(let s=0;s<l;s+=st)f(a+(c-a)*s/l,b+(d-b)*s/l,(c-a)/l,(d-b)/l)}};
+for(const L of[WEST,EAST])walk(L,7,(x,y,dx,dy)=>{if(lakeD(x,y)<6||x<-70||x>1270)return;const o=(R()-.5)*9,n=5+R()*6;const p=wob(x-dy*o,y+dx*o);g.strokeStyle='rgba(40,92,120,.75)';g.lineWidth=.9;g.beginPath();g.moveTo(...p);g.quadraticCurveTo(p[0]+dx*n/2-dy*1.6,p[1]+dy*n/2+dx*1.6,p[0]+dx*n,p[1]+dy*n);g.stroke()});
+// the walls of the gorges, as shade: the wall in the north is dark, and the one in the south has the light on it
+const walls=(b,n)=>{const o=[],s=n?1:-1;b.forEach((p,i)=>{if(gorge(...p)>27||lakeD(...p)<5)return;const a=b[Math.max(0,i-4)],c=b[Math.min(b.length-1,i+4)],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,w=11+fbm(p[0]*.03,p[1]*.03+n*40,2)*8;o.push([p,[p[0]-(c[1]-a[1])/l*s*w,p[1]+(c[0]-a[0])/l*s*w]])});return o};
+banks.forEach((b,n)=>{let part=[];const all=[...walls(b,n),null];for(const q of all){if(q&&(!part.length||Math.hypot(q[0][0]-part.at(-1)[0][0],q[0][1]-part.at(-1)[0][1])<20)){part.push(q);continue}
+  if(part.length>8){g.save();g.beginPath();trace(part.map(q=>q[0]));for(const q of [...part].reverse())g.lineTo(...q[1]);g.closePath();g.fillStyle=n?'rgba(150,124,86,.5)':'rgba(84,62,40,.6)';g.fill();g.clip();
+    g.strokeStyle=n?'rgba(255,248,226,.5)':'rgba(48,34,22,.35)';g.lineWidth=.8;for(let k=0;k<part.length;k+=2){const[a,c]=part[k],t=.35+R()*.6;g.beginPath();g.moveTo(...c);g.lineTo(lerp(c[0],a[0],t),lerp(c[1],a[1],t));g.stroke()}g.restore();pen(part.map(q=>q[1]),.9,.55)}
+  part=q?[q]:[]}});
+for(const b of banks)pen(b,1.4);
+const dry=(x,y)=>lakeD(x,y)>7&&gorge(x,y)>30;
+// trees: firs, and round birches where the forest is golden
+const OPEN=[[535,757,46],[770,395,24],[480,185,24],[225,440,22],[905,335,20],[838,340,42],[600,820,17]];
+for(let y=-10;y<1050;y+=11)for(let x=-10;x<1210;x+=11){const p=[x+(R()-.5)*10,y+(R()-.5)*10],t=at(THICK,...p)/9,[a,b]=grad(...p);
+  if(R()>t*.85||!dry(...p)||Math.hypot(a,b)>.8||spline(FINE,...p)>190||rim(...p)<50||lakeD(...p)<11||lakeD(p[0],p[1]-10)<9||OPEN.some(o=>Math.hypot(p[0]-o[0],p[1]-o[1])<o[2]))continue;
+  const[u,v]=p,s=6+R()*2.5;g.beginPath();
+  if(R()<smooth(.4,.75,at(GOLD,...p)/9)){g.fillStyle='rgba(176,118,34,.55)';g.ellipse(u,v-s*.5,s*.36,s*.42,0,0,7)}else{g.fillStyle='rgba(74,82,48,.6)';g.moveTo(u,v-s*1.2);g.lineTo(u+s*.36,v);g.lineTo(u-s*.36,v)}g.fill()}
+// grass in the meadow
+for(let i=0;i<34;i++){const a=R()*6.3,r=Math.sqrt(R())*38,x=535+Math.cos(a)*r,y=757+Math.sin(a)*r;if(!dry(x,y))continue;g.strokeStyle=`rgba(${INK},.5)`;g.lineWidth=.8;g.beginPath();for(const k of[-1.6,0,1.6]){g.moveTo(x+k*.5,y);g.lineTo(x+k,y-3.6+Math.abs(k)*.5)}g.stroke()}
+// the grain of the paper
+const w=cv.width,h=cv.height,im=g.getImageData(0,0,w,h),D=im.data;for(let k=0,n=0;k<D.length;k+=4,n++){const v=(hash(n%w,n/w|0)-.5)*9;D[k]+=v;D[k+1]+=v;D[k+2]+=v}g.putImageData(im,0,0);
+</script>

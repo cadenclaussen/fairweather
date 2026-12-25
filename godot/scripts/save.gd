@@ -70,7 +70,8 @@ static func keep(d: Node) -> void:
 		"fuel": w.fire.fuel, "heat": w.fire.heat, "used": w.fire.used, "burning": w.fire.burning, "catching": w.fire.catching,
 		"carried": w.wood.carried, "lying": lying,
 		"kit": w.kit.global_transform, "kit_there": w.kit.visible, "bar_there": d.ration.bar.visible, "eaten": d.ration.eaten if d.ration.his else 0.0,
-		"warmth": c.warmth, "health": c.health, "food": c.food, "said": c.said}
+		"warmth": c.warmth, "health": c.health, "food": c.food, "said": c.said,
+		"found": d.places.found, "marks": d.places.marks}
 	var all := {"version": VERSION, "now": now}
 	var old := read()
 	if d.step == d.MORNING:
@@ -124,6 +125,10 @@ static func restore(d: Node) -> bool:
 	d.cold.health = s.health
 	d.cold.food = s.food
 	d.cold.said = s.said
+	d.places.found = s.get("found", {}) # older saves have no map
+	d.places.marks.clear()
+	for m: Variant in s.get("marks", []):
+		d.places.marks.append(m if m is Vector3 else Vector3(m.x, m.y, 0)) # the first marks had no colour
 	if d.GOALS[d.step]:
 		d.hud.aim(d.GOALS[d.step])
 	else:

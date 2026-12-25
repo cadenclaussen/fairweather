@@ -1,16 +1,16 @@
 extends CanvasLayer
-## The title screen (the camp at dusk), the Esc screen (whatever is on the screen, out of focus) and the settings over
-## either of them (docs/look.md, "Menus"). wreck_night.gd adds it only when the game itself is played, not in checks.
+## The title screen (the camp at dusk), the Esc screen (whatever is on the screen, out of focus), the settings over
+## either of them, and the paper map (docs/look.md, "Menus" and "The map"). wreck_night.gd adds it only when the game itself is played, not in checks.
 ## Esc stops the tree and time as well: the scenes run on timers that go on in a stopped tree, and the wind in the shaders.
 
-enum {NONE, TITLE, ESC, SETTINGS}
+enum {NONE, TITLE, ESC, SETTINGS, MAP}
 const Settings := preload("res://scripts/settings.gd")
 const Save := preload("res://scripts/save.gd")
 const DUSK := 0.72
 const GOLD := Color("ffd28a")
 const PALE := Color(0.953, 0.929, 0.886, 0.8)
 const BRIGHT := Color("f3ede2")
-const NAMES := {"forward": "Walk forward", "back": "Walk back", "left": "Walk left", "right": "Walk right", "run": "Run", "crouch": "Crouch", "roll": "Roll", "use": "Use"}
+const NAMES := {"forward": "Walk forward", "back": "Walk back", "left": "Walk left", "right": "Walk right", "run": "Run", "crouch": "Crouch", "roll": "Roll", "use": "Use", "map": "Map"}
 static var begun := false # true once a day has been started: loading the scene again then goes straight into it
 
 var world: Node3D
@@ -21,7 +21,8 @@ var waiting := "" # the action whose new key is being asked for
 var blur := ColorRect.new()
 var shade := ColorRect.new() # behind the settings
 var black := ColorRect.new()
-var pages := {} # TITLE, ESC and SETTINGS
+var pages := {} # TITLE, ESC, SETTINGS and MAP
+var paper: Control = preload("res://scripts/map.gd").new()
 var rows: VBoxContainer
 var tabs := {}
 var plain := SystemFont.new()
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_title_page()
 	_esc_page()
 	_settings_page()
+	_page(MAP).add_child(paper)
 	_fill(black)
 	black.modulate.a = 0.0
 	Settings.apply(world)
@@ -339,11 +341,24 @@ func begin() -> void:
 	Settings.apply(world)
 
 func _pause() -> void:
+	_stop()
+	_focus(1.0, 0.35)
+	_show(ESC)
+
+func _stop() -> void:
 	get_tree().paused = true
 	Engine.time_scale = 0.0
 	_mouse(true)
-	_focus(1.0, 0.35)
-	_show(ESC)
+
+## Unfolds the paper map, but not in the middle of a scene
+func _open_map() -> void:
+	var d: Node = world.day_one
+	if not d or d.busy or d.over or world.player.held:
+		return
+	_stop()
+	_focus(1.0, 0.25)
+	paper.unfold(d.places)
+	_show(MAP)
 
 func _mouse(free: bool) -> void:
 	if world.player.play: # a picture run leaves the mouse alone
@@ -402,5 +417,11 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		match now:
 			NONE: _pause()
-			ESC: _resume()
+			ESC, MAP: _resume()
 			SETTINGS: _back()
+	elif Settings.hit(e, "map") and now in [NONE, MAP]:
+		get_viewport().set_input_as_handled()
+		if now == MAP:
+			_resume()
+		else:
+			_open_map()

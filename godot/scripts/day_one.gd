@@ -39,6 +39,7 @@ var lines: Array = []
 var line_left := 0.0
 var speaking := false
 var cold: Node
+var places: Node # what the strip and the paper map show
 var warned := 0 # 1 once Tomas has said that the fire is low, 2 once it is out
 var saying: Array = [] # the line being said now
 var shouts := 0
@@ -62,6 +63,9 @@ func _ready() -> void:
 	kit = world.kit
 	tomas.set_treated(false)
 	safe = player.position
+	places = preload("res://scripts/places.gd").new(self)
+	add_child(places)
+	hud.strip.places = places
 	ration = preload("res://scripts/ration.gd").new(world)
 	add_child(ration)
 	world.fire.clear()

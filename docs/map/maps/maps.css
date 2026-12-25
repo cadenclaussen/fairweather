@@ -1,0 +1,20 @@
+/* The minimap options. The frames and buttons come from ../menus/menus.css. */
+.opts .duo{padding:26px 0 30px;border-top:1px solid var(--line)}
+.opts .duo .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:start;margin-bottom:14px}
+.opts .duo h4{font-size:23px;line-height:1.15;margin:0}
+.opts .duo .hd p{margin:4px 0 0;font-size:16px;line-height:1.45;max-width:80ch}.opts .duo .hd .c{color:var(--soft);font-size:15px}
+.opts .duo .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px 20px}
+.opts .how{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 18px;align-items:center;margin-bottom:12px}.opts .how b{font-size:17px}
+@media(max-width:640px){.opts .how{grid-template-columns:1fr}.opts .duo .hd{grid-template-columns:1fr}}
+.fr svg{display:block;overflow:hidden}.fr svg text{stroke:none;font:inherit;fill:inherit;paint-order:stroke}
+.fr .mm{width:20cqw;height:20cqw;right:2.6%;bottom:4.6%}
+[data-corner="Top right"] .fr .mm{bottom:auto;top:4.6%}
+[data-corner="Top left"] .fr .mm{bottom:auto;right:auto;top:4.6%;left:2.6%}
+.fr .mm>*{position:absolute;inset:0;width:100%;height:100%}
+.fr .cz{font-family:Cinzel,Palatino,serif;letter-spacing:.02em;text-transform:uppercase}
+.fr .key{font-size:1.9cqw;opacity:.85;text-shadow:0 .1cqw .6cqw #000}
+.fr .full{inset:0;width:100%;height:100%}
+.fr .folds{background:linear-gradient(90deg,transparent 24.6%,rgba(80,60,30,.28) 25%,rgba(255,255,255,.3) 25.3%,transparent 26%,transparent 49.6%,rgba(80,60,30,.28) 50%,rgba(255,255,255,.3) 50.3%,transparent 51%,transparent 74.6%,rgba(80,60,30,.28) 75%,rgba(255,255,255,.3) 75.3%,transparent 76%),linear-gradient(transparent 49.4%,rgba(80,60,30,.28) 50%,rgba(255,255,255,.3) 50.4%,transparent 51%)}
+.fr .folds.few{background:linear-gradient(90deg,transparent 49%,rgba(80,60,30,.25) 50%,rgba(255,255,255,.35) 51%,transparent 53%)}
+.k-home,.k-place,.k-walk,.k-flag,.k-north,.k-goal,.k-name{display:none}
+.s-home .k-home,.s-place .k-place,.s-walk .k-walk,.s-flag .k-flag,.s-north .k-north,.s-goal .k-goal,.s-name .k-name{display:inline}

@@ -14,6 +14,7 @@ var ice_mat := ShaderMaterial.new()
 var flare := ColorRect.new() # the heat when he stands in the fire
 var health := Control.new()
 var left := ColorRect.new() # what is left of it
+var strip: Control = preload("res://scripts/strip.gd").new() # which way things are
 var bars: Array[ColorRect] = [] # black strips above and below, which show that this is a cutscene
 
 func _ready() -> void:
@@ -46,6 +47,8 @@ func _ready() -> void:
 		_place(c, [0.0, 0.0, 1.0, 1.0])
 		health.add_child(c)
 	add_child(health)
+	_place(strip, [0.22, 0.012, 0.78, 0.115])
+	add_child(strip)
 	for i in 2:
 		var bar := ColorRect.new()
 		bar.color = Color.BLACK
@@ -59,7 +62,7 @@ func _ready() -> void:
 	_label(dot, plain, 18, [0.0, 0.48, 1.0, 0.52])
 	dot.text = "·"
 	dot.modulate.a = 0.5
-	_label(goal, serif, 27, [0.0, 0.10, 1.0, 0.16])
+	_label(goal, serif, 27, [0.0, 0.125, 1.0, 0.185])
 	goal.modulate.a = 0.0
 	speech.bbcode_enabled = true
 	speech.scroll_active = false
@@ -118,6 +121,7 @@ func cutscene(on: bool) -> void:
 	t.tween_property(bars[0], "anchor_bottom", 0.09 if on else 0.0, 0.8)
 	t.tween_property(bars[1], "anchor_top", 0.91 if on else 1.0, 0.8)
 	t.tween_property(health, "modulate:a", 0.0 if on else 1.0, 0.4)
+	t.tween_property(strip, "modulate:a", 0.0 if on else 1.0, 0.4)
 	t.tween_property(dot, "modulate:a", 0.0 if on else 0.5, 0.4)
 
 func fade(to: float, seconds: float) -> void:

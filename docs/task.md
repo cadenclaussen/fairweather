@@ -470,3 +470,27 @@
   - [x] The checks never touch the player's own save
   - [ ] The user plays it and says whether it works
 - **Solution**: There was no saving at all, only the settings were kept. `scripts/save.gd` saves at each step of the story, every 8 seconds and on Quit to title, but never in the middle of a scene. `tools/save_check.sh` plays, closes, opens the game as a second program and continues. The checks for Day 1, the camp limit and the menus pass.
+
+### 42. Options for the minimap and the expanded map
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested**: "I want you to do the same kind of planning + options thing on the same artifact for the minimap, with the same styling ideas, and a minimap + expanded map version"
+- **Acceptance Criteria**:
+  - [x] Many designs on the project's artifact, each drawn both as a minimap over the game and as an expanded map
+  - [x] They use the real shape and places of the valley, and fit the theme and the menus already picked
+  - [x] The user can mark the ones they like and send them back
+  - [x] The user picks, and the picks are recorded in `docs/look.md`
+- **Solution**: A "Choose the minimap" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#maps, with 12 designs drawn both ways, 10 things the map can show and 5 choices for how it works. The copy is `docs/map/index.html` with `docs/map/maps/`; `maps/source/draw.sh` draws the maps from the terrain code in the page. All ideas are Claude's. Checked in headless Chrome at laptop and phone width, and the buttons by script. The user picked M4 and B1, and building them is task 43.
+
+### 43. Build the direction strip and the paper map
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: The picks from task 42: minimap M4 Directions only, expanded map B1 Folded paper. It shows the wreck and the fire, places found, the flags once found, north, the next goal, and marks the player puts down. Always there, north always up, the game stops while the big map is open, and he has it from the start. "I like these, but make the map a little bit more accurate, but nothyper-detailed since the idea is that it looks handwritten. Like for example the gorges look really bad, and there isn't water in one half of them"
+- **Acceptance Criteria**:
+  - [x] The paper map is drawn again from the game's own land and forest, still looks drawn by hand, and both gorges have water all the way
+  - [x] The strip and the map show the six things picked, and nothing else
+  - [x] The game stops while the map is open, and marks can be put down and taken away
+  - [x] Places found and marks are saved
+  - [ ] The user plays it and says whether it feels right
+- **Failures**: The second drawing had pen strokes and dozens of small drawn peaks. The user: "no i dont like that map, there is one mountain, not a 100 at each spot, redraw that, don't take my handrawn thing so literally". Half of one river had looked empty because it was drawn grey above the mine.
+- **Solution**: `scripts/places.gd`, `strip.gd` and `map.gd`, opened with M by `menu.gd`. The land is shaded from the game's own heights and forest (`tools/map_land.gd`, then `docs/map/maps/source/draw.sh paper`). `map_check.gd` passes, and so do the checks for Day 1, the camp limit, the cold, the menus and saving. The pictures were looked at. Later requests, both done: "get rid of the little mountain icons on the map", and "instead of x's, use 8 different markers of differently small colored flags". The lookouts' flags and the far places cannot be found yet, because Day 2 is not built.

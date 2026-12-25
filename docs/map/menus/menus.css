@@ -1,28 +1,28 @@
-/* The menu options section of the map page. Everything inside a mock-up (.fr) is sized in cqw, so it scales with its frame. */
-#menus{--tf:"Iowan Old Style",Palatino,Georgia,serif;--tw:400;--ts:-.01em;--tt:none;--tk:1;padding-block:40px 0}
-#menus h2{font-size:30px;line-height:1.1;margin:0 0 6px}
-#menus h3{font-size:25px;line-height:1.15;margin:44px 0 4px}
-#menus .lead{margin:0 0 18px;max-width:68ch;color:var(--soft)}
-#menus button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
-#menus button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#menus .row{display:flex;flex-wrap:wrap;gap:8px}
-#menus .row.let button{font-size:22px;font-weight:400;min-height:52px}
-#menus .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:34px 24px}
-#menus .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding-top:10px;align-items:start}
-#menus .cap b{font-size:20px;line-height:1.2}#menus .cap p{margin:2px 0 0;font-size:16px;line-height:1.45}
-#menus .cap .c{color:var(--soft);font-size:15px}
-#menus .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 28px}
-#menus .sets b{font-size:19px}#menus .sets p{margin:2px 0 10px;font-size:16px}
-#menus .tray{position:sticky;bottom:0;z-index:5;margin-top:36px;padding:12px 0;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-#menus .tray span{flex:1 1 220px}
-#menus textarea{width:100%;height:110px;font:16px/1.4 inherit;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
-#big{border:0;padding:0;background:#05070c;color:#f3ede2;max-width:none;max-height:none;width:min(98vw,calc((98vh - 64px)*16/9));overflow:hidden;border-radius:8px}
-#big::backdrop{background:rgba(3,5,9,.88)}
-#big .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;height:60px}#big .bar b{flex:1}
-#big button{font:inherit;min-height:44px;min-width:44px;background:none;color:inherit;border:1px solid #4a5260;border-radius:6px;cursor:pointer}
+/* The menu and map options on the map page. Everything inside a mock-up (.fr) is sized in cqw, so it scales with its frame. */
+.opts{--tf:"Iowan Old Style",Palatino,Georgia,serif;--tw:400;--ts:-.01em;--tt:none;--tk:1;padding-block:40px 0}
+.opts h2{font-size:30px;line-height:1.1;margin:0 0 6px}
+.opts h3{font-size:25px;line-height:1.15;margin:44px 0 4px}
+.opts .lead{margin:0 0 18px;max-width:68ch;color:var(--soft)}
+.opts button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opts .row{display:flex;flex-wrap:wrap;gap:8px}
+.opts .row.let button{font-size:22px;font-weight:400;min-height:52px}
+.opts .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:34px 24px}
+.opts .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding-top:10px;align-items:start}
+.opts .cap b{font-size:20px;line-height:1.2}.opts .cap p{margin:2px 0 0;font-size:16px;line-height:1.45}
+.opts .cap .c{color:var(--soft);font-size:15px}
+.opts .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px 28px}
+.opts .sets b{font-size:19px}.opts .sets p{margin:2px 0 10px;font-size:16px}
+.opts .tray{position:sticky;bottom:0;z-index:5;margin-top:36px;padding:12px 0;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.opts .tray span{flex:1 1 220px}
+.opts textarea{width:100%;height:110px;font:16px/1.4 inherit;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.viewer{border:0;padding:0;background:#05070c;color:#f3ede2;max-width:none;max-height:none;width:min(98vw,calc((98vh - 64px)*16/9));overflow:hidden;border-radius:8px}
+.viewer::backdrop{background:rgba(3,5,9,.88)}
+.viewer .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;height:60px}.viewer .bar b{flex:1}
+.viewer button{font:inherit;min-height:44px;min-width:44px;background:none;color:inherit;border:1px solid #4a5260;border-radius:6px;cursor:pointer}
 
 .fr{position:relative;container-type:inline-size;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#05070c;color:#f3ede2;cursor:zoom-in;line-height:1.35;user-select:none}
-#big .fr{border-radius:0;cursor:default}
+.viewer .fr{border-radius:0;cursor:default}
 .fr>*{position:absolute}.fr *{box-sizing:border-box}
 .fr .bg{inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
 .fr .crop{transform:scale(1.12);transform-origin:100% 0}

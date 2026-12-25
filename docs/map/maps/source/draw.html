@@ -1,0 +1,49 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="terrain.js"></script><script>
+// Draws one map of the valley: draw.html#style,x,y,width,height,pixels per map unit. Run by draw.sh.
+const[style,...n]=location.hash.slice(1).split(','),[X,Y,WW,HH,K]=n.map(Number),w=Math.round(WW*K),hh=Math.round(HH*K);
+const cv=document.getElementById('c');cv.width=w;cv.height=hh;const g=cv.getContext('2d'),im=g.createImageData(w,hh),D=im.data;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),P=w+2,H=new Float32Array(P*(hh+2));
+for(let j=0;j<hh+2;j++)for(let i=0;i<P;i++)H[j*P+i]=height(X+(i-1)/K,Y+(j-1)/K);
+const near=(x,y,L)=>segD(x,y,L);
+const WALKED=[...ROUTES[2].map(r=>r.pts),ROUTES[3][0].pts,ROUTES[1][0].pts];
+const known=(x,y)=>smooth(66,40,Math.min(...WALKED.map(r=>segD(x,y,r)))+fbm(x*.03,y*.03)*34);
+const LINE={paper:[92,74,48],known:[92,74,48],lines:[255,255,255],amber:[255,178,60],night:[120,160,190],snow:[120,142,170],sketch:[38,58,120],print:[120,92,60],real:[24,48,46]};
+for(let j=0;j<hh;j++)for(let i=0;i<w;i++){
+  const q=(j+1)*P+i+1,h=H[q],x=X+i/K,y=Y+j/K,gx=(H[q+1]-H[q-1])/2,gy=(H[q+P]-H[q-P])/2,gr=Math.hypot(gx,gy)+1e-4;
+  const sl=gr*K/2,lit=(gx+gy)*K/2,wet=h<=0,gw=segD(x,y,WEST),ge=segD(x,y,EAST),river=wet&&(gw<=16||ge<=16),grey=river&&gw<ge&&x<212;
+  const close=K>=3,step=style=='sketch'?(close?25:60):close&&(style=='lines'||style=='amber')?10:style=='print'?15:style=='snow'?40:20,f=h/step,dist=Math.abs(f-Math.round(f))*step/gr;
+  const major=Math.round(f)%4==0;let line=wet||Math.round(f)==0?0:smooth(major?1.7:1.15,major?.5:.2,dist)*(major?1:.6)*smooth(3.2,1,gr*K/step*2.2);
+  const shore=smooth(style=='sketch'?3.2:2.6,1,Math.abs(h)/gr)*(h>-7.5?1:0),t=wet&&!river?thin(x,y):0,deep=smooth(.05,.75,t),grain=hash(i,j)-.5;
+  const n=fbm(x*.02+3,y*.02,3),gold=smooth(.02,.3,n)*smooth(170,40,h),snow=smooth(200,260,h+n*60),mead=smooth(52,34,Math.hypot(x-535,y-755));let c,a=255;
+  if(style=='paper'||style=='known'){
+    c=mix([233,222,190],[214,196,152],clamp(.35-lit*.5,0,1)*.75);c=mix(c,[206,178,106],gold*.4+mead*.5);
+    if(wet)c=river?(grey?[150,160,158]:[84,152,166]):mix([214,224,214],[110,170,182],deep);
+    c=c.map(v=>v+grain*9+fbm(x*.08,y*.08)*8);c=mix(c,LINE.paper,Math.max(line*.42,shore*.85));
+    if(style=='known'){const k=known(x,y);c=mix([233,223,194].map(v=>v+grain*9+fbm(x*.05,y*.05)*9),c,k)}
+  }else if(style=='lines'){c=[255,255,255];a=255*Math.max(line*.85,shore,wet?(river?.55:.1+deep*.32):0)}
+  else if(style=='amber'){c=mix([12,10,6],[255,178,60],Math.max(line*.8,shore,wet?.1+deep*.25:0));c=c.map(v=>v*(j%4<2?1:.86))}
+  else if(style=='night'){c=mix([15,25,40],[52,72,98],clamp(.35+lit*.55,0,1));c=mix(c,[122,142,170],snow*clamp(.5+lit*.5,.1,1)*.75);
+    if(wet)c=river?(grey?[60,72,84]:[38,170,205]):mix([74,104,130],[30,176,210],deep);c=mix(c,LINE.night,line*.2);c=mix(c,[150,205,225],shore*.5)}
+  else if(style=='snow'){c=mix([246,248,250],[164,184,212],clamp(-lit*.75+.12,0,1));c=mix(c,[222,190,124],gold*.2*smooth(1,.5,sl));
+    if(wet)c=river?(grey?[150,162,174]:[70,176,204]):mix([222,234,240],[96,184,208],deep);c=mix(c,LINE.snow,line*.25+shore*.4)}
+  else if(style=='sketch'){c=[240,237,226].map(v=>v+grain*7);const wob=smooth(-.35,.1,fbm(x*.05,y*.05));if(Math.abs(y%34)<.55)c=mix(c,[150,170,190],.45);
+    c=mix(c,LINE.sketch,Math.max(line*.85*wob,shore*.9));if(wet&&!river&&Math.abs((x+y)%16-8)<.6)c=mix(c,LINE.sketch,.35);if(river)c=mix(c,LINE.sketch,.3)}
+  else if(style=='print'){c=h>9?mix([190,208,168],[240,238,226],smooth(110,190,h)):[222,222,196];c=mix(c,[150,160,130],clamp(-lit*.4,0,.4));c=mix(c,[250,238,196],mead);
+    if(wet)c=[176,208,220];c=mix(c,LINE.print,line*.5);c=mix(c,[50,96,120],shore*.8);if(Math.abs((x+400)%100)<.5||Math.abs(y%100)<.5)c=mix(c,[70,90,110],.35)}
+  else{c=mix([58,94,72],[196,150,58],gold);c=mix(c,[222,192,104],mead);c=mix(c,[132,128,120],Math.max(smooth(.95,1.5,sl),smooth(150,200,h)*.8));c=mix(c,[250,251,252],Math.max(snow*smooth(2,1,sl),smooth(46,30,Math.hypot((x-838)/1.1,y-338))*.95));
+    if(wet)c=river?(grey?[112,128,132]:[10,176,204]):mix([226,240,240],[16,158,186],deep);else c=c.map(v=>v*clamp(1+lit*.5,.42,1.3));c=mix(c,LINE.real,line*.25)}
+  const e=(j*w+i)*4;D[e]=c[0];D[e+1]=c[1];D[e+2]=c[2];D[e+3]=a}
+g.putImageData(im,0,0);
+// trees, except where the story needs open ground
+const clear=[[535,755,48],[600,820,18],[620,870,14],[770,395,24],[480,185,24],[225,440,20],[905,335,18],[838,340,44]];
+const T={real:['#264d40','#d9a336','rgba(12,34,34,.28)'],night:['#0d1a2b','#1d2a38','rgba(0,0,0,.25)'],snow:['#5e7488','#c39a4e','rgba(90,115,150,.3)']}[style],ink={paper:1,known:1,print:1}[style];
+if(T||ink){g.scale(K,K);g.translate(-X,-Y);const S=ink?16:10;for(let b=Math.floor(Y/S);b<(Y+HH)/S+2;b++)for(let a=Math.floor(X/S);a<(X+WW)/S+1;a++){
+  const x=a*S+hash(a,b)*S*.9,y=b*S+hash(b+500,a)*S*.9,h=height(x,y);
+  if(h<9||h>190||rim(x,y)<40||hash(a+90,b+7)<.3+h/600||clear.some(([p,q,r])=>Math.hypot(x-p,y-q)<r)||Math.hypot(height(x+2,y)-height(x-2,y),height(x,y+2)-height(x,y-2))/8>1)continue;
+  if(style=='known'&&known(x,y)<.7)continue;
+  const s=(ink?5.5:5)+hash(a,b+33)*4,bi=fbm(x*.02+3,y*.02,3)>.12&&h<120;
+  if(ink){g.strokeStyle=style=='print'?'rgba(60,100,60,.55)':'rgba(74,60,38,.6)';g.lineWidth=.9;g.beginPath();if(bi)g.arc(x,y-s*.8,s*.42,0,7);else{g.moveTo(x-s*.42,y-s*.3);g.lineTo(x,y-s*1.4);g.lineTo(x+s*.42,y-s*.3)}g.moveTo(x,y-s*.35);g.lineTo(x,y);g.stroke();continue}
+  g.fillStyle=T[2];g.beginPath();g.ellipse(x+3,y+1,s*.6,s*.25,0,0,7);g.fill();g.fillStyle=bi?T[1]:T[0];g.beginPath();
+  if(bi)g.ellipse(x,y-s*.6,s*.42,s*.62,0,0,7);else{g.moveTo(x,y-s*1.7);g.lineTo(x+s*.55,y);g.lineTo(x-s*.55,y)}g.fill()}}
+</script>

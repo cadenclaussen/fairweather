@@ -6,7 +6,7 @@ const FILE := "user://settings.cfg"
 const SIZES := {"Small": 20, "Medium": 25, "Large": 33}
 # how wide the 3D picture is drawn before it is sharpened up to the screen, whether corners are shaded, and how far shadows reach
 const QUALITY := {"Smooth": [1200.0, false, 70.0], "Balanced": [1600.0, true, 120.0], "Beautiful": [2300.0, true, 160.0]}
-const KEYS := {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D, "run": KEY_SHIFT, "crouch": KEY_C, "roll": -MOUSE_BUTTON_RIGHT, "use": KEY_E}
+const KEYS := {"forward": KEY_W, "back": KEY_S, "left": KEY_A, "right": KEY_D, "run": KEY_SHIFT, "crouch": KEY_C, "roll": -MOUSE_BUTTON_RIGHT, "use": KEY_E, "map": KEY_M}
 const TAKEN := [KEY_ESCAPE, KEY_N] # the menu, and skipping ahead (scripts/wreck_night.gd)
 
 static var mouse := 0.5 # the sliders run from 0 to 1, and the middle is how the game was made

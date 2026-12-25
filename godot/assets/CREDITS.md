@@ -17,3 +17,5 @@ Everything here is free. Add a line before adding a file.
 | `characters/tomas/`: boots, "Shoes biker boots male" by Mindfront (http://www.makehumancommunity.org/node/624) | MakeHuman community pack Shoes 03 | CC-BY 4.0: **credit them in the game** |
 | `characters/tomas/`: beard, hat, splint, fleece, skin detail | Made for this project in code (`tools/tomas/`) | Our own |
 | `fonts/Cinzel.ttf`, the lettering of the name and the menus: Cinzel by The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | Google Fonts | SIL Open Font License 1.1 (`fonts/Cinzel-OFL.txt`) |
+| `fonts/Caveat.ttf`, the handwriting on the paper map: Caveat by The Caveat Project Authors (https://github.com/googlefonts/caveat) | Google Fonts | SIL Open Font License 1.1 (`fonts/Caveat-OFL.txt`) |
+| `made/map.jpg`, the paper map | Drawn in code from the land of the game (`docs/map/maps/source/paper.html`) | Our own |
