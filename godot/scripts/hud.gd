@@ -9,6 +9,8 @@ var goal := Label.new()
 var dot := Label.new()
 var black := ColorRect.new()
 var goal_left := 0.0
+var rings := ColorRect.new() # the edge of the binoculars
+var deep := ColorRect.new() # under water
 var kept := Label.new() # says that the game has been saved
 var kept_left := 0.0
 var ice := ColorRect.new() # frost over the view, under everything else
@@ -41,6 +43,18 @@ func _ready() -> void:
 	flare.visible = false
 	_place(flare, [0.0, 0.0, 1.0, 1.0])
 	add_child(flare)
+	var round_mat := ShaderMaterial.new()
+	round_mat.shader = load("res://shaders/lenses.gdshader")
+	rings.material = round_mat
+	rings.visible = false
+	var murk := ShaderMaterial.new()
+	murk.shader = load("res://shaders/under.gdshader")
+	deep.material = murk
+	deep.modulate.a = 0.0
+	for c: ColorRect in [deep, rings]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(c, [0.0, 0.0, 1.0, 1.0])
+		add_child(c)
 	_place(health, [0.03, 0.945, 0.15, 0.951])
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for c: ColorRect in [ColorRect.new(), left]:
@@ -111,6 +125,14 @@ func frost(much: float, pale: float) -> void:
 func burn(much: float) -> void:
 	flare.visible = much > 0.0
 	(flare.material as ShaderMaterial).set_shader_parameter("amount", much)
+
+## The two round holes of the binoculars
+func lenses(on: bool) -> void:
+	rings.visible = on
+
+## Dark water over the view
+func water(to: float, seconds: float) -> void:
+	create_tween().tween_property(deep, "modulate:a", to, seconds)
 
 func show_health(h: float) -> void:
 	left.anchor_right = h

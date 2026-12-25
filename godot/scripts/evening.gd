@@ -49,6 +49,8 @@ var after_dark: Node3D # the light across the lake
 var shown := -1.0
 var morning := false # the same low sun, but from the other side, and frost on everything
 var frosted: Array[ShaderMaterial] = []
+var noon := 0.0 # on Day 2: how far the sun has gone from where it rises (0) to where it sets (1)
+var melted := 0.0 # how much of the frost is gone
 
 func _process(dt: float) -> void:
 	if resting:
@@ -67,9 +69,29 @@ func _process(dt: float) -> void:
 ## The sun is up on a new, clear day. It stays where it is: the later days are not built yet.
 func dawn() -> void:
 	morning = true
+	noon = 0.0
+	melted = 0.0
 	skip_to = -1.0
 	hold = GOLD
 	show_at(GOLD)
+
+## The middle of Day 2: a high sun over the lake, and frost only left in patches. The sun waits there.
+func midday(at: float) -> void:
+	morning = true
+	skip_to = -1.0
+	noon = 0.5
+	melted = 0.55
+	hold = at
+	show_at(at)
+
+## Later that day: the same sun as on the afternoon of Day 1
+func afternoon(at: float) -> void:
+	morning = true
+	skip_to = -1.0
+	noon = 1.0
+	melted = 0.8
+	hold = at
+	show_at(at)
 
 ## Runs on to the next mark. After the night it starts again at the afternoon.
 func skip() -> void:
@@ -82,12 +104,18 @@ func skip() -> void:
 	show_at(AFTERNOON)
 
 func height() -> float:
-	return lerpf(HIGH, LOW, now)
+	return lerpf(HIGH, LOW, now) + 12.0 * _noonday()
+
+## How near it is to the middle of Day 2, from 0 to 1
+func _noonday() -> float:
+	return 1.0 - absf(noon - 0.5) * 2.0 if morning else 0.0
 
 func sun_at() -> Vector3:
 	var up := deg_to_rad(height())
 	var round_to := deg_to_rad(lerpf(FROM, TO, now))
-	return Vector3(cos(round_to) * cos(up) * (-1.0 if morning else 1.0), sin(up), sin(round_to) * cos(up))
+	if morning: # it comes up on the other side, and crosses over during the day
+		round_to = lerpf(3.0 * PI - round_to, round_to, noon)
+	return Vector3(cos(round_to) * cos(up), sin(up), sin(round_to) * cos(up))
 
 func show_at(t: float) -> void:
 	now = t
@@ -102,11 +130,16 @@ func show_at(t: float) -> void:
 	for i in COLUMNS.size():
 		v[COLUMNS[i]] = lerpf(LOOK[k][i + 1], LOOK[k + 1][i + 1], f)
 	var light: Color = COLOURS[k][1].lerp(COLOURS[k + 1][1], f)
+	# at midday the light is white and the air is clear, and the lake shows its blue
+	var bright := _noonday()
+	light = light.lerp(Color("fff4e4"), bright)
+	v.scatter *= 1.0 - 0.8 * bright
+	v.fog *= 1.0 - 0.3 * bright
 	env.ambient_light_sky_contribution = v.sky_share
 	env.ambient_light_energy = v.ambient
 	env.tonemap_exposure = v.exposure
 	env.glow_bloom = v.bloom
-	env.fog_light_color = COLOURS[k][2].lerp(COLOURS[k + 1][2], f)
+	env.fog_light_color = COLOURS[k][2].lerp(COLOURS[k + 1][2], f).lerp(Color("b9c8d6"), bright)
 	env.fog_light_energy = v.fog_light
 	env.fog_density = v.fog
 	env.fog_sun_scatter = v.scatter
@@ -137,7 +170,7 @@ func show_at(t: float) -> void:
 		m.set_shader_parameter("shade_line", remap(up, 8.0, -4.0, 40.0, 560.0))
 	grounds[0].set_shader_parameter("frost", v.frost)
 	for m in frosted:
-		m.set_shader_parameter("hoar", 1.0 if morning else 0.0)
+		m.set_shader_parameter("hoar", 1.0 - melted if morning else 0.0)
 
 	sky.set_shader_parameter("sun_dir", sun)
 	sky.set_shader_parameter("moon_dir", moonlight.z)

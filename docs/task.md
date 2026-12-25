@@ -602,6 +602,39 @@
 - **Failures**: On the bare earth by the fire, a low thump under each step "sounds like someone is banging on a door" (user, 2026-12-25). The thump is gone.
   - "honestly the footsteps sounds are just horrible, can you please just make them simpler and better" (user, 2026-12-25): steps built from filtered and layered pieces are gone. Now `footsteps()` only cuts single steps out of a real walk on grass (all of Day 1) and in snow (the morning of Day 2).
 
+### 52. Day 2, first half: the lake and the camp
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "I want you to begin working on the next section of the plot, talk to me first, then plan it". Beats 3 to 8 of Day 2 in `story.md`, from leaving to the binoculars.
+- **Acceptance Criteria**:
+  - [x] The user agrees to the plan, and to Claude's three fixes to the plot: the men cross at dawn and are hidden in the meadow when Wren leaves, Tomas hides every sign of Wren, and the cave cannot be reached before Day 4
+  - [x] White and clear ice can be told apart, and clear ice breaks as `survival.md` says
+  - [x] The camp can be explored in any order, and is quiet
+  - [x] It ends with the two men seen through the binoculars
+  - [x] Dying after leaving goes back to when he left
+  - [x] Saving works at every new step, and all checks pass
+- **Failures**: No way over the white ice existed at first: it was left to chance. Two ways are now always white. The tent could not be seen from the ice until it stood on the brow, and trees hid one of the men.
+- **Solution**: `crossing.gd`, `lake.gd`, `camp.gd` and `men.gd` (see `CLAUDE.md`). Checked with `crossing_check.gd` (all four parts), every older check, and pictures of each place and scene. 61 to 149 pictures a second in the new places, 42 by the wreck. Not judged yet by the user: how it plays, and the new sounds, which Claude cannot hear.
+
+### 53. Fighting with the knife
+- **Status**: IN_PROGRESS (made, waiting for the user to try it)
+- **Type**: Feature
+- **Requested**: "you will also have to create the animations for knife fighting, which will become important later, so you should do that first before you do any of the second part. left click is to slash the knife, think about how to make combat interesting without it being the whole focus, and come to me with a plan before you begin"
+- **Acceptance Criteria**:
+  - [x] The user agrees to the plan (`survival.md`, "Fighting")
+  - [x] Left click slashes, and the key can be changed in the settings
+  - [x] The animations are looked at in motion, not only in single pictures
+  - [ ] The user tries it and says whether it feels right
+- **Solution**: `knife.gd`, `foe.gd` and the practice scene (see `CLAUDE.md`). Checked with `knife_check.gd`, and every move filmed frame by frame.
+
+### 54. Day 2, second half: the race back, the wolves and Tomas
+- **Status**: TASK (after 52 and 53)
+- **Type**: Feature
+- **Requested**: The rest of Day 2 in `story.md`, beats 9 to 11, split off from task 52 with the user's agreement. "a real fight is fine as well, but if you reach the fire, then the wolves run off"
+- **Acceptance Criteria**:
+  - [ ] To be written with its plan
+- **Found already**: a free wolf with real fur and a skeleton, "Grey Wolf (Rigged and Animated)" by rhcreations (https://sketchfab.com/3d-models/56de4df672654ed599777d2980bf0f53, CC-BY 4.0, through Objaverse). It has one animation, so its moves have to be made in code, like the hare's. The wolves also need to go round trees: `foe.gd` does not yet.
+
 ### 52. Saving seems not to work
 - **Status**: IN_PROGRESS (made, waiting for the user to try it)
 - **Type**: Bug
@@ -614,6 +647,50 @@
   - [ ] The user can go on from where they were
 - **Solution**: Nothing was being lost: the user's save was right (Day 2, after the meal), the game saved every 8 seconds, and Continue came back to the right place from 22 of the 23 steps (all but the very first). But that save is past the last thing built, so Continue led to a place with nothing to do and no goal. Now the goal there says so, the title says where Continue goes on and when it was saved, "Saved" shows after each step or conversation, and it also saves on pause and when the window is closed. Checked with `tools/save_check.sh`.
 - **Still weak**: The editor's Stop button ends the game at once, so up to 8 seconds are lost. A scene that is left halfway starts again from its beginning.
+
+### 55. Picking up the scarf looks wrong
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Bug
+- **Requested**: "the animation whree he picks up the scarf is not correct"
+- **Acceptance Criteria**:
+  - [x] He is seen moving the crate, reaching down, closing his hand on the scarf and lifting it
+  - [x] The scarf hangs from his hand like cloth, and he looks at it
+  - [x] Looked at frame by frame, and `crossing_check.gd` passes
+  - [ ] The user says it is right
+- **Failures**: The first version went dark instead of showing him reach for it, the crate never moved, the scarf was two stiff strips that did not touch his hand, and he looked at the trees.
+- **Solution**: One movement without a cut: he tips the crate back, closes his hand on the scarf, draws it out, lifts it and lays it over his other hand (`take_scarf.gd`). The scarf is moving cloth (`scarf.gd`). Filmed three times a second from start to end, and checked with `crossing_check.gd`.
+
+### 56. The knife from the hare onwards
+- **Status**: IN_PROGRESS (made, the user is testing it in the game)
+- **Type**: Feature
+- **Requested**: "also can you implement knife swings after you are reminded that you have a knife to kill the rabbit, so from then on you can left-click to use the knife"
+- **Acceptance Criteria**:
+  - [x] Left click does nothing before the hare is killed, and draws and slashes the knife from then on, also after loading a save
+  - [x] The game says once which button it is
+  - [x] It does not clash with the hare or the branches he carries, a roll, the scenes, the map or the menu
+  - [x] All checks pass
+- **Solution**: `_slash()` in `day_one.gd`, `stow()` in `knife.gd` and the hint in `places.gd`. Checked with `day_two_check.gd -- knife` (new) and the Day 1, Day 2, camp, menu, map, saves and knife checks.
+
+### 57. The knife's swing back
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Bug
+- **Requested**: "i like the forward swing, but not the one going back"
+- **Acceptance Criteria**:
+  - [x] The forward swing is unchanged
+  - [x] The swing going back is replaced, looked at frame by frame, and `knife_check.gd` passes
+  - [ ] The user likes it
+- **Solution**: Every slash is now the forward one (`SLASH` in `knife.gd`), and the hand comes back low, out of view. Filmed with `tools/knife_shots.sh slash`; `knife_check.gd` and `day_two_check.gd -- knife` pass.
+
+### 58. The men seen through the binoculars
+- **Status**: IN_PROGRESS (made, waiting for the user's opinion)
+- **Type**: Bug
+- **Requested**: "I really really really don't like the cutscene where he looks through the binoculars. The hands look horrible, the boot collisions are bad, the person isn't actaully holding the rifle, I MEAN THE HANDS WTH. LOCK IN. FIX THIS."
+- **Acceptance Criteria**:
+  - [x] Each man's hands look like hands, up close and from several sides, and at every moment of the scene
+  - [x] The rifle is held: one hand round the grip, the other under the fore-end, the stock at the shoulder or under the arm
+  - [x] Boots stand on the ground: not in it, not above it, not through each other or the trousers, and not sliding
+  - [x] The whole scene is filmed and looked at, and `crossing_check.gd` passes
+  - [ ] The user likes it
 
 ### 59. Snow steps a little too crunchy
 - **Status**: IN_PROGRESS

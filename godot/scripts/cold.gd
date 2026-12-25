@@ -8,6 +8,9 @@ const AIR := [[0.25, INF], [0.40, 900.0], [0.56, 420.0], [0.72, 330.0], [1.0, 27
 const THAW := 20.0 # seconds from frozen to warm, close to a full fire
 const CLOSE := 3.5 # metres from the fire: all of its warmth, and none of it
 const AWAY := 7.0
+const WET := 300.0 # seconds from warm to frozen in wet clothes, whatever the hour
+const DRY := 25.0 # seconds to dry close to a full fire
+const EMBERS := 0.55 # how warm the ashes are, against a full fire
 const DYING := 90.0 # seconds from full health to none, once there is no warmth left
 const IN_FIRE := 0.65 # metres from the middle: he is standing in the flames
 const BURNING := 4.0 # seconds from full health to none in a full fire
@@ -27,6 +30,8 @@ var singed := 0.0
 var touched := 0.0 # how hot the flames were that he was last in
 var burnt := false # the fire hurt him last, not the cold
 var paused := false # during cutscenes
+var wet := 0.0 # 1 when he has just climbed out of the lake. It only dries by a fire.
+var ashes := Vector3.INF # the lookouts' fire: only warm ashes, but he can dry himself there
 var say := Callable()
 var said := 0 # how many of WORDS
 var clock := 0.0
@@ -55,7 +60,14 @@ func chill() -> float:
 
 ## How much of the fire's warmth reaches him, from 0 to 1
 func by_fire() -> float:
-	return world.fire.heat * (1.0 - smoothstep(CLOSE, AWAY, world.player.global_position.distance_to(world.fire.global_position)))
+	var near: float = world.fire.heat * (1.0 - smoothstep(CLOSE, AWAY, world.player.global_position.distance_to(world.fire.global_position)))
+	return near if ashes == Vector3.INF else maxf(near, EMBERS * (1.0 - smoothstep(1.4, 3.2, world.player.global_position.distance_to(ashes))))
+
+## He has been in the water
+func soak(at_most: float) -> void:
+	wet = 1.0
+	warmth = minf(warmth, at_most)
+	health = maxf(0.15, health - 0.15)
 
 ## How hot the flames are that he is standing in: 0 if he is not
 func in_fire() -> float:
@@ -79,7 +91,8 @@ func _process(dt: float) -> void:
 		food -= gain
 		health = minf(1.0, health + gain)
 		var near := by_fire()
-		warmth = clampf(warmth + dt * (near / THAW - chill() * (1.0 - near)), 0.0, 1.0)
+		wet = maxf(0.0, wet - near * dt / DRY)
+		warmth = clampf(warmth + dt * (near / THAW - (chill() + wet / WET) * (1.0 - near)), 0.0, 1.0)
 		if warmth <= 0.0:
 			health = maxf(0.0, health - dt / DYING)
 			burnt = burning > 0.0

@@ -157,15 +157,23 @@ Written by Claude and agreed by the user (2026-12-24). The blocked shores and th
 
 **Afternoon: the camp**
 
-6. **Not rescuers.** Two beds, warm ashes and empty ammunition boxes.
+6. **Not rescuers.** Two beds, warm ashes and empty ammunition boxes. The camp is quiet, but not exactly creepy (user, 2026-12-24).
 7. **The map and the scarf.** The map has the circle, and shows a safe path over the ice, marked with small flags. Under a crate is something bright red: Ines's scarf.
 8. **The binoculars.** Through them he sees two men at the wreck, standing over Tomas.
+
+    As built, up to here (Claude's choices, not yet confirmed by the user): two winding ways of white ice lead over, one in the west and one along the flags. The tent stands on the brow above the shore, and Wren sees it once he is halfway. In the camp there are also a card game left in the middle and a crate with the map, and the wind moves the canvas. The binoculars work at any time, but the men are only there once he has seen the map and the scarf. It is then late afternoon. After that the game says "To be continued", and Continue leads back to the binoculars.
 
 **Sunset: the race back**
 
 9. **The thin ice.** The men are coming back along the flagged path, so he cannot use it without being seen. He crosses the thin, beautiful ice instead, in fading light, without running.
-10. **The wolves.** After dark they attack for the first time, and he fights to reach the fire.
+10. **The wolves.** After dark they attack for the first time, and he fights to reach the fire. It can be a real fight, and they run off once he reaches the fire (user, 2026-12-24).
 11. **Tomas.** Bruised but alive. "They were looking for the cargo. I told them nothing." Wren holds up the scarf. Tomas cannot look at it.
+
+Fixes to the plot (proposed by Claude, agreed by the user, 2026-12-24):
+
+- The men cross the lake at dawn and are searching the meadow, hidden by trees, when Wren sets out. So he does not see them, nor they him.
+- Tomas hears them coming and hides every sign of Wren: "I put your blanket under mine."
+- Halfway over Wren sees a tent, and that becomes the goal. The way up to the cave stays closed until Day 4.
 
 From Day 3 the player can use the flags when the men are not there.
 
@@ -262,7 +270,7 @@ What happens to Tomas is never shown or explained.
 
 ## If Tomas dies
 
-The player loses, and starts again at the beginning of that day (user, 2026-12-24). The story has one path and Tomas is always in it: "it plays as the story plays". Keeping him alive costs wood and time.
+The player loses, and starts again at the beginning of that day (user, 2026-12-24). On Day 2, dying after Wren has left for the lake goes back to the moment he left, not to the morning, so that the snare is not played twice (suggested by Claude, agreed by the user, 2026-12-24). The story has one path and Tomas is always in it: "it plays as the story plays". Keeping him alive costs wood and time.
 
 ## How it serves the heart of the game
 

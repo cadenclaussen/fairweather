@@ -4,8 +4,8 @@ extends Node
 ## share the last ration bar, see the light across the lake, and sleep until the morning of Day 2, which is scripts/day_two.gd.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "That is as far as the story goes for now. Esc can restart the day"]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Keep the fire going", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Keep the fire going", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Keep the fire going", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars"]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -40,6 +40,7 @@ var line_left := 0.0
 var speaking := false
 var cold: Node
 var two: Node # the morning of Day 2
+var crossing: Node # the rest of Day 2: the lake and the camp
 var places: Node # what the strip and the paper map show
 const WARNINGS := ["", "Wren! The fire's getting low!", "Wren! The fire's gone out!"]
 const DYING := 0.5 # branches left when he says the first
@@ -57,6 +58,7 @@ var saved_step := -1
 var talked := false # they have said something since the last save
 var save_wait := 0.0
 var call_wait := 0.0
+var knife: Node3D
 var busy := false # while something is being done, nothing can be used
 
 func _init(w: Node3D) -> void:
@@ -72,6 +74,8 @@ func _ready() -> void:
 	safe = player.position
 	two = preload("res://scripts/day_two.gd").new(self)
 	add_child(two)
+	crossing = preload("res://scripts/crossing.gd").new(self)
+	add_child(crossing)
 	places = preload("res://scripts/places.gd").new(self)
 	add_child(places)
 	hud.strip.places = places
@@ -88,12 +92,16 @@ func _ready() -> void:
 		{"at": world.wreck.line.cut, "label": func() -> String: return "Look for fuel" if step == FUEL else "", "act": _find_cut},
 		{"at": func() -> Vector3: return world.at(BED.x, BED.y, 0.1), "label": _bed_label, "can": func() -> bool: return _wood_missing() == 0, "act": _use_bed}]
 	things.append_array(two.things())
+	things.append_array(crossing.things())
 	for b: MeshInstance3D in world.wood.lying:
 		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step >= WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
 	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
 	cold = preload("res://scripts/cold.gd").new(world, hud)
 	cold.say = say
 	add_child(cold)
+	knife = preload("res://scripts/knife.gd").new(world)
+	knife.click = _slash
+	player.cam.add_child(knife)
 	hud.black.modulate.a = 1.0
 	hud.fade(0.0, 4.0)
 	say("Wren", "...Tomas?")
@@ -165,19 +173,23 @@ func _stay_near(dt: float) -> void:
 
 ## He stops, looks back towards the fire, and walks back while the screen is dark
 func _turn_back() -> void:
+	if speaking and saying[0] == "Tomas" and call_wait > 0.0:
+		speaking = false # what Tomas called need not be said again
+	await turn_back("The helicopter's back there. I should look." if step == FIND_TOMAS else "No. I can't leave him out here.", safe, world.fire.global_position + Vector3.UP)
+
+## The same anywhere: he says this, and walks back `to` a place while the screen is dark, facing `look`
+func turn_back(why: String, to: Vector3, look: Vector3) -> void:
 	busy = true
 	player.held = true
 	hud.cutscene(true)
-	if speaking and saying[0] == "Tomas" and call_wait > 0.0:
-		speaking = false # what Tomas called need not be said again
-	_shout("Wren", "The helicopter's back there. I should look." if step == FIND_TOMAS else "No. I can't leave him out here.")
-	await _turn(world.fire.global_position + Vector3.UP, 1.8)
+	_shout("Wren", why)
+	await _turn(look, 1.8)
 	await get_tree().create_timer(1.2).timeout
 	await hud.fade(1.0, 1.0)
-	player.position = safe
+	player.position = to
 	player.velocity = Vector3.ZERO
 	await get_tree().create_timer(0.8).timeout
-	await _turn(world.fire.global_position + Vector3.UP, 0.05)
+	await _turn(look, 0.05)
 	await hud.fade(0.0, 1.0)
 	_rise()
 
@@ -292,7 +304,17 @@ func _treat() -> void:
 	say("Tomas", "We need a fire, Wren. There'll be dry branches under the trees.")
 	world.evening.hold = world.evening.SUNSET # and waits there until the fire is lit
 
+## Left click. He has used his knife on the hare, and from then on it is there (the user, 2026-12-24).
+func _slash() -> void:
+	if step < COOK or busy or over or player.held or player.rolling > 0.0:
+		return
+	places.found["knife"] = true # he need not be told
+	if step == COOK and two.hare_at == "hand":
+		await two.belt("On my belt. I need my hand free.")
+	knife.cut()
+
 func _take_branch(b: MeshInstance3D) -> void:
+	knife.stow() # he needs both hands
 	if step == COOK:
 		await two.belt() # the hare, so that both hands are free
 	world.sound.play("branch", world.wood.where(b))
@@ -710,10 +732,10 @@ func _die() -> void:
 	player.held = true
 	lines.clear()
 	line_left = 0.0
-	if not cold.burnt:
+	if not cold.burnt and not crossing.drowned:
 		say("Wren", "Ines...")
-	await hud.fade(1.0, 1.5 if cold.burnt else 5.0)
-	hud.aim("You burned to death" if cold.burnt else "The cold took you")
+	await hud.fade(1.0, 1.5 if cold.burnt or crossing.drowned else 5.0)
+	hud.aim("You burned to death" if cold.burnt else "The lake took you" if crossing.drowned else "The cold took you")
 	await get_tree().create_timer(5.0).timeout
 	if get_tree().current_scene == world:
 		get_tree().reload_current_scene()
@@ -781,6 +803,9 @@ func _process(dt: float) -> void:
 	_watch_fire(dt)
 	_rest(dt)
 	cold.paused = busy
+	knife.cold = smoothstep(0.5, 0.1, cold.warmth)
+	if busy and knife.out:
+		knife.stow()
 	if cold.health <= 0.0 and not busy:
 		_die()
 	focus = {}

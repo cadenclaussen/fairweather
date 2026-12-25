@@ -16,7 +16,7 @@ The user asked how every plot point can fit into the five days when a player may
 - **Too fast:** the player has free time to gather wood, hunt or explore. Sitting by the fire skips ahead to the next part.
 - **Between days:** the player can only sleep once that day's story is finished, and sleeping always starts the next day.
   The player can only sleep once the fire has been fuelled to a certain amount (user, 2026-12-25). As built for Day 1 (the numbers are Claude's): the blanket appears by the fire after the light across the lake, and the fire needs 5 branches. Until then the blanket says how many are missing. In the morning the fire is nearly out, he is a little cold, and his health is as it was.
-- **Saving:** the game saves by itself, and Continue goes on from the same moment after it has been closed (user, 2026-12-25). Dying goes back to the start of the day.
+- **Saving:** the game saves by itself, and Continue goes on from the same moment after it has been closed (user, 2026-12-25). Dying goes back to the start of the day, except on Day 2 after he has left for the lake: then it goes back to when he left (user, 2026-12-24).
 - The exact time is not shown, only the day. The player judges the time by the sky.
 - On Day 5 the helicopter's landing triggers the fog.
 
@@ -91,9 +91,35 @@ As built in Godot: the ration bar and the first snare. The numbers are Claude's:
 ## Dangers
 
 - **Ice:** strain builds over the deep middle, quickly when running. It groans, then cracks, then breaks. Going through costs health, soaks you and leaves almost no warmth.
+  In Godot (suggested by Claude, agreed by the user, 2026-12-24; built in `scripts/lake.gd` and `scripts/crossing.gd`): he survives the first fall, drags himself out soaked and freezing, and has to turn back or hurry on. A second fall kills him. White ice always holds. On the clearest ice he has about 19 seconds standing still, 7 walking and 2 running. Soaked, he has about 3 minutes unless he gets to Tomas's fire or the warm ashes in the camp (Claude's numbers).
 - **Slopes:** past a slope of 1.25 (about 51 degrees) you slip, and a fast slide hurts when it ends.
 - **Falls:** landing hard hurts.
-- **Wolves:** two, at night, once Tomas is treated. They keep away from fire, stop while you look at them and close in when you look away. A bite costs 15 health, then that wolf backs off for 9 seconds.
+- **Wolves:** two, at night, once Tomas is treated. They keep away from fire, stop while you look at them and close in when you look away. A bite costs 15 health, then that wolf backs off for 9 seconds. In Godot they can be fought with the knife, and run off when he reaches the fire (user, 2026-12-24; not built).
+- **The knife:** left click slashes. Fighting should be interesting without being the whole focus of the game (user, 2026-12-24). See "Fighting".
+
+## Fighting (proposed by Claude, agreed by the user, 2026-12-24)
+
+The knife is built, and can be tried in a practice scene against a stand-in made of sacking. In the story he has it from the moment the hare is dead, and left click uses it from then on (user, 2026-12-24). The game says once which button it is. If he is carrying the hare, he hangs it on his belt first. There is nothing to fight yet: that comes with the wolves.
+
+One good cut beats five wild ones. Fights are rare and short, and are won by watching.
+
+- **Slash (left click):** a quick cut, always from his right to his left. It used to alternate sides, but the user did not like the swing back (2026-12-24). After a miss he is open for a moment.
+- **Timing:** a wolf drops low and growls before it lunges. A cut during the lunge hurts it and turns it away. Too early, and it bites.
+- **Dodge:** the roll. Rolling past a lunge leaves its side open for a deeper cut.
+- **Tiredness:** wild swinging makes each cut slower and weaker, heard in his breathing.
+- **Cold:** shivering slows his hands.
+- **Two wolves:** they hold back while he looks at them, so one keeps his eyes while the other circles behind.
+- **Full hands:** slashing drops the branches he carries.
+- **No health bars for enemies:** a hurt wolf limps, bleeds and backs off.
+- **Later:** the same moves against one wolf in the whiteout of Day 4, and quiet attacks from behind in the fog of Day 5.
+
+As built (Claude's numbers, to be changed once the user has tried it):
+
+- It growls for 0.8 seconds, and the lunge takes half a second. A click works from about 0.1 seconds before it leaps to 0.2 after: a moment of 0.32 seconds.
+- Three good cuts and it has had enough. A deep cut counts as two, a graze that comes too early as a quarter.
+- After a hit he is ready again in about 0.6 seconds, after a miss in 0.9. Worn out and frozen, everything takes nearly twice as long.
+- After it is rolled past, its side is open for 1.9 seconds, long enough to roll, turn and run at it.
+- His tiredness shows in his hand, which sinks and heaves. It is not heard yet, because there are no voices or breathing so far (`sound.md`).
 
 ## Tomas
 

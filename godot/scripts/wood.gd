@@ -127,6 +127,17 @@ func take(b: MeshInstance3D) -> void:
 	carry(carried + 1)
 	dip = 0.16
 
+## Lets go of everything he carries: it lies in front of his feet, and can be picked up again
+func drop() -> void:
+	var gone: Array[MeshInstance3D] = lying.filter(func(b: MeshInstance3D) -> bool: return not b.visible)
+	var p: CharacterBody3D = world.player
+	for i in mini(carried, gone.size()):
+		var at: Vector3 = p.global_position - p.global_basis.z.rotated(Vector3.UP, (i - 2) * 0.5) * (0.8 + 0.15 * i)
+		gone[i].visible = _lay(gone[i], Vector2(at.x, at.z), i) or true
+	if carried > 0:
+		world.sound.play("wood")
+	carry(0)
+
 ## Shows this many branches in his arms
 func carry(n: int) -> void:
 	carried = n

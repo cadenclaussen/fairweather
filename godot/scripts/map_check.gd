@@ -86,11 +86,11 @@ func _run() -> void:
 	_expect(m.now == m.NONE and not paused, "and so does Esc")
 	# the goal at every step of the story
 	var ok := true
-	for s in d.GOALS.size():
+	for s in d.FED + 1: # the later ones are far away, and in crossing_check.gd
 		d.step = s
 		var g: Variant = p.goal()
 		ok = ok and (g == null or (g as Vector2).distance_to(p.home()) < 60.0)
-	_expect(ok, "every step of Day 1 has a goal near the camp, or none")
+	_expect(ok, "every step up to the meal has a goal near the camp, or none")
 	d.step = d.SLEEP
 	_expect(p.shown().size() == 1 and p.shown()[0][0] == "The light", "the light across the lake is on the map once he has seen it")
 	d.step = d.MORNING

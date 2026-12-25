@@ -162,14 +162,16 @@ func _place(names: Array, side: String, move: Transform3D) -> void:
 func _at(n: String) -> Vector3:
 	return (bind[n] as Transform3D).origin
 
-func _arm(side: String, s: float, a: Vector3, c: Vector3, fingers: Vector3, back: Vector3) -> void:
+## `s` is 1 for the right arm and -1 for the left. The elbow goes to the side of `pole`, by itself outwards and back.
+func _arm(side: String, s: float, a: Vector3, c: Vector3, fingers: Vector3, back: Vector3, pole := Vector3.INF) -> void:
 	var a0 := _at("upperarm01" + side)
 	var b0 := _at("lowerarm01" + side)
 	var c0 := _at("wrist" + side)
 	var l1 := a0.distance_to(b0)
 	var l2 := b0.distance_to(c0)
 	c = a + (c - a).limit_length((l1 + l2) * 0.985)
-	var pole := Vector3(s * 0.9, -0.1, 0.5)
+	if pole == Vector3.INF:
+		pole = Vector3(s * 0.9, -0.1, 0.5)
 	var b := _bend(a, c, l1, l2, pole)
 	var pole0 := Vector3(0, 0, -1)
 	var upper := _move(a0, b0 - a0, pole0, a, b - a, pole)

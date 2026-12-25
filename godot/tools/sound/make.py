@@ -196,4 +196,23 @@ t = 19.; x = band(noise(t), 420, 3100, .2) * slow(t, 5, .7, 1); u = np.arange(n(
 while p < t: put(x, noise(.006) * np.linspace(1, 0, n(.006)), p, rng.uniform(.2, .7)); p += rng.exponential(.18)
 loop('static', x, -22, 2.)
 x = pitch(pops(9.5, 47, 1500, 9000), 1.5); loop('sizzle', x + np.roll(x, n(7.1)) + np.roll(x, n(15.7)), -27, 2.) # fat spitting
+# ---------- the lake (Day 2)
+ICE, BATH = 'Sound of cracking ice', 'Bathtub water splashes'
+def sing(t, top, low, late): # a crack far off: the ice carries its high notes faster than its low ones, so it arrives as a falling note
+    u = np.arange(n(t)) / R; f = low + (top - low) * np.exp(-u / late); return np.sin(2 * np.pi * np.cumsum(f) / R) * np.exp(-u * 3.2 / t) * np.minimum(1, u / .004)
+def groan(i): t = 2.8; x = np.zeros(n(t)); y = band(pitch(cut(ICE, .2, .8, .3), [.30, .24, .36, .27][i]), 40, 900); put(x, y / np.abs(y).max(), .0, .8); put(x, sing(1.6, [900, 700, 1100, 800][i], [95, 80, 110, 88][i], .07), .05, .35); put(x, sing(1.3, 500, 70, .09), [.6, .9, .5, .75][i], .2); return valley(x, 45, 2500, .35)
+def ice_crack(i): x = np.zeros(n(1.5)); put(x, pitch(cut(ICE, [.2, .7, 1.0, .2][i], .7, .2), [.9, .8, .75, .7][i]), 0); y = x / np.abs(x).max(); put(y, sing(.7, 1500, 130, .05), .02, .25); return y
+def ice_break(i): # it gives way piece by piece, and then the water
+    x = np.zeros(n(3.2))
+    for at, k, g in ((0, .8, 1), (.13, .62, .9), (.30, .95, .7), (.42, .5, .9)): y = pitch(cut(ICE, .2, .9, .25), k); put(x, y / np.abs(y).max(), at, g)
+    for at, k, g in ((.42, .55, 1.1), (.62, .42, .8)): y = band(pitch(cut(BATH, 3.55, .75, .2), k), 60, 7000); put(x, y / np.abs(y).max(), at, g)
+    return x
+def under(i): t = 4.; x = band(noise(t, .9), 35, 260, .4) * slow(t, 1.6, .5, 1); x /= np.abs(x).max(); y = band(pitch(cut(BATH, 6.5, 1.6, .3), .32), 40, 420); put(x, y / np.abs(y).max(), .1, .8); return x[:n(t)] * env(t, .05, 1.6)
+def climb(i): x = np.zeros(n(3.4)); y = pitch(cut(BATH, 25.1, 1.3, .4), .62); put(x, band(y, 80, 6000) / np.abs(y).max(), 0); y = pitch(cut(BATH, 34.9, 1.1, .4), .7); put(x, band(y, 80, 6000) / np.abs(y).max(), 1.5, .6); return x
+def canvas(i): y = band(pitch(cloth(i), .48), 60, 2600); return y * env(len(y) / R, .06, .25)
+takes('groan', 4, groan); takes('ice_crack', 4, ice_crack); takes('ice_break', 1, ice_break); takes('under', 1, under); takes('climb', 1, climb); takes('canvas', 4, canvas)
+# ---------- the wolves
+DOG = ['Dogs growls s005', 'Dogs growls s007'] # real growls, a little lower: a wolf is bigger
+def growl(i): x = pitch(cut(DOG[[0, 1, 0][i]], [.05, .1, 1.1][i], [1.05, 1.1, 1.1][i], .3), [.80, .84, .76][i]); return band(x, 50, 5000) * env(len(x) / R, .10, .35, 1.5)
+takes('growl', 3, growl)
 print(len(glob.glob(OUT + '*.ogg')), 'sounds,', sum(os.path.getsize(f) for f in glob.glob(OUT + '*.ogg')) // 1024, 'KB')

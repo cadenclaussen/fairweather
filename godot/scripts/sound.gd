@@ -13,7 +13,8 @@ const TAKES := {
 	"wood": [5, -6.0, 0.08], "flare": [2, -6.0, 0.06], "catch": [1, -4.0, 0.0], "hiss": [2, -6.0, 0.08],
 	"box": [1, -10.0, 0.0], "tear": [3, -8.0, 0.06], "wrapper": [3, -10.0, 0.06], "chew": [4, -14.0, 0.05], "paper": [2, -14.0, 0.05],
 	"click": [2, -12.0, 0.04], "metal": [3, -14.0, 0.06], "wire": [3, -10.0, 0.05], "knife": [2, -14.0, 0.03], "cut": [1, -10.0, 0.0],
-	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08]}
+	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08],
+	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "climb": [1, -5.0, 0.0], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05]}
 const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle"]
 const STILL := 60.0 # as quiet as nothing, in decibels
 const FAR_WOLF := Vector3(-160, 60, -260)
@@ -193,6 +194,8 @@ func _far_off(dt: float, night: float, snowing: bool) -> void:
 	if next_far > 0.0 or hush > 0.0 or snowing:
 		return
 	next_far = randf_range(28.0, 75.0)
+	if night < 0.4 and world.lake.on and world.player.position.z < -300.0:
+		return # no birds near the lake: the water is poisoned (docs/story.md)
 	var round_him := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	if night > 0.9 and randf() < 0.45:
 		_far("wolf", FAR_WOLF)

@@ -50,8 +50,8 @@ static func clear() -> void:
 ## Goes back to the start of this day (docs/story.md): the morning if there has been one, or else no save at all
 static func restart_day() -> void:
 	var all := read()
-	if all.has("dawn"):
-		all.now = all.dawn
+	if all.has("left") or all.has("dawn"):
+		all.now = all.left if all.has("left") else all.dawn
 		_write(all)
 	else:
 		clear()
@@ -81,11 +81,13 @@ static func keep(d: Node) -> void:
 		"carried": w.wood.carried, "lying": lying,
 		"kit": w.kit.global_transform, "kit_there": w.kit.visible, "bar_there": d.ration.bar.visible, "eaten": d.ration.eaten if d.ration.his else 0.0,
 		"warmth": c.warmth, "health": c.health, "food": c.food, "said": c.said,
-		"found": d.places.found, "marks": d.places.marks}
+		"found": d.places.found, "marks": d.places.marks, "wet": c.wet, "noon": w.evening.noon, "melted": w.evening.melted, "crossing": d.crossing.keep()}
 	var all := {"version": VERSION, "now": now}
 	var old := read()
 	if d.step >= d.MORNING:
 		all.dawn = old.get("dawn", now)
+	if d.step >= d.ICE: # from here on dying leads back to when he left for the lake (docs/story.md)
+		all.left = old.get("left", now)
 	_write(all)
 
 ## Puts a day that has just begun back to where it was saved
@@ -107,6 +109,8 @@ static func restore(d: Node) -> bool:
 	d.safe = s.at
 	w.evening.morning = s.morning
 	w.evening.hold = s.hold
+	w.evening.noon = s.get("noon", 0.0)
+	w.evening.melted = s.get("melted", 0.0)
 	w.evening.show_at(s.hour)
 	w.tomas.set_treated(d.step >= d.GATHER)
 	w.kit.global_transform = s.kit
@@ -137,6 +141,8 @@ static func restore(d: Node) -> bool:
 	d.cold.warmth = s.warmth
 	d.cold.health = s.health
 	d.cold.food = s.food
+	d.cold.wet = s.get("wet", 0.0)
+	d.crossing.resume(s.get("crossing", {}))
 	d.cold.said = s.said
 	d.places.found = s.get("found", {}) # older saves have no map
 	d.places.marks.clear()

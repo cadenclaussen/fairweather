@@ -10,7 +10,7 @@ const DUSK := 0.72
 const GOLD := Color("ffd28a")
 const PALE := Color(0.953, 0.929, 0.886, 0.8)
 const BRIGHT := Color("f3ede2")
-const NAMES := {"forward": "Walk forward", "back": "Walk back", "left": "Walk left", "right": "Walk right", "run": "Run", "crouch": "Crouch", "roll": "Roll", "use": "Use", "map": "Map"}
+const NAMES := {"forward": "Walk forward", "back": "Walk back", "left": "Walk left", "right": "Walk right", "run": "Run", "crouch": "Crouch", "roll": "Roll", "cut": "Slash the knife", "use": "Use", "map": "Map"}
 static var begun := false # true once a day has been started: loading the scene again then goes straight into it
 
 var world: Node3D

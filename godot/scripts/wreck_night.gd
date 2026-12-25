@@ -14,6 +14,7 @@ const VAL_Z := -1640.0
 const HOLE := 74.0
 const FIRE := Vector2(4.7, -0.6)
 const CAVE := Vector2(610, -970)
+const CAMP := Vector2(340, -850)
 const MEADOW := Vector2(-130, -126)
 const TILE := 40 # the land is drawn in squares of this many steps
 const Rocks := preload("res://scripts/rocks.gd")
@@ -50,6 +51,7 @@ var tomas: Node3D
 var kit: Node3D # the medical kit
 var wreck: Node3D
 var day_one: Node
+var lake: Node3D
 var sound: Node
 var clock := 0.0
 var env: Environment
@@ -110,6 +112,9 @@ func _ready() -> void:
 	sound = preload("res://scripts/sound.gd").new(self)
 	add_child(sound)
 	player.rotation.y = atan2(-(18.0 - 8.4), -(-60.0 - 12.8))
+	_open()
+
+func _open() -> void:
 	if player.play and get_tree().current_scene == self:
 		add_child(preload("res://scripts/menu.gd").new(self)) # it begins the day after the title screen
 	elif player.play:
@@ -234,16 +239,8 @@ func _land() -> void:
 	valley_surface = low
 	_terrain(near_h, NEAR_N, NEAR_N, -80, -80, NEAR_STEP, m, true)
 	_terrain(low, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, m, false)
-	var ice := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(2400, 2080)
-	ice.mesh = pm
-	ice.position = Vector3(0, 0.02, VAL_Z + 1040)
-	var im := ShaderMaterial.new()
-	im.shader = load("res://shaders/ice.gdshader")
-	im.set_shader_parameter("noise_t", noise_tex)
-	ice.material_override = im
-	add_child(ice)
+	lake = preload("res://scripts/lake.gd").new(self)
+	add_child(lake)
 
 func _terrain(h: PackedFloat32Array, w: int, n: int, ox: float, oz: float, step: float, m: Material, shadow: bool) -> void:
 	var v := PackedVector3Array()
@@ -338,6 +335,22 @@ func _torn(p: Vector3, tall: float) -> bool:
 		return false
 	# further down only what stands taller than the line of sight to the near edge of the lake
 	return d < 40.0 or p.y + tall > (height(from.x, from.y) + 1.6) * (1.0 - d / 490.0)
+
+## The view from the lookouts' camp down to the lake and over to the wreck. Trees that stand in it are left out, as in _torn().
+func _in_sight(p: Vector3, tall: float) -> bool:
+	var from := CAMP + (Vector2(-14.5, 31.0) if p.z > CAMP.y + 31.0 else Vector2(-24.5, 8.5)) # the binoculars, and the tent
+	var to := Vector2(p.x, p.z) - from
+	var d := to.length()
+	var home := Vector2(1.0, 0.5) - from # and all the way to Tomas, so that nothing hides him in the binoculars
+	var on := to.dot(home) / home.length_squared()
+	if p.z > CAMP.y + 31.0 and on > 0.0 and on < 0.997 and (to - home * on).length() < 5.5 and p.y + tall > lerpf(height(from.x, from.y) + 1.2, 41.0, on):
+		return true
+	if d < 8.0 or d > 330.0:
+		return false
+	var a := to.angle_to(-from)
+	var eye := height(from.x, from.y) + 1.2
+	# a wide fan, from the wreck round to the western ice, from which the tent is first seen
+	return a < 0.30 + 5.0 / d and a > -1.05 - 5.0 / d and p.y + tall > eye - d * eye / 330.0
 
 func _woods(x: float, z: float) -> float:
 	# how thick the forest is here, from 0 (open ground) to 1 (trunks close together)
@@ -487,7 +500,7 @@ func _forest() -> void:
 				var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), Vector3(x, _soil(x, z), z))
 				if not _room(taken, x, z, 0.95):
 					continue
-				if _torn(t.origin, 2.0):
+				if _torn(t.origin, 2.0) or _in_sight(t.origin, 2.0):
 					continue
 				small.append(t)
 				_register_birch(young[k], t, false)
@@ -512,7 +525,7 @@ func _forest() -> void:
 		var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.25), s)), Vector3(x, h - 0.2, z))
 		var variant := rng.randi() if detailed else absi(hash(p))
 		var snowy := false
-		if _torn(t.origin, (12.0 if golden else 9.0) * s):
+		if _torn(t.origin, (12.0 if golden else 9.0) * s) or _in_sight(t.origin, (12.0 if golden else 9.0) * s):
 			continue
 		var id := (3 + variant % 5) if golden else variant % 3
 		if golden:
@@ -546,7 +559,8 @@ func _grove(x: float, z: float) -> float:
 func _birch(variant: int, p: Vector3, s: float) -> void:
 	p.y = _soil(p.x, p.z)
 	var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), p)
-	if _torn(p, forest.models[3 + variant].get_aabb().end.y * s):
+	var tall: float = forest.models[3 + variant].get_aabb().end.y * s
+	if _torn(p, tall) or _in_sight(p, tall):
 		return
 	_register_birch(forest.models[3 + variant], t)
 	forest.plant(t, 3 + variant, false)

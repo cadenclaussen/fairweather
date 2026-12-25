@@ -83,7 +83,7 @@ func goal() -> Variant:
 	return null
 
 func tomas_label() -> String:
-	return "Show him the wire" if d.step == d.LEARN else "Talk to Tomas"
+	return "Show him the wire" if d.step == d.LEARN else "Tell him you're leaving" if d.step == d.FED else "Talk to Tomas"
 
 ## How many more branches the fire needs. The half is for what burns while he gets ready.
 func _missing() -> int:
@@ -116,6 +116,10 @@ func talk() -> void:
 			_wait()
 		d.CHECK:
 			d.say("Tomas", "Go on. See if you've caught anything.")
+		d.FED:
+			d.crossing.leave()
+		d.ICE, d.TENT, d.CAMP, d.GLASSES:
+			d.say("Tomas", "Stay off the dark ice. And come back, Wren.")
 		_:
 			if w.fire.heat <= 0.0:
 				d.say("Tomas", "Wren... the fire. I'm freezing.")
@@ -325,14 +329,14 @@ func _carry() -> void:
 	Blood.glove(d.ration.arms, d.ration.fist.origin, 0.065, 0.85)
 
 ## Before he picks up wood he hangs it on his belt, and there it stays
-func belt() -> void:
+func belt(why := "On my belt. I need both hands.") -> void:
 	if hare_at != "hand":
 		return
 	d.busy = true
 	w.sound.play("cloth")
 	await d.ration.put_away()
 	hare_at = "belt"
-	d.say("Wren", "On my belt. I need both hands.")
+	d.say("Wren", why)
 	d.busy = false
 
 ## By the fire he lays it down on the stones, and looks at it

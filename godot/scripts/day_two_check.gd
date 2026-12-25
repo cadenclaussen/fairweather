@@ -1,7 +1,7 @@
 extends SceneTree
 ## Plays the morning of Day 2, the snare and the hare, by walking and pressing keys, without a window:
 ##   Godot --headless --path godot --fixed-fps 30 -s scripts/day_two_check.gd
-## With `-- saves` it instead saves and loads the game at every step of it.
+## With `-- saves` it instead saves and loads the game at every step of it, and with `-- knife` it tries the knife he then has.
 const Save := preload("res://scripts/save.gd")
 var failures := 0
 var w: Node3D
@@ -83,6 +83,8 @@ func _start(step: int) -> void:
 func _run() -> void:
 	if OS.get_cmdline_user_args().has("saves"):
 		await _saves()
+	elif OS.get_cmdline_user_args().has("knife"):
+		await _knife()
 	else:
 		await _play()
 		var silent := ["step_snow", "wire", "cloth", "rustle", "knife", "cut", "wood", "branch", "thud", "chew"].filter(func(n: String) -> bool: return not w.sound.heard.has(n))
@@ -254,3 +256,57 @@ func _saves() -> void:
 	_expect(Save.restore(d) and d.step == d.MORNING, "dying goes back to that morning, from the last step too")
 	Save.clear()
 	Save.on = false
+
+func _click() -> void:
+	for on: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = on
+		Input.parse_input_event(e)
+	for i in 3:
+		await process_frame
+
+func _wait(seconds: float) -> void:
+	for i in roundi(seconds * 30):
+		await process_frame
+
+## The knife, which he has from the hare onwards
+func _knife() -> void:
+	await _start(0)
+	d.step = d.CHECK
+	d.two.begin()
+	await _click()
+	await _wait(1.0)
+	_expect(not d.knife.out and d.knife.swings == 0, "before the hare a click does nothing")
+	d.step = d.COOK
+	d.two._carry()
+	d.hud.goal_left = 0.0
+	await _wait(0.2)
+	_expect(d.hud.goal.text.contains("knife"), "the game says which button it is (%s)" % d.hud.goal.text)
+	await _click()
+	await _listen()
+	_expect(d.two.hare_at == "belt" and not d.ration.hand.visible, "the hare goes on his belt first")
+	await _wait(1.0)
+	_expect(d.knife.swings == 1 and d.knife.out and d.knife.hand.visible, "and he draws the knife and slashes")
+	d._take_branch(w.wood.lying[0])
+	await _wait(0.2)
+	_expect(w.wood.carried == 1 and not d.knife.out and not d.knife.hand.visible, "picking up a branch puts it away")
+	await _click()
+	await _wait(0.8)
+	_expect(w.wood.carried == 0 and d.knife.out, "slashing drops the branch")
+	w.player._roll()
+	await _wait(0.3)
+	_expect(not d.knife.hand.visible, "it is out of sight in a roll")
+	await _wait(1.2)
+	_expect(d.knife.hand.visible, "and back after it")
+	d.busy = true
+	await _wait(0.2)
+	await _click()
+	_expect(not d.knife.out and d.knife.swings == 2, "a scene puts it away, and a click does nothing in it")
+	d.busy = false
+	d.step = d.CAMP
+	await _click()
+	await _wait(0.8)
+	_expect(d.knife.out, "he still has it at the camp")
+	await _wait(9.0)
+	_expect(not d.knife.out and not d.knife.hand.visible, "left alone, he puts it away")

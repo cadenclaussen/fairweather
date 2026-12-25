@@ -40,7 +40,7 @@ func shown() -> Array:
 	for n: String in ALL:
 		if found.has(n):
 			out.append([n, ALL[n][0], ALL[n][2]])
-	if day.step >= day.SLEEP and not found.has("The cave"):
+	if day.step >= day.SLEEP and not found.has("The cave"): # not found before Day 4: crossing.gd turns him back
 		out.append(["The light", ALL["The cave"][0], 1]) # he has seen it blink, and does not know what it is
 	return out
 
@@ -62,9 +62,10 @@ func goal() -> Variant:
 		day.SLEEP:
 			at = w.at(day.BED.x, day.BED.y)
 		_:
-			if day.step < day.MORNING or day.two.goal() == null:
+			var to: Variant = null if day.step < day.MORNING else day.two.goal() if day.step < day.FED else day.crossing.goal()
+			if to == null:
 				return null
-			at = day.two.goal()
+			at = to
 	return Vector2(at.x, at.z)
 
 ## Puts a flag here, in one of COLOURS
@@ -77,6 +78,9 @@ func _process(_dt: float) -> void:
 		if not found.has(n) and here().distance_to(ALL[n][0]) < ALL[n][1]:
 			found[n] = true
 			day.hud.aim(n)
+	if not found.has("knife") and day.step >= day.COOK and day.hud.goal_left <= 0.0 and not day.busy:
+		found["knife"] = true
+		day.hud.aim("%s   Use your knife" % Settings.key_name("cut"))
 	if not found.has("hint") and day.step >= day.FIND_KIT and day.hud.goal_left <= 0.0 and not day.busy:
 		found["hint"] = true
 		day.hud.aim("%s   Look at the map" % Settings.key_name("map"))
