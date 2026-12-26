@@ -4,19 +4,24 @@ extends SceneTree
 ## Bandages: they were wound round the boot tops too, and are drawn in to the trousers.
 ## Jacket: it comes as big flat faces with sharp corners. They are split and rounded, and each point follows
 ## the same bones as the cloth round it, or it tears when he sits.
-## godot --headless --path . -s tools/tomas/clothes.gd
+## godot --headless --path . -s tools/tomas/clothes.gd            and the same with -- ines for hers
 
-const DIR := "res://assets/characters/tomas/"
+var DIR := "res://assets/characters/tomas/"
 const BOOT := 0.135 # what is higher than this on a boot is inside the trousers
 const ROUND := 0.032 # how large the corners are that are taken off
 const SMALL := 0.035 # a loose piece no longer than this is a button, which keeps its shape
 const THICK := 0.009 # how far pockets and flaps may stand off the cloth
 const NEAR := 0.07 # how far round a point its cloth is looked at
 
+var collar := INF # above this, round the neck, the cloth stays as it was modelled: the collar lies close on it
 var sewn := {} # where on the cloth each corner of a button hangs
 
 func _initialize() -> void:
-	var body: Node3D = (load(DIR + "tomas.glb") as PackedScene).instantiate()
+	var ines := OS.get_cmdline_user_args().has("ines")
+	if ines:
+		DIR = "res://assets/characters/ines/"
+		collar = 1.375
+	var body: Node3D = (load(DIR + ("ines.glb" if ines else "tomas.glb")) as PackedScene).instantiate()
 	var trousers: PackedVector3Array = body.find_children("pants", "MeshInstance3D", true, false)[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		if m.name == "boots":
@@ -25,7 +30,8 @@ func _initialize() -> void:
 			_save(m, _wrap(m.mesh.surface_get_arrays(0), trousers))
 		elif m.name == "jacket":
 			_save(m, _jacket(m.mesh.surface_get_arrays(0)))
-	_clean("jacket_color")
+	if not ines:
+		_clean("jacket_color")
 	_plain("jacket_color")
 	_plain("jacket_normal")
 	body.free()
@@ -246,6 +252,9 @@ func _round(a: Array) -> Array:
 			var o := _nearest(was, small, box.get_center())
 			for i: int in pieces[root]:
 				sewn[at[i].snapped(Vector3.ONE * 0.00002)] = at[o].snapped(Vector3.ONE * 0.00002)
+	if collar < INF:
+		for i in at.size():
+			at[i] = at[i].lerp(was[i], smoothstep(collar - 0.03, collar, was[i].y) * smoothstep(0.17, 0.13, Vector2(was[i].x, was[i].z).length()))
 	face = _normals(at, of, ix)
 	for i in v.size():
 		v[i] = at[of[i]]

@@ -30,6 +30,8 @@ Chosen by Claude while building, not discussed. The user has not heard it yet.
 | The men | One rifle shot, with the mountains sending it back |
 | The kill | The wind falls still. The knife is drawn, one short soft stroke like leather, and the legs beating the leaves more and more weakly. No drops: they sounded weird (user, 2026-12-25). No squelching, to match the picture: not gory, not peaceful |
 | Menus | Only the paper map unfolding |
+| The hot spring | Water running down the terraces, louder close by. A step into the water, wading that follows his speed, a slow swell when he sinks in, and drops that fall from his clothes afterwards. The user has not said yet how it sounds |
+| The frozen waterfall | The pick biting into the ice, a boot kicked in, splinters falling, and the wind. Made from a recording of cracking ice; the user has not said yet how it sounds |
 
 The sound stops with the pause. The volume is "sound" in the settings.
 

@@ -8,18 +8,18 @@ const Settings := preload("res://scripts/settings.gd")
 const DIR := "res://assets/sound/"
 # how many takes there are of each, how loud it is, and how much each playing differs in pitch
 const TAKES := {
-	"step_grass": [8, -16.0, 0.04], "step_snow": [8, -16.0, 0.04], "cloth": [5, -14.0, 0.10],
+	"step_grass": [8, -16.0, 0.04], "step_snow": [8, -16.0, 0.04], "step_wood": [6, -15.0, 0.05], "cloth": [5, -14.0, 0.10],
 	"thud": [3, -8.0, 0.08], "rustle": [5, -8.0, 0.10], "branch": [5, -8.0, 0.08], "snap": [3, -10.0, 0.10],
 	"wood": [5, -6.0, 0.08], "flare": [2, -6.0, 0.06], "catch": [1, -4.0, 0.0], "hiss": [2, -6.0, 0.08],
 	"box": [1, -10.0, 0.0], "tear": [3, -8.0, 0.06], "wrapper": [3, -10.0, 0.06], "chew": [4, -14.0, 0.05], "paper": [2, -14.0, 0.05],
 	"click": [2, -12.0, 0.04], "metal": [3, -14.0, 0.06], "wire": [3, -10.0, 0.05], "knife": [2, -14.0, 0.03], "cut": [1, -10.0, 0.0],
 	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08],
-	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "climb": [1, -5.0, 0.0], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05],
+	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "ice_pick": [5, -9.0, 0.05], "ice_kick": [4, -13.0, 0.06], "climb": [1, -5.0, 0.0], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05], "wade": [6, -10.0, 0.07], "splash": [4, -11.0, 0.08], "soak": [1, -9.0, 0.03], "drip": [4, -20.0, 0.12],
 	"yelp": [3, -9.0, 0.06], "push": [4, -11.0, 0.06], "bite": [2, -5.0, 0.05], "shot": [1, 0.0, 0.0],
 	# the wild animals (tools/sound/wild.py)
 	"bear_huff": [3, -8.0, 0.06], "bear_growl": [3, -5.0, 0.06], "bear_roar": [3, -1.0, 0.05], "bear_clack": [2, -10.0, 0.05], "chickadee": [3, -20.0, 0.04], "goose": [3, -22.0, 0.04],
 	"elk": [1, -20.0, 0.03], "marmot": [3, -17.0, 0.03], "squirrel": [3, -19.0, 0.06], "chipmunk": [2, -21.0, 0.05], "grouse": [2, -6.0, 0.06]}
-const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide"]
+const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide", "spring"]
 const STILL := 60.0 # as quiet as nothing, in decibels
 const FAR_WOLF := Vector3(-160, 60, -260)
 
@@ -59,7 +59,7 @@ func _ready() -> void:
 			p = AudioStreamPlayer.new()
 			add_child(p)
 		else:
-			p = _place(3.0, 45.0)
+			p = _place(3.0, 45.0) if n != "spring" else _place(7.0, 110.0)
 			world.add_child.call_deferred(p)
 		p.stream = s
 		p.bus = "Sound"
@@ -150,6 +150,7 @@ func _process(dt: float) -> void:
 	_level("air", 0.16 * (1.0 - night * 0.6) * calm, dt)
 	_burn(dt)
 	_walk()
+	_spring(dt)
 	_glide(dt)
 	_far_off(dt, night, snowing)
 	_hare()
@@ -175,6 +176,16 @@ func _glide(dt: float) -> void:
 		p.pushes.connect(_push)
 	_level("glide", 0.5 * smoothstep(1.0, 9.0, p.glide) if p.sliding else 0.0, dt, 6.0)
 
+## The water that runs over the terraces: heard from the nearest of them
+func _spring(dt: float) -> void:
+	if not world.spring:
+		return
+	var p: Vector3 = world.player.position
+	var s: Vector2 = world.spring.SOURCE
+	var at := Vector2(clampf(p.x, s.x + 1.0, world.spring.POOL.x - 2.5), clampf(p.z, s.y - 2.5, s.y + 2.5))
+	loops.spring.position = Vector3(at.x, world.height(at.x, at.y) + 0.3, at.y)
+	_level("spring", 0.55 if p.distance_to(loops.spring.position) < 110.0 else 0.0, dt)
+
 func _push() -> void:
 	play("push")
 
@@ -185,7 +196,7 @@ func _walk() -> void:
 	var speed := Vector2(p.velocity.x, p.velocity.z).length()
 	if n != steps:
 		steps = n
-		if speed > 0.35 and p.is_on_floor() and p.rolling <= 0.0:
+		if speed > 0.35 and p.is_on_floor() and p.rolling <= 0.0 and p.water < 0.03: # in the water wade.gd does it
 			play(step(), Vector3.INF, -7.0 if p.crouched else lerpf(-1.0, 2.0, smoothstep(1.4, 4.2, speed)))
 	var low: bool = p.crouched and p.rolling <= 0.0
 	if low != was_low:
@@ -199,9 +210,13 @@ func _walk() -> void:
 		later(0.62, step(), Vector3.INF, 2.0)
 	was_rolling = rolls
 
-## One soft step for everywhere, and thin snow on the frosty morning
+## One soft step for everywhere, boards in the cabin and on the tower, and thin snow on the frosty morning
 func step() -> String:
-	return "step_snow" if world.evening.morning else "step_grass"
+	if world.built and world.built.wooden(world.player.global_position):
+		return "step_wood"
+	if world.spring and world.spring.bare(world.player.global_position):
+		return "step_grass"
+	return "step_snow" if world.evening.morning or world.white else "step_grass"
 
 ## Now and then something far away: ravens by day, an owl at dusk, and wolves once it is dark (docs/story.md)
 func _far_off(dt: float, night: float, snowing: bool) -> void:

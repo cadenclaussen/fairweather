@@ -36,6 +36,7 @@ const FIR_RADII := [0.135, 0.038, 0.038]
 const Birch := preload("res://scripts/birch.gd")
 
 @export var day := false
+@export var white := false # the whole valley under the fresh snow of the Day 4 storm
 var evening := preload("res://scripts/evening.gd").new()
 var valley_surface: PackedFloat32Array
 var near_h: PackedFloat32Array
@@ -53,6 +54,9 @@ var wreck: Node3D
 var day_one: Node
 var lake: Node3D
 var sound: Node
+var bare := [] # near_h, val_h and valley_surface without the snow, and with it: stand_on()
+var snowed := []
+var tracks: Node # his footprints, when there is snow
 var clock := 0.0
 var env: Environment
 var leaf_mat: ShaderMaterial
@@ -61,13 +65,20 @@ var groves := FastNoiseLite.new()
 var stands := FastNoiseLite.new()
 var glades := FastNoiseLite.new()
 var rocks: Rocks
+const Places := preload("res://scripts/built.gd") # what stands in the valley on the open day
 const Den := preload("res://scripts/den.gd")
 var dens: Array[Den] = []
+var fall: Node3D # the frozen waterfall, on the open day
+var spring: Node3D # the hot spring
+var wade: Node3D # and Wren in it
+var laid := {} # laid_snow()
+var built: Node3D # the cabin and the tower, on the open day
 var dug := false # the forest was laid out before the dens were, so it is grown on the old hillside
 var moon: DirectionalLight3D
 
 func _ready() -> void:
 	rng.seed = 7
+	RenderingServer.global_shader_parameter_set("white", 1.0 if white else 0.0)
 	groves.seed = 12
 	groves.frequency = 0.011
 	stands.seed = 31
@@ -82,24 +93,40 @@ func _ready() -> void:
 	_sky()
 	_land()
 	bases = TreeBases.new(_soil, noise_tex)
+	bases.buried = white
 	add_child(bases)
 	_forest()
 	dug = true
+	stand_on(true) # the dens are dug into the snow
 	for d in dens:
 		d.dress()
+	if spring:
+		spring.dress()
+	stand_on(false)
 	rng.state = 6887469726334070075 # so that changing the forest does not move the rocks and ferns
 	_props()
 	_wreck()
 	_fire()
 	_tomas()
 	_falling_leaves()
+	stand_on(true)
 	var low_plants: Node3D = preload("res://scripts/undergrowth.gd").new(self)
 	add_child(low_plants)
+	if white:
+		built = Places.new(self)
+		add_child(built)
+		tracks = preload("res://scripts/tracks.gd").new(self)
+		add_child(tracks)
 	evening.after_dark = _cave_light()
 	evening.grounds = [ground_mat, forest.mat] as Array[ShaderMaterial]
 	evening.frosted.append(ground_mat)
+	for m: ShaderMaterial in laid.values():
+		evening.grounds.append(m)
+		evening.frosted.append(m)
 	evening.frosted.append_array(low_plants.mats)
 	evening.show_at(evening.AFTERNOON if day else evening.NIGHT)
+	if white:
+		evening.dawn()
 	add_child(evening)
 	evening.set_process(not OS.get_cmdline_user_args().has("shots")) # after add_child, which turns it on
 	# the 3D picture is drawn about 1600 wide and sharpened up to the screen, to stay smooth in full screen
@@ -117,6 +144,9 @@ func _ready() -> void:
 	tomas.player = player
 	sound = preload("res://scripts/sound.gd").new(self)
 	add_child(sound)
+	if spring:
+		wade = preload("res://scripts/wade.gd").new(self)
+		add_child(wade)
 	player.rotation.y = atan2(-(18.0 - 8.4), -(-60.0 - 12.8))
 	_open()
 
@@ -165,6 +195,10 @@ func _soil(x: float, z: float) -> float:
 		for d in dens:
 			if d.has(x, z):
 				return d.height(x, z)
+		if fall and fall.has(x, z):
+			return fall.height(x, z)
+		if spring and spring.has(x, z):
+			return spring.height(x, z)
 	var y := _triangle(valley_surface, VAL_W, (x - VAL_X) / VAL_STEP, minf((z - VAL_Z) / VAL_STEP, VAL_H - 1.001))
 	if maxf(absf(x), absf(z)) < 80.0:
 		y = maxf(y, _triangle(near_h, NEAR_N, (x + 80) / NEAR_STEP, (z + 80) / NEAR_STEP))
@@ -175,6 +209,10 @@ func height(x: float, z: float) -> float:
 		for d in dens:
 			if d.has(x, z):
 				return d.height(x, z)
+		if fall and fall.has(x, z):
+			return fall.height(x, z)
+		if spring and spring.has(x, z):
+			return spring.height(x, z)
 	if absf(x) < 79.0 and absf(z) < 79.0:
 		return _grid(near_h, NEAR_N, NEAR_N, -80, -80, NEAR_STEP, x, z)
 	return _grid(val_h, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, x, z)
@@ -230,6 +268,8 @@ func _sky() -> void:
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 120.0
 	moon.shadow_blur = 1.2
+	# the usual filter draws a weave into soft shadows, which shows on the pale stone of the hot spring. The best one costs 0.4 ms
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_ULTRA if white else ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
 	add_child(moon)
 	evening.env = e
 	evening.lamp = moon
@@ -245,6 +285,8 @@ func _land() -> void:
 	m.set_shader_parameter("leaf_h", tex("forest_leaves_03", "displacement"))
 	m.set_shader_parameter("noise_t", noise_tex)
 	m.set_shader_parameter("fire_at", Vector3(FIRE.x, 0, FIRE.y))
+	if white:
+		_snow_over()
 	var low := val_h.duplicate()
 	for j in VAL_H:
 		for i in VAL_W:
@@ -266,11 +308,76 @@ func _land() -> void:
 				if d.has(VAL_X + i * VAL_STEP, VAL_Z + j * VAL_STEP):
 					drawn[j * VAL_W + i] -= 6.0
 	m.set_shader_parameter("den_at", marks)
-	_terrain(drawn, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, m, false)
+	if white:
+		fall = preload("res://scripts/icefall.gd").new(self)
+		add_child(fall)
+		fall.ground()
+		for j in VAL_H:
+			for i in VAL_W:
+				if fall.has(VAL_X + i * VAL_STEP, VAL_Z + j * VAL_STEP):
+					drawn[j * VAL_W + i] -= 42.0 # below the cleft the water comes from
+		spring = preload("res://scripts/spring.gd").new(self)
+		add_child(spring)
+		spring.ground()
+		for j in VAL_H:
+			for i in VAL_W:
+				if spring.has(VAL_X + i * VAL_STEP, VAL_Z + j * VAL_STEP):
+					drawn[j * VAL_W + i] -= 6.0
+	_terrain(drawn, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, m, false, low)
 	lake = preload("res://scripts/lake.gd").new(self)
 	add_child(lake)
+	if white:
+		snowed = [near_h, val_h, valley_surface]
+		stand_on(false) # everything that was there before the storm is planted on the ground under the snow
 
-func _terrain(h: PackedFloat32Array, w: int, n: int, ox: float, oz: float, step: float, m: Material, shadow: bool) -> void:
+const DEEP := 0.44 # metres of snow, up to the knee
+
+## How deep the snow lies here, in metres. It drifts, slides off what is steep, and is dug away round the fire and Tomas.
+func depth(x: float, z: float) -> float:
+	var h := height(x, z)
+	if h < 0.2:
+		return 0.0
+	var d := DEEP * (1.0 + 0.42 * glades.get_noise_2d(x * 1.7 + 300.0, z * 1.7)) * smoothstep(0.2, 2.2, h) * (1.0 - smoothstep(0.65, 1.0, _slope(x, z)))
+	var p := Vector2(x, z)
+	if p.length() < 14.0:
+		d *= smoothstep(3.0, 4.3, p.distance_to(Vector2(3.2, 0.0)) + glades.get_noise_2d(x * 9.0, z * 9.0) * 0.5)
+		# nor does it fill the cabin of the wreck
+		var q := p - Vector2(-1.6, -2.8)
+		var out := maxf(absf(q.dot(Vector2(0.778, -0.628))) - 2.6, absf(q.dot(Vector2(0.628, 0.778))) - 0.8)
+		d *= lerpf(0.15, 1.0, smoothstep(0.0, 0.9, out))
+	return d
+
+## Lays the snow of the storm over the land: a real layer, so that grass, stones and the feet of trees lie buried in it
+func _snow_over() -> void:
+	bare = [near_h, val_h]
+	var near := near_h.duplicate()
+	var far := val_h.duplicate()
+	for j in NEAR_N:
+		for i in NEAR_N:
+			near[j * NEAR_N + i] += depth(-80 + i * NEAR_STEP, -80 + j * NEAR_STEP)
+	for j in VAL_H:
+		for i in VAL_W:
+			far[j * VAL_W + i] += depth(VAL_X + i * VAL_STEP, VAL_Z + j * VAL_STEP)
+	var low := val_h.duplicate()
+	for j in VAL_H:
+		for i in VAL_W:
+			if absf(VAL_X + i * VAL_STEP) < HOLE and absf(VAL_Z + j * VAL_STEP) < HOLE:
+				low[j * VAL_W + i] -= 3.0
+	bare.append(low)
+	Places.level(far)
+	near_h = near
+	val_h = far
+
+## Whether height() and _soil() mean the top of the snow, or the ground under it
+func stand_on(snow: bool) -> void:
+	if white:
+		var to: Array = snowed if snow else bare
+		near_h = to[0]
+		val_h = to[1]
+		valley_surface = to[2]
+
+func _terrain(h: PackedFloat32Array, w: int, n: int, ox: float, oz: float, step: float, m: Material, shadow: bool, seen := PackedFloat32Array()) -> void:
+	var g := seen if seen else h # it is shaded as if nothing were sunk, or the edges beside a finer piece of ground look like cliffs
 	var v := PackedVector3Array()
 	var nn := PackedVector3Array()
 	v.resize(w * n)
@@ -279,10 +386,10 @@ func _terrain(h: PackedFloat32Array, w: int, n: int, ox: float, oz: float, step:
 		for i in w:
 			var k := j * w + i
 			v[k] = Vector3(ox + i * step, h[k], oz + j * step)
-			var l := h[k - 1] if i > 0 else h[k]
-			var r := h[k + 1] if i < w - 1 else h[k]
-			var u := h[k - w] if j > 0 else h[k]
-			var d := h[k + w] if j < n - 1 else h[k]
+			var l := g[k - 1] if i > 0 else g[k]
+			var r := g[k + 1] if i < w - 1 else g[k]
+			var u := g[k - w] if j > 0 else g[k]
+			var d := g[k + w] if j < n - 1 else g[k]
 			nn[k] = Vector3(l - r, 2.0 * step, u - d).normalized()
 	# drawn in squares, so that the ones out of sight, and out of reach of a shadow, are skipped
 	for tj in range(0, n - 1, TILE):
@@ -355,6 +462,16 @@ func _clear(x: float, z: float) -> bool:
 ## The lane the crash tore through the trees, from the tail down past the wreck. It opens the climb, and from the tail it shows the lake.
 ## Trees in it are left out one by one, after all the random numbers are drawn, so the rest of the forest does not move.
 func _torn(p: Vector3, tall: float) -> bool:
+	if white: # nor where something stands on the open day
+		for q: Vector3 in Places.CLEAR + spring.CLEAR:
+			if Vector2(p.x - q.x, p.z - q.y).length() < q.z:
+				return true
+		# nor before the steam of the hot spring, seen from the tower over the ridge between them
+		var eye := Places.TOWER
+		var there: Vector2 = spring.POOL - eye
+		var on := (Vector2(p.x, p.z) - eye).dot(there) / there.length_squared()
+		if on > 0.0 and on < 0.9 and absf((Vector2(p.x, p.z) - eye).cross(there) / there.length()) < 8.0 + 6.0 * on and p.y + tall > lerpf(_soil(eye.x, eye.y) + 15.0, spring.TOP + 36.0, on):
+			return true
 	for d in dens: # nor may any stand in the mouth of a den
 		if d.clears(p):
 			return true
@@ -445,6 +562,10 @@ func _forest() -> void:
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				m.alpha_scissor_threshold = 0.35
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			if white and m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				mesh.surface_set_material(i, _white_needles(m))
+			elif white and not m.uv1_triplanar:
+				mesh.surface_set_material(i, whiten(m))
 	var spots := [[-13.0, -11.0, 0, 1.25], [-17.5, -6.0, 0, 1.0], [22.0, -11.0, 0, 1.3], [26.5, -7.0, 0, 1.1], [19.5, -15.5, 1, 1.1], [-15.0, 5.0, 1, 1.0], [24.0, 3.0, 2, 1.0]]
 	# larches: the same shapes with gold needles
 	for n in ["fir_mid", "fir_small"]:
@@ -452,7 +573,14 @@ func _forest() -> void:
 			var gold: Mesh = parts[n + v].duplicate()
 			for i in gold.get_surface_count():
 				var m := gold.surface_get_material(i) as BaseMaterial3D
-				if m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				if white and i == 1:
+					var needles := gold.surface_get_material(i) as ShaderMaterial
+					var g := ShaderMaterial.new()
+					g.shader = load("res://shaders/larch.gdshader")
+					g.set_shader_parameter("twig_t", needles.get_shader_parameter("twig_t"))
+					g.set_shader_parameter("cut", needles.get_shader_parameter("cut"))
+					gold.surface_set_material(i, g)
+				elif m and m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 					var g := ShaderMaterial.new()
 					g.shader = load("res://shaders/larch.gdshader")
 					g.set_shader_parameter("twig_t", m.albedo_texture)
@@ -572,6 +700,47 @@ func _forest() -> void:
 			forest.plant(_plant_fir(Transform3D(Basis(Vector3.UP, 1.0).scaled(Vector3.ONE * Den.TREE_SIZE), Vector3(p.x, 0, p.y)), 0), 0, false)
 	forest.finish()
 
+## Needles that carry snow
+func _white_needles(from: BaseMaterial3D) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/fir_white.gdshader")
+	m.set_shader_parameter("twig_t", from.albedo_texture)
+	m.set_shader_parameter("cut", from.alpha_scissor_threshold)
+	m.set_shader_parameter("noise_t", noise_tex)
+	return m
+
+## The same material, with snow on whatever looks up. Without the snow it is left as it is.
+func whiten(from: Material, amount := 1.0) -> Material:
+	if not white or not from is BaseMaterial3D:
+		return from
+	var b := from as BaseMaterial3D
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/snowcap.gdshader")
+	m.set_shader_parameter("colour", b.albedo_color)
+	m.set_shader_parameter("amount", amount)
+	m.set_shader_parameter("noise_t", noise_tex)
+	m.set_shader_parameter("snow_n", tex("snow_02", "nor_gl"))
+	for q: Array in [["colour_t", b.albedo_texture], ["normal_t", b.normal_texture if b.normal_enabled else null], ["orm_t", b.roughness_texture]]:
+		if q[1]:
+			m.set_shader_parameter(q[0], q[1])
+	return m
+
+func whiten_mesh(mesh: Mesh, amount := 1.0) -> Mesh:
+	for i in mesh.get_surface_count():
+		mesh.surface_set_material(i, whiten(mesh.surface_get_material(i), amount))
+	return mesh
+
+## The snow that lies on roofs and against walls: the ground's own shader, so that it looks the same as the snow beside it.
+## `trodden` also shows his footprints.
+func laid_snow(trodden: bool) -> ShaderMaterial:
+	if not laid.has(trodden):
+		var m: ShaderMaterial = ground_mat.duplicate()
+		var s := Shader.new()
+		s.code = ground_mat.shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;\n#define LAID").replace('#include "', '#include "res://shaders/')
+		m.shader = s
+		laid[trodden] = m
+	return laid[trodden]
+
 ## A tree that is never seen and only casts a shadow, for the trees further off
 func _caster(surfaces: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
@@ -619,7 +788,7 @@ func _plant_fir(t: Transform3D, kind: int) -> Transform3D:
 func _falling_leaves() -> void:
 	# the leaves still coming down; those on the ground are in scripts/undergrowth.gd
 	var p := GPUParticles3D.new()
-	p.amount = 90
+	p.amount = 30 if white else 90
 	p.lifetime = 14.0
 	p.preprocess = 14.0
 	p.position = at(4, 0, 9.0)
@@ -702,8 +871,8 @@ func _props() -> void:
 		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(4, 16), DayOne.KIT)) < 3.0:
 			continue
 		rocks.cluster(mesh, p, yaw, size * 1.35)
-	place(meshes(M % ["dead_tree_trunk", "dead_tree_trunk"])[0], at(7.3, 1.6, 0.12), 0.5, 1.0)
-	place(meshes(M % ["tree_stump_01", "tree_stump_01"])[0], at(12.0, -5.0, -0.05), 2.0, 0.8)
+	place(whiten_mesh(meshes(M % ["dead_tree_trunk", "dead_tree_trunk"])[0]), at(7.3, 1.6, 0.12), 0.5, 1.0)
+	place(whiten_mesh(meshes(M % ["tree_stump_01", "tree_stump_01"])[0]), at(12.0, -5.0, -0.05), 2.0, 0.8)
 	for b in meshes(M % ["dry_branches_medium_01", "dry_branches_medium_01"]):
 		for i in 5:
 			branches.append(place(b, at(rng.randf_range(0, 12), rng.randf_range(2, 9), 0.03), rng.randf() * TAU, rng.randf_range(0.7, 1.1)))
@@ -741,7 +910,7 @@ func _props() -> void:
 				continue
 			var yaw := rng.randf() * TAU
 			var scale_factor := rng.randf_range(0.87, 1.30)
-			if _slope(x, z) > 0.8 or not _room(occupied, x, z, 0.48):
+			if white or _slope(x, z) > 0.8 or not _room(occupied, x, z, 0.48): # they lie under the snow
 				continue
 			spots.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_factor), Vector3(x, _soil(x, z) - 0.009, z)))
 		# The two sparse young scans share a crown. Stagger their fronds
@@ -756,6 +925,7 @@ func _props() -> void:
 
 func _wreck() -> void:
 	wreck = preload("res://scripts/wreck.gd").new(self)
+	wreck.snow = 1.0 if white else 0.0
 	add_child(wreck)
 
 func _fire() -> void:

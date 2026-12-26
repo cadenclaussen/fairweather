@@ -39,6 +39,9 @@ var ease := 1.0 # less while he runs for his life (race.gd)
 var coat := 1.0 # the share of the cold that gets through to him: a half, a third or a quarter with one, two or three bear furs (wildlife.gd)
 var gale := 0.0 # the share of his warmth that the wind under the ridge takes each second (border.gd)
 var wet := 0.0 # 1 when he has just climbed out of the lake. It only dries by a fire.
+var bath := 0.0 # how much of him is in the hot spring (wade.gd): it warms him like a fire, but does not dry him
+var mild := 0.0 # seconds from warm to frozen by day, if it is not as AIR says (open_day.gd)
+var airs := 0.0 # and seconds in which wet clothes dry in the air
 var ashes := Vector3.INF # the lookouts' fire: only warm ashes, but he can dry himself there
 var say := Callable()
 var said := 0 # how many of WORDS
@@ -67,6 +70,8 @@ func _ready() -> void:
 ## The share of the warmth lost each second
 func chill() -> float:
 	var now: float = world.evening.now
+	if mild > 0.0:
+		return lerpf(1.0 / mild, 1.0 / AIR[-1][1], smoothstep(AIR[2][0], AIR[3][0], now) if not world.evening.morning else 0.0)
 	for i in AIR.size() - 1:
 		if now <= AIR[i + 1][0]:
 			return lerpf(1.0 / AIR[i][1], 1.0 / AIR[i + 1][1], clampf(inverse_lerp(AIR[i][0], AIR[i + 1][0], now), 0.0, 1.0))
@@ -75,6 +80,8 @@ func chill() -> float:
 ## How much of the fire's warmth reaches him, from 0 to 1
 func by_fire() -> float:
 	var near: float = world.fire.heat * (1.0 - smoothstep(CLOSE, AWAY, world.player.global_position.distance_to(world.fire.global_position)))
+	if world.built: # the stove in the trapper's cabin
+		near = maxf(near, world.built.cabin.stove.warmth(world.player.global_position))
 	return near if ashes == Vector3.INF else maxf(near, EMBERS * (1.0 - smoothstep(1.4, 3.2, world.player.global_position.distance_to(ashes))))
 
 ## He has been in the water
@@ -105,7 +112,8 @@ func _process(dt: float) -> void:
 		food -= gain
 		health = minf(1.0, health + gain)
 		var near := by_fire()
-		wet = maxf(0.0, wet - near * dt / DRY)
+		wet = maxf(0.0, wet - near * dt / DRY - (dt / airs if airs > 0.0 and bath <= 0.0 else 0.0))
+		near = maxf(near, bath)
 		warmth = clampf(warmth + dt * (near / THAW - (chill() * ease * (STARVED if hungry else 1.0) + wet / WET + gale) * coat * (1.0 - near)), 0.0, 1.0)
 		if warmth <= 0.0:
 			health = maxf(0.0, health - dt / DYING)

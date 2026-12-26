@@ -4,6 +4,7 @@ extends Node3D
 ## with still wings. PASS: straight on, to the end of what he can see. HIDE: flat among the plants, until he nearly treads on it.
 
 const Bird := preload("res://scripts/bird.gd")
+const Solid := preload("res://scripts/solid.gd")
 enum {PERCH, FLY, SOAR, PASS, HIDE}
 # flies: metres a second. shy: how near he may come
 const WAYS := {
@@ -162,6 +163,11 @@ func _fly(dt: float) -> void:
 		want = Vector3(flat.x * l, want.y, flat.z * l)
 	var before := atan2(v.x, v.z)
 	v = v.lerp(want, 1.0 - exp(-dt * (3.2 if far > 2.0 else 9.0)))
+	if far > 0.6: # nor into a wall: up and over it
+		var flat_v := v * Vector3(1, 0, 1)
+		if flat_v.length() > 0.5 and Solid.way(world, global_position, flat_v.normalized(), minf(flat_v.length() * 0.8, far), 0.2, 0.0, 1.0)[0] != flat_v.normalized():
+			v.y = lerpf(v.y, 4.0, 1.0 - exp(-dt * 10.0))
+		v = Solid.slide(world, global_position, v, dt, 0.18)
 	global_position += v * dt
 	var turned := angle_difference(before, atan2(v.x, v.z)) / maxf(dt, 0.001)
 	bird.want.brake = 1.0 if far < how.flies * 0.30 else 0.0
@@ -205,6 +211,7 @@ func _perched(dt: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-hop.x, -hop.z), 1.0 - exp(-dt * 10.0))
 		var s := minf(hop.length(), dt * (0.45 if kind == "raven" else 0.5))
 		var p := global_position + hop.normalized() * s
+		p = Solid.stop(world, global_position, p, rotation.y, [[0.05, 0.09, 0.05, 0.3]])
 		global_position = Vector3(p.x, world._soil(p.x, p.z), p.z)
 		hop -= hop.normalized() * s
 		if hop.length() < 0.02:

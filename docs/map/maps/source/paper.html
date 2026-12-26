@@ -19,14 +19,21 @@ const spline=(A,x,y)=>{const u=clamp(x/8,0,150),v=clamp(y/8,0,130),i=Math.floor(
 {const Z=K>2?1:2,w=Math.round(WW*K/Z),h=Math.round(HH*K/Z),P=w+2,F=new Float32Array(P*(h+2)),T=new Float32Array(P*(h+2)),k=K/Z;
 for(let j=0;j<h+2;j++)for(let i=0;i<P;i++){const x=X+(i-1)/k,y=Y+(j-1)/k,f=spline(FINE,x,y),q=spline(SOFT,x,y);F[j*P+i]=f;T[j*P+i]=q*1.0+(f-q)*.95}
 const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),m=q.createImageData(w,h),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=(j+1)*P+i+1,x=X+i/k,y=Y+j/k,gx=(T[n+1]-T[n-1])/2*k/2,gy=(T[n+P]-T[n-P])/2*k/2,l=(gx+gy*1.05),f=F[n],big=Math.max(...PEAKS.map(([a,b,,r])=>Math.exp(-((x-a)**2+(y-b)**2)/(r*r)))),e=Math.max(smooth(14,48,rim(x,y)),smooth(.35,.62,big+fbm(x*.02,y*.02)*.12)*smooth(-34,14,Math.min(x,y,1200-x,1040-y)));
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=(j+1)*P+i+1,x=X+i/k,y=Y+j/k,gx=(T[n+1]-T[n-1])/2*k/2,gy=(T[n+P]-T[n-P])/2*k/2,l=(gx+gy*1.05),f=F[n],big=Math.max(...PEAKS.map(([a,b,,r])=>Math.exp(-((x-a)**2+(y-b)**2)/(r*r)))),e=1;
   const wood=at(THICK,x,y)/9*smooth(215,160,f),gold=smooth(.5,.85,at(GOLD,x,y)/9)*smooth(200,120,f),snow=smooth(165,250,f+fbm(x*.03,y*.03,3)*34);
   let v=[232,221,189];v=mix(v,[190,190,142],wood*.62);v=mix(v,[216,176,104],wood*gold*.6);v=mix(v,[247,244,234],snow*.92);
-  const dark=clamp(-l*.95,0,1),pale=clamp(l*.6,0,1);v=mix(v,mix([112,88,58],[124,118,116],snow),dark*.74);v=mix(v,[250,244,224],pale*.55);
+  const dark=clamp(-l*.95,0,1),pale=clamp(l*.6,0,1);v=mix(v,mix([150,122,82],[158,152,142],snow),dark*.62);v=mix(v,[250,244,224],pale*.55);
   // height lines, thin, a heavier one now and then
-  const st=40,z=f/st,gr=Math.hypot(F[n+1]-F[n-1],F[n+P]-F[n-P])/2+1e-4,d=Math.abs(z-Math.round(z))*st/gr*(Z/1);v=mix(v,[104,78,46],smooth(1.9,.5,d)*.3*(Math.round(z)%4?.65:1)*smooth(20,40,lakeD(x,y)));
+  const st=40,z=f/st,gr=Math.hypot(F[n+1]-F[n-1],F[n+P]-F[n-P])/2+1e-4,d=Math.abs(z-Math.round(z))*st/gr*(Z/1);v=mix(v,[104,78,46],smooth(1.9,.5,d)*.22*(Math.round(z)%4?.65:1)*smooth(20,40,lakeD(x,y)));
   const o=(j*w+i)*4;m.data[o]=v[0];m.data[o+1]=v[1];m.data[o+2]=v[2];m.data[o+3]=255*e}
 q.putImageData(m,0,0);g.drawImage(c,X,Y,WW,HH)}
+// the slopes, drawn with a pen as on an old engraved map: short strokes that run downhill, heavy in the shade and thin in the light
+{const G=(x,y)=>[(spline(FINE,x+3,y)-spline(FINE,x-3,y))/12,(spline(FINE,x,y+3)-spline(FINE,x,y-3))/12];
+for(let y=-4;y<1044;y+=4.6)for(let x=-4;x<1204;x+=4.6){let p=[x+(R()-.5)*4.4,y+(R()-.5)*4.4];if(lakeD(...p)<9||Math.min(segD(...p,WEST),segD(...p,EAST))<30)continue;
+  const[a,b]=G(...p),s=Math.hypot(a,b);if(s<.30)continue;const l=(a+b*1.05)/s,dark=clamp(-l,0,1),pale=clamp(l,0,1),steep=smooth(.30,1.5,s);
+  if(R()>(.25+steep*.75)*(.34+dark*.9-pale*.12))continue;const f=spline(FINE,...p),snow=smooth(165,250,f);
+  let n=(4+R()*4)*(.7+steep*.6),q=p;g.beginPath();g.moveTo(...p);for(let i=0;i<3;i++){const[c,d]=G(...q),t=Math.hypot(c,d)||1;q=[q[0]-c/t*n/3,q[1]-d/t*n/3];g.lineTo(...q)}
+  g.lineWidth=.28+dark*(.45+steep*.75);g.strokeStyle=snow>.5?`rgba(66,58,56,${.34+dark*.42})`:`rgba(${INK},${.26+dark*.40})`;g.stroke()}}
 wash((x,y)=>[222,178,92,smooth(56,36,Math.hypot(x-535,y-757))*.6],4);
 // the water's edge, followed all the way round and out through both gorges
 const S=3,NX=460,NY=400,OX=-60,OY=-60,hh=new Float32Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)hh[j*NX+i]=height(OX+i*S,OY+j*S);
@@ -69,6 +76,17 @@ for(let y=-10;y<1050;y+=11)for(let x=-10;x<1210;x+=11){const p=[x+(R()-.5)*10,y+
   if(R()<smooth(.4,.75,at(GOLD,...p)/9)){g.fillStyle='rgba(176,118,34,.55)';g.ellipse(u,v-s*.5,s*.36,s*.42,0,0,7)}else{g.fillStyle='rgba(74,82,48,.6)';g.moveTo(u,v-s*1.2);g.lineTo(u+s*.36,v);g.lineTo(u-s*.36,v)}g.fill()}
 // grass in the meadow
 for(let i=0;i<34;i++){const a=R()*6.3,r=Math.sqrt(R())*38,x=535+Math.cos(a)*r,y=757+Math.sin(a)*r;if(!dry(x,y))continue;g.strokeStyle=`rgba(${INK},.5)`;g.lineWidth=.8;g.beginPath();for(const k of[-1.6,0,1.6]){g.moveTo(x+k*.5,y);g.lineTo(x+k,y-3.6+Math.abs(k)*.5)}g.stroke()}
+// the margin, the frame, and the compass rose
+g.fillStyle='#eadfbf';for(const q of[[X,Y,WW,-Y],[X,1040,WW,Y+HH-1040],[X,Y,-X,HH],[1200,Y,X+WW-1200,HH]])g.fillRect(...q);
+g.strokeStyle=`rgba(${INK},.9)`;g.lineWidth=2.6;g.strokeRect(0,0,1200,1040);g.lineWidth=.9;g.strokeRect(-11,-11,1222,1062);g.strokeRect(-4,-4,1208,1048);
+g.fillStyle=`rgba(${INK},.85)`;for(let i=0;i<24;i++)if(i%2==0)for(const y of[-11,1044])g.fillRect(i*50,y,50,7);for(let i=0;i<20;i++)if(i%2==0)for(const x of[-11,1204])g.fillRect(x,i*52,7,52);
+{const cx=1118,cy=948,r=44;g.save();g.translate(cx,cy);g.filter=`blur(${7*K}px)`;g.fillStyle='rgba(234,223,191,.95)';g.beginPath();g.arc(0,-6,r*1.35,0,7);g.fill();g.filter='none';
+g.strokeStyle=`rgba(${INK},.85)`;g.lineWidth=.9;for(const a of[r*.62,r*.68]){g.beginPath();g.arc(0,0,a,0,7);g.stroke()}
+for(let i=0;i<72;i++){const a=i*Math.PI/36;g.beginPath();g.moveTo(Math.cos(a)*r*.62,Math.sin(a)*r*.62);g.lineTo(Math.cos(a)*r*(i%6?.68:.75),Math.sin(a)*r*(i%6?.68:.75));g.stroke()}
+for(const[off,len,wide]of[[Math.PI/4,.60,.13],[0,1,.17]])for(let i=0;i<4;i++){g.save();g.rotate(off+i*Math.PI/2);for(const s of[-1,1]){g.beginPath();g.moveTo(0,0);g.lineTo(s*r*wide,-r*wide);g.lineTo(0,-r*len);g.closePath();g.fillStyle=s>0?`rgba(${INK},.95)`:'#f3ead0';g.fill();g.lineWidth=.8;g.stroke()}g.restore()}
+g.lineWidth=2.4;g.beginPath();g.moveTo(-6,-r-7);g.lineTo(-6,-r-22);g.lineTo(6,-r-7);g.lineTo(6,-r-22);g.stroke();g.restore()}
+// age: brown at the edges, and a few stains
+wash((x,y)=>[120,82,40,clamp(smooth(46,-46,Math.min(x,y,1200-x,1040-y)+fbm(x*.012,y*.012,3)*46)*.34+Math.max(0,fbm(x*.004+3,y*.004+8,3))*.16,0,.42)],5);
 // the grain of the paper
 const w=cv.width,h=cv.height,im=g.getImageData(0,0,w,h),D=im.data;for(let k=0,n=0;k<D.length;k+=4,n++){const v=(hash(n%w,n/w|0)-.5)*9;D[k]+=v;D[k+1]+=v;D[k+2]+=v}g.putImageData(im,0,0);
 </script>

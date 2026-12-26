@@ -246,7 +246,7 @@ func _flames() -> void:
 		add_child(mi)
 		flames.append(mi)
 
-func _curve(points: Array) -> CurveTexture:
+static func _curve(points: Array) -> CurveTexture:
 	var c := Curve.new()
 	for p: Vector2 in points:
 		c.add_point(p)
@@ -254,7 +254,7 @@ func _curve(points: Array) -> CurveTexture:
 	t.curve = c
 	return t
 
-func _ramp(stops: Array) -> GradientTexture1D:
+static func _ramp(stops: Array) -> GradientTexture1D:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array(stops.map(func(s: Array) -> float: return s[0]))
 	g.colors = PackedColorArray(stops.map(func(s: Array) -> Color: return s[1]))

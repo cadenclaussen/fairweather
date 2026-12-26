@@ -15,6 +15,7 @@
 - Nothing else in the valley is the bright red of Ines's scarf, so the player knows it on sight. The helicopter, red in the prototype, becomes yellow or white (user approved, 2026-12-24).
 
 - The lake cannot be walked around, so the ice is the only way across: cliffs drop into it on one side, and on the other a river too fast to freeze runs through a deep gorge from the fourth mountain. The river is the brightest blue in the valley, because it carries the mine's poison (user agreed, 2026-12-24).
+- On Day 5 there is a second way over: the rope bridge across the gorge, once Wren has mended it (user, 2026-12-26, `exploring.md`).
 - The lookouts have marked a safe path over the ice with small flags (user agreed, 2026-12-24).
 
 ## The season: late autumn (user, 2026-12-24)

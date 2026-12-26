@@ -663,18 +663,6 @@
 - **Failures**: Deer in the meadow could not be seen in its tall grass, elk stood behind the trees round the lookouts' camp, and goats sank into the steepest rock. Their places are now picked by a search through the real forest from where he stands.
 - **Solution**: `docs/wildlife.md`. 17 free models remade with fur, feathers, faces and bones, moved by `beast.gd` and `bird.gd`. `wild_check.gd` (4 runs), `bear_check.gd` (4 runs) and all earlier checks of the story, the menus, the map, the sounds and the saving pass. All of them together cost 0.7 ms a frame by the fire (42.9 to 41.6 pictures a second).
 
-### 70. A warm fur from the bear
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: "if you kill a bear, you get warm fur, which makes you lose heat 1/2 as fast"
-- **Acceptance Criteria**:
-  - [x] Once the bear is dead, he can take its fur
-  - [x] With it he loses heat half as fast, everywhere he loses heat
-  - [x] He can see that he has it
-  - [x] The saved game remembers it, and starting the day again or a new game does not keep it wrongly
-  - [x] Checks pass, and the docs are current
-- **Solution**: E at the dead bear takes the fur (`wildlife.gd`). `coat` in `cold.gd` is 0.5 with it: in the check he loses 0.031 of his warmth where it was 0.061. `pelt.gd` and `pelt.gdshader` grow the fur on his sleeves, and the bear lies there without it. Saved with the dead bear.
-
 ### 71. Notes from playing Days 1 and 2
 - **Status**: IN_PROGRESS (made, waiting for the user to play it)
 - **Type**: Bug
@@ -694,26 +682,6 @@
 - **Failures**: Slimming the coats with the material's `grow` tore spikes along their seams, so the mesh itself is made closer. The first plates of ice, from Godot's cell noise, still had dark places 25 m wide
 - **Solution**: The way back over the ice takes 117 s in the check (322 before), and from the worst dark place it is 5.5 m to white ice. The crate is tipped right over before he takes the scarf, and only his right hand holds it. His left hand is fitted to the hare's side finger by finger. The men have a new walk and closer coats, and are seen half from the side. Verified with `day_one_check`, `day_two_check` (also `saves`), all of `crossing_check`, `race_check`, `save_check.sh`, `roll_check`, `map_check`, `menu_check`, `camp_check`, and pictures of the hare, the scarf, the ice and the men
 
-### 72. Six days, with Day 5 for exploring
-- **Status**: COMPLETED
-- **Type**: Design
-- **Requested** (2026-12-25): "I wanna make a major change to the story. The player doesn't really have many opportunities to go out and actually explore. So I want to make the rescue in 6 days, move the whole rescue scene to the 6th day, and have the 5th day be purely for exploration, where ines and tomas stay at the camp, and the character has a day for exploration, which they can end at any time by some medium like chatting with ines and tomas, or eventually choosing to go to sleep."
-- **Acceptance Criteria**:
-  - [x] Every design doc says six days, and the rescue is on Day 6
-  - [x] Day 5 is in `story.md`, with what is still open marked OPEN
-  - [x] What is already in the game says six days (the radio on Day 1)
-- **Solution**: `story.md`, `prd.md`, `world.md`, `survival.md` and `backlog.md`. The radio on Day 1 says six days. The HTML prototype still says five. Days 3 to 6 are not built yet
-
-### 73. Three bear dens, and a fur from each
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested** (2026-12-25): "Can you point out to me where the bear den is on the map, and I want to add 2 more across the map in locations that make sense. Each bear fur you pick up gives you reduction to the influence of cold. Can you give me the times on when all of the things happen in relation to cold?"
-- **Acceptance Criteria**:
-  - [x] Three dens with a bear at each, far apart and off the story's paths
-  - [x] Each fur makes the cold weaker, and the saved game remembers which bears are dead (older saves still load)
-  - [x] The user is shown where they are, and told the times
-- **Solution**: `SITES` in `den.gd`, `dead` and `furs` in `wildlife.gd`. Heat is lost at 1/2, 1/3 and 1/4 the speed. The times are in `survival.md`
-
 ### 74. Dens like real ones, and a realistic bear
 - **Status**: IN_PROGRESS (made, waiting for the user to look at it)
 - **Type**: Feature
@@ -727,35 +695,50 @@
 - **Failures**: Throwing the body forward in an attack also made the bear's reach longer, because the distance is measured from its bones: the careful player won 1 fight of 8. The throw is now left out of the distance (`thrown()` in `beast.gd`)
 - **Solution**: The old dens stood on the slope, and the new ones are cut into it (`den.gd`). They moved to steeper places. The bear's body is modelled in code (`tools/animals/bear.py`) and its moves are the `heavy` parts of `beast.gd`. What was found out is in `wildlife.md`
 
-### 75. Morning among the hours that N goes through
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested** (2026-12-26): "when you press n to cycle through the times of day, can you make it morning + all the ones that are currently there"
-- **Acceptance Criteria**:
-  - [x] N goes from night to morning, then to the afternoon and through the others as before
-  - [x] It does not disturb the hour the story waits for, or the saved game
-- **Solution**: `skip()` in `evening.gd`, the frosty morning of Day 2. Checked with `evening_check.gd` and `save_check.sh`
-
-### 76. The bear's day
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested** (2026-12-26): asked how the bear wanders, and of Claude's suggestion (asleep in the den at night with its nose showing, out at dawn, walks of 40 to 60 m along fixed trails by day, met away from the den, or sneaked past while it sleeps): "yes, build all of that". And: "also make sure the bear doesn't do any wierd stuff like wandering off a cliff, or walking up hills that it shouldn't be able to, keep it's paths and movement while chasing and moving around the player reasonable"
-- **Acceptance Criteria**:
-  - [x] At night it sleeps in its den and its nose shows
-  - [x] It comes out at dawn, and goes in when it gets dark
-  - [x] By day it walks fixed trails of 40 to 60 m, and he can meet it there
-  - [x] He can sneak past while it sleeps, and noise wakes it
-  - [x] Whatever it does, it never goes over a cliff or up a slope too steep for a bear, nor through trees and rocks
-  - [x] If it cannot reach him it gives up
-  - [x] The checks pass, and the fight is as hard as before
-- **Solution**: `bear.gd` ("its day", "in its den", `_can_walk()`), and the trails in `den.gd`. Checked with the new `bear_day_check.gd`: six minutes by day at each den (never steeper than 40 degrees, never in a trunk), a night and a morning at each, 42 chases round the dens (at most 38 degrees). `bear_check`, `wild_check` and `save_check.sh` pass
-
 ### 77. Ideas for what to find on Day 5
-- **Status**: IN_PROGRESS (the user picked 17, waiting for their answers to the questions about them)
+- **Status**: IN_PROGRESS (planned in `exploring.md`; the snow is being built first)
 - **Type**: Design
 - **Requested** (2026-12-26): "I want to add more to the actual map specifically for the exploratoin on day 5. Come up with a list of 25 things that could be added, then I will look through them. They can be as small or big as you want, but they all should make an impact. They can be locations things, items, features, etc". Then: "actually do 50"
 - **Acceptance Criteria**:
   - [x] 50 ideas that fit the story and the map
   - [x] The user picks, and the picks are recorded in `story.md`
-  - [ ] The questions are answered, and each of the 17 has its own plan and task before it is built
+  - [x] The questions are answered, and each of the 17 has its own plan (`exploring.md`)
+  - [ ] Each is shown to the user in pictures before it is animated
+  - [ ] All 17 are built, checked and played
 - **Picked** (2026-12-26): 1, 2, 4, 5, 9, 11, 17, 18, 26, 29, 30, 32, 40, 42, 43, 46 ("whos fur grants full immunity to cold as the 4th fur") and 49. "I want to implement all of these, so plan them all out seperately, and then work through all of them. I want you to do quality work on par with the best stuff in the rest of the game. I want perfect animations with no hiccups and no problems like before, well thought out placmenets for where these things are". "ask me questions about all of it before you begin"
+
+### 86. Taking the bear's fur, animated
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "make sure you make the animations for bearsin as well" (user, 2026-12-26), read by Claude as "bearskin". Until now the screen goes dark for three seconds while he takes it (`_take_fur()` in `wildlife.gd`). Confirmed: "go ahead and build that scene, make it good, and make the knife in the cabin one-tap just for testing purposes so i dont actually have to kill the bear every time" (user, 2026-12-26)
+- **Acceptance Criteria**:
+  - [x] For testing only: with the knife from the cabin one cut kills the bear, and there is a bear to try it on where the cabin is. Must come out again before the game is finished
+  - [x] He is seen taking the fur, with his own hands and the knife, with nothing clipping, floating or stiff
+  - [x] As grave as the hare: not gory, not peaceful (`docs/story.md`)
+  - [x] It works at all three dens and wherever else the bear can die, on any slope
+  - [x] He puts it on, and it is on his sleeves afterwards
+  - [x] The wild and bear checks pass
+  - [x] The user says yes ("yeah, just one thing, the bear has no collisions with the cabin", which is 87)
+- **Solution**: `scripts/skinning.gd`, with the hide as cloth worked out by `tools/bearskin/make.py`. About half a minute, E three times: cut, pull, put on; most of the work passes in the dark. If he cannot kneel where the bear died, the screen goes dark and he has dragged it to a better place. The testing bear is near the cabin on the open day (`new_bear()` in `open_day.gd`) and is there again after each jump to the cabin. Checked with `skin_check.gd` (`flat`, `left`, `spots`), the wild, bear and story checks, and films from his eyes of both sides. The sounds are not judged yet: Claude cannot hear
+  - The user: "i think it's pretty good, just do a quick pass because the hands at the beginning look really funky" (2026-12-26). The fur now lies flat under his hands (`_press_fur()`), instead of standing up through them; the resting hand is seen whole; the knife is held steeper, so its blade shows; and the hands that take hold lie with their backs up instead of pointing straight away from his eyes
+
+### 87. Animals do not go through things
+- **Status**: COMPLETED
+- **Type**: Bug
+- **Requested**: "the bear has no collisions with the cabin, whcih means that I assume that no animals have any collsiions with the world, so fix that, but you don't have to get my approval, so after you fix that, commit and push" (user, 2026-12-27)
+- **Acceptance Criteria**:
+  - [x] No part of the bear, the wolves, the ground animals or a flying bird goes into the cabin, the tower, the wreck, rocks or logs
+  - [x] They walk round what stands in the way, and are not caught on it
+  - [x] The bear does not charge or strike through a wall, and does not lie in one when it dies
+  - [x] All animal and story checks pass
+- **Solution**: `scripts/solid.gd`. Before, the bear and the wolves looked ahead with one thin ray from their middle, and the others knew only the trunks. Checked with `solid_check.gd`
+
+### 88. The rope bridge
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "begin building the bridge" (user, 2026-12-27). Broken until he mends it with the rope from behind the waterfall (`docs/exploring.md`, 6)
+- **Acceptance Criteria**:
+  - [ ] It hangs over the gorge where it is narrowest, at the same height on both sides, and looks real from both ends and from below
+  - [ ] Broken at first: it is clear that it is, and why, and that a rope would mend it
+  - [ ] The user has seen pictures of it, broken and mended, and says yes
+  - [ ] Then: he mends it with his own hands, and walks over it

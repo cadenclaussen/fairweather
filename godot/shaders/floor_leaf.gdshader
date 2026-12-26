@@ -25,7 +25,7 @@ void fragment() {
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	ALBEDO = mix(t.rgb, vec3(dot(t.rgb, vec3(0.33))), 0.25) * tint;
 	float rim = 1.0 - smoothstep(0.42, 1.0, textureLod(leaf_t, UV, 3.0).a); // frost grows along the edge of a leaf
-	ALBEDO = mix(ALBEDO, vec3(0.62, 0.68, 0.74), hoar * mix(0.28, 0.85, rim));
+	ALBEDO = mix(ALBEDO, vec3(0.62, 0.68, 0.74), hoar * (1.0 - white * 0.8) * mix(0.28, 0.85, rim));
 	ROUGHNESS = 0.7;
 	SPECULAR = 0.25;
 	BACKLIGHT = ALBEDO * 0.3;

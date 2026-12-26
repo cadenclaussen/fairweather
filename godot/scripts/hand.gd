@@ -152,3 +152,192 @@ func rest_on(high: Callable, into: Transform3D, spread := 0.9) -> void:
 				if minf(clear.call(_end(f, j)), clear.call(_at_joint(f, j).lerp(_end(f, j), 0.5))) < 0.0015 or k * 0.025 > [1.0, 0.75, 0.55][j - 1]:
 					break
 				_spin(f, j, across * s, 0.025)
+
+# ---------- a grip that follows the real skin of the glove (climb.gd, door.gd, take.gd, stove.gd)
+
+const PRESS := 0.0016 # how far the leather gives
+static var found := {} # grips worked out before: each is slow to find, and always the same
+var skin := {} # the glove's vertices by the bone that moves them most: [[vertex, normal], ...] in the space of that bone
+
+func _skins() -> void:
+	for m in arms:
+		if not m.visible:
+			continue
+		var a := m.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		var each := b.size() / v.size()
+		var used := {}
+		for i: int in a[Mesh.ARRAY_INDEX]:
+			used[i] = true
+		for i: int in used:
+			var most := 0
+			for k in each:
+				if w[i * each + k] > w[i * each + most]:
+					most = k
+			var bind := b[i * each + most]
+			var bone := m.skin.get_bind_bone(bind)
+			if bone < 0:
+				bone = skel.find_bone(m.skin.get_bind_name(bind))
+			if not skin.has(bone):
+				skin[bone] = []
+			skin[bone].append(m.skin.get_bind_pose(bind) * (v[i] + n[i].normalized() * 0.0021))
+
+func _bone(f: int, j: int) -> int:
+	return skel.find_bone("finger%d-%d%s" % [f, j, side])
+
+## How far the skin of this bone is from a round thing: below zero is inside it
+func _gap(bone: int, on: Vector3, along: Vector3, thick: float) -> float:
+	var at := skel.get_bone_global_pose(bone)
+	var least := INF
+	for p: Vector3 in skin.get(bone, []):
+		least = minf(least, _far(at * p, on, along) - thick)
+	return least
+
+## Holds something round and this thick, as hold() does, but nothing goes into the glove: the palm rests on it, each finger bends
+## until its skin touches, and the thumb comes round the other side. Returns the same as hold().
+func wrap(thick: float, slant := 0.22) -> Transform3D:
+	var key := "%s %.4f %.2f" % [side, thick, slant]
+	if found.has(key):
+		for i in skel.get_bone_count():
+			skel.set_bone_pose_rotation(i, found[key][1][i])
+		return found[key][0]
+	if skin.is_empty():
+		_skins()
+	_measure()
+	var a := _at_joint(2, 1)
+	var b := _at_joint(5, 1)
+	var along := (a - b).normalized().rotated(Vector3.LEFT, slant)
+	var on := a * 0.55 + b * 0.45 + Vector3.BACK * (0.010 + minf(thick, 0.03) * 0.25 - maxf(0.0, thick - 0.03) * 0.9)
+	# out of the palm, until it only presses on it
+	var flesh: Array = skin.keys().filter(func(i: int) -> bool: return not skel.get_bone_name(i).begins_with("finger") or skel.get_bone_name(i).contains("-1") and not skel.get_bone_name(i).begins_with("finger1"))
+	on += palm * thick * 0.5
+	for i in 90:
+		var least := INF
+		for bone: int in flesh:
+			least = minf(least, _gap(bone, on, along, thick))
+		if least >= -PRESS:
+			break
+		on += palm * 0.001
+	for f in range(2, 6):
+		var d := (_at_joint(f, 2) - _at_joint(f, 1)).normalized()
+		var flat := (d - along * d.dot(along) * 0.7).normalized()
+		_spin(f, 1, d.cross(flat), d.angle_to(flat))
+		for j in range(1, 4):
+			var axis := (along * 0.6 + (a - b).normalized() * 0.4) * s
+			var turned := 0.0
+			while turned < [1.35, 1.65, 1.10][j - 1]:
+				_spin(f, j, axis, 0.03)
+				turned += 0.03
+				var touch := INF
+				for k in range(j, 4):
+					touch = minf(touch, _gap(_bone(f, k), on, along, thick))
+				if touch < -PRESS:
+					_spin(f, j, axis, -0.03)
+					break
+	# the thumb: of all the ways round, the one that lies on the thing, clear of the fingers and least bent
+	var rest := range(1, 4).map(func(j: int) -> Quaternion: return skel.get_bone_pose_rotation(_bone(1, j)))
+	var x := _handle(along).x
+	var z := x.cross(along)
+	if z.dot(palm) < 0.0:
+		z = -z
+	var best := INF
+	var kept := rest
+	for high: float in [0.012, 0.026, 0.040]:
+		for turn: float in [0.1, 0.5, 0.9, 1.3, 1.7]: # from the side of the wrist round to the front
+			for lift: float in [0.009, 0.013, 0.020, 0.027, 0.035]:
+				for j in 3:
+					skel.set_bone_pose_rotation(_bone(1, j + 1), rest[j])
+				_reach(1, on + along * high + (x * cos(turn) + z * sin(turn)) * (thick + lift), 26)
+				var gap := INF
+				for j in range(1, 4):
+					gap = minf(gap, _gap(_bone(1, j), on, along, thick))
+				var tip := _gap(_bone(1, 3), on, along, thick)
+				var crossed := 0.0
+				for f in range(2, 6):
+					for j in range(1, 4):
+						for t in 4:
+							var p := _at_joint(1, 3).lerp(_tip(1), t / 3.0)
+							var q := Geometry3D.get_closest_point_to_segment(p, _at_joint(f, j), _end(f, j))
+							crossed = maxf(crossed, FAT * 2.0 + 0.001 - p.distance_to(q))
+				var bent := 0.0
+				for j in 3:
+					bent += (skel.get_bone_pose_rotation(_bone(1, j + 1)) as Quaternion).angle_to(rest[j])
+				var bad := maxf(0.0, -PRESS - gap) * 1600.0 + crossed * 700.0 + maxf(0.0, tip) * 130.0 + bent * 0.35 - turn * 0.5
+				if bad < best:
+					best = bad
+					kept = range(1, 4).map(func(j: int) -> Quaternion: return skel.get_bone_pose_rotation(_bone(1, j)))
+	for j in 3:
+		skel.set_bone_pose_rotation(_bone(1, j + 1), kept[j])
+	var out := Transform3D(_handle(along), on)
+	found[key] = [out, range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i))]
+	return out
+
+## Holds something as thin as a match between the ends of the thumb and the first finger, the others half closed behind them.
+## Returns the same as hold(): Y runs along it, away from the hand.
+func pinch(thick: float) -> Transform3D:
+	var key := "%s pinch %.4f" % [side, thick]
+	if found.has(key):
+		for i in skel.get_bone_count():
+			skel.set_bone_pose_rotation(i, found[key][1][i])
+		return found[key][0]
+	if skin.is_empty():
+		_skins()
+	_measure()
+	var across := (_at_joint(2, 1) - _at_joint(5, 1)).normalized()
+	var all := func() -> Array: return range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i))
+	var put := func(to: Array) -> void:
+		for i in to.size():
+			skel.set_bone_pose_rotation(i, to[i])
+	for f in range(2, 6):
+		var d := (_at_joint(f, 2) - _at_joint(f, 1)).normalized()
+		var flat := (d - across * d.dot(across) * 0.8).normalized()
+		_spin(f, 1, d.cross(flat), d.angle_to(flat))
+		if f > 2:
+			for j in range(1, 4):
+				_spin(f, j, across * s, [[0.95, 0.80, 0.35], [1.10, 0.95, 0.45], [1.18, 1.05, 0.50]][f - 3][j - 1])
+	# the bend of the first finger that lets the thumb meet it, end to end
+	var from: Array = all.call()
+	var best := INF
+	var kept := from
+	var out := Transform3D.IDENTITY
+	for a: float in [0.5, 0.7, 0.9, 1.1, 1.3]:
+		for b: float in [0.5, 0.75, 1.0, 1.25]:
+			for c: float in [0.15, 0.4]:
+				put.call(from)
+				_spin(2, 1, across * s, a)
+				_spin(2, 2, across * s, b)
+				_spin(2, 3, across * s, c)
+				var way := (_tip(2) - _at_joint(2, 3)).normalized()
+				var under := way.cross(across).normalized()
+				if under.dot(palm + Vector3.BACK * 0.5) < 0.0:
+					under = -under
+				var pad := _at_joint(2, 3).lerp(_tip(2), 0.75)
+				_reach(1, pad + under * (FAT * 2.0 + thick * 2.0), 45)
+				var gap := _tip(1).distance_to(pad) - FAT * 2.0 - thick * 2.0
+				var thumb := (_tip(1) - _at_joint(1, 3)).normalized()
+				var bad := absf(gap) * 400.0 + maxf(0.0, 0.2 - way.dot(thumb)) * 3.0 + absf(a - 0.8) * 0.4 + absf(b - 0.7) * 0.3
+				if bad < best:
+					best = bad
+					kept = all.call()
+					var press := (_tip(1) - pad).normalized()
+					var along := way * 0.75 + across * 0.55
+					along = (along - press * along.dot(press)).normalized()
+					out = Transform3D(_handle(along), (pad + _tip(1)) * 0.5)
+	put.call(kept)
+	found[key] = [out, kept]
+	return out
+
+## Every point of the glove's skin, in the space of the hand (for the checks)
+func points() -> PackedVector3Array:
+	if skin.is_empty():
+		_skins()
+	var out := PackedVector3Array()
+	var to := global_transform.affine_inverse() * skel.global_transform
+	for bone: int in skin:
+		var at := to * skel.get_bone_global_pose(bone)
+		for p: Vector3 in skin[bone]:
+			out.append(at * p)
+	return out

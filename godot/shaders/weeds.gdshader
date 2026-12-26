@@ -11,7 +11,7 @@ void vertex() {
 	vec3 lie;
 	root.y = ground(root.xz, lie);
 	vec4 m = growth(root.xz, root.y, lie);
-	root.y -= 0.02;
+	root.y -= 0.02 + deep(root.xz);
 	float dist = distance(CAMERA_POSITION_WORLD, root);
 	float here = textureLod(meadow_t, on_map(root.xz), 0.0).r;
 	here = mix(1.0, (1.0 - here) * smoothstep(0.42, 0.60, textureLod(noise_t, root.xz * 0.031 + 0.2, 0.0).r) * step(r, m.r * 1.6), woods);
@@ -23,9 +23,10 @@ void vertex() {
 	off += (wind(root.xz, f, 0.9, r) + brush(root, f)) * grow;
 	VERTEX = root + off;
 	col = COLOR.rgb * mix(0.35, 1.0, smoothstep(0.02, mix(0.5, 0.14, woods), f)) * mix(0.8, 1.15, r2);
+	col = mix(col, vec3(0.42, 0.31, 0.17) * (0.25 + dot(col, vec3(0.4, 0.45, 0.4))), white * 0.95); // the frost has killed the flowers: only dry stalks look out
 }
 void fragment() {
-	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), hoar * 0.6);
+	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), max(hoar * 0.6, white * 0.4));
 	ALBEDO = c;
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.15;

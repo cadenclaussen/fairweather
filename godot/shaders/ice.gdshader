@@ -10,6 +10,7 @@ uniform vec3 hole_at = vec3(0.0); // x, z and 1 once he has fallen through
 const float WHITE = 0.30;
 const float CLEAR = 0.80;
 varying vec3 wp;
+#include "white.gdshaderinc"
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 vec2 h2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
 float crack(vec2 p, float w) {
@@ -64,11 +65,14 @@ void fragment() {
 			clear = mix(clear, vec3(0.50, 0.66, 0.70), here * 0.5 / float(i) * (1.0 - smoothstep(9.0, 26.0, dist)));
 		}
 	}
-	vec3 white = mix(vec3(0.34, 0.44, 0.51), vec3(0.55, 0.62, 0.67), fine);
+	vec3 milky = mix(vec3(0.34, 0.44, 0.51), vec3(0.55, 0.62, 0.67), fine);
 	// thin snow blown into streaks lies only on the rough white ice
 	float streak = smoothstep(0.50, 0.68, texture(noise_t, vec2(p.x * 0.021 + p.y * 0.006, p.y * 0.075)).r * 0.7 + fine * 0.3);
-	white = mix(white, vec3(0.74, 0.79, 0.84), streak * 0.75);
-	vec3 col = mix(mix(clear, white, cloudy), vec3(0.80, 0.86, 0.88), cr * mix(0.55, 1.0, cloudy));
+	milky = mix(milky, vec3(0.74, 0.79, 0.84), streak * 0.75);
+	// the storm left snow on the rough ice, and the wind swept the clear ice bare: it can still be read
+	float drift = white * smoothstep(0.30, 0.52, texture(noise_t, p * 0.017 + 0.6).r * 0.6 + mid * 0.25 + fine * 0.15);
+	milky = mix(milky, SNOW * mix(0.94, 1.02, fine), drift);
+	vec3 col = mix(mix(clear, milky, cloudy), vec3(0.80, 0.86, 0.88), cr * mix(0.55, 1.0, cloudy));
 	float rough = mix(0.07, 0.62, max(cloudy, cr)) + fine * 0.08;
 	float water = 0.0;
 	vec2 to_crack = p - crack_at.xy, to_hole = p - hole_at.xy;

@@ -41,9 +41,9 @@ void fragment() {
 	if (!FRONT_FACING) { c = vec3(0.10, 0.10, 0.075) * (0.5 + fine); rough = 0.7; met = 0.4; }
 	float frost = smoothstep(0.35, 0.95, normalize(wn).y + (tiny - 0.5) * 0.8) * step(0.01, body) * 0.28;
 	c = mix(c, vec3(0.62, 0.68, 0.74), frost * (FRONT_FACING ? 1.0 : 0.0));
-	float cap = smoothstep(0.66, 0.86, normalize(wn).y * (FRONT_FACING ? 1.0 : -1.0) + (fine - 0.5) * 0.5 + (grime - 0.5) * 0.35) * snow;
+	float cap = smoothstep(0.46, 0.60, normalize(wn).y * (FRONT_FACING ? 1.0 : -1.0) + (fine - 0.5) * 0.30 + (grime - 0.5) * 0.45) * snow;
 	NORMAL_MAP = mix(texture(base_n, UV).rgb, vec3(0.5, 0.5, 1.0), cap);
-	ALBEDO = mix(c, texture(snow_c, o.xz * 0.6).rgb, cap);
+	ALBEDO = mix(c, max(texture(snow_c, o.xz * 0.6).rgb, vec3(0.62, 0.66, 0.72)), cap);
 	ROUGHNESS = mix(rough, 0.75, cap);
 	METALLIC = met * (1.0 - cap);
 	AO = mix(orm.r, 1.0, cap);

@@ -22,15 +22,20 @@ static func wear(on: bool) -> void:
 
 static func _fur(inward: bool) -> ShaderMaterial:
 	if not hair.has(inward):
-		var last: ShaderMaterial = null
-		for i in range(LAYERS - 1, -1, -1):
-			var m := ShaderMaterial.new()
-			m.shader = load("res://shaders/pelt.gdshader")
-			m.set_shader_parameter("layer", (i + 0.05) / (LAYERS - 1.0))
-			if inward:
-				m.set_shader_parameter("out_of", -1.0)
-				m.set_shader_parameter("strands", Vector2(230, 70)) # its picture is laid on twice as long
-			m.next_pass = last
-			last = m
-		hair[inward] = last
+		# the picture of arms.gd is laid on twice as long
+		hair[inward] = make(Vector2(230, 70) if inward else Vector2(230, 250), -1.0 if inward else 1.0)[0]
 	return hair[inward]
+
+## All its layers, the skin first: each is the next pass of the one before
+static func make(strands: Vector2, out_of := 1.0) -> Array[ShaderMaterial]:
+	var all: Array[ShaderMaterial] = []
+	for i in LAYERS:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/pelt.gdshader")
+		m.set_shader_parameter("layer", (i + 0.05) / (LAYERS - 1.0))
+		m.set_shader_parameter("out_of", out_of)
+		m.set_shader_parameter("strands", strands)
+		if i > 0:
+			all[i - 1].next_pass = m
+		all.append(m)
+	return all

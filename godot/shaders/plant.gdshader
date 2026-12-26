@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords;
 #include "res://shaders/meadow.gdshaderinc"
+uniform float snowed = 1.0; // 0 where the ground is warm
 uniform sampler2D colour_t : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D shape_t : filter_linear_mipmap_anisotropic, repeat_disable;
 varying vec3 tint;
@@ -27,6 +28,7 @@ void fragment() {
 	float lod = max(textureQueryLod(shape_t, UV).x, 0.0);
 	ALPHA = min(texture(shape_t, UV).r * (1.0 + 0.12 * min(lod, 3.0)), 1.0);
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
+	c = mix(c, SNOW, white * snowed * smoothstep(0.46, 0.60, textureLod(noise_t, UV * 1.7 + tint.xy, 0.0).r) * shade * 0.75);
 	ALBEDO = c;
 	ROUGHNESS = 0.82;
 	SPECULAR = 0.18;

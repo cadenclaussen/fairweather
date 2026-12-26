@@ -5,6 +5,9 @@ extends MeshInstance3D
 const RINGS := 34
 const SIDES := 18
 var fold: PackedFloat32Array
+var root := Vector3.ZERO # where it began last time: his shoulder
+var elbow := Vector3.ZERO
+var tuck := false # its upper end goes in under the shoulder of a coat (climb_body.gd)
 var upper := 0.0 # how long his arm is
 var lower := 0.0
 var lean := INF # how far his shoulder may follow the hand before it would be seen. After that the arm is drawn longer.
@@ -32,8 +35,10 @@ func follow(hand: Node3D, shoulder: Vector3, pole: Vector3) -> void:
 	var most := (upper + lower) * 0.97
 	if to.length() > most: # he leans in
 		shoulder += to.normalized() * minf(to.length() - most, lean)
+	root = shoulder
 	var longer := maxf(1.0, shoulder.distance_to(wrist) / most)
-	mesh = _sleeve(wrist, hand.basis, hand._bend(shoulder, wrist, upper * longer, lower * longer, pole), shoulder)
+	elbow = hand._bend(shoulder, wrist, upper * longer, lower * longer, pole)
+	mesh = _sleeve(wrist, hand.basis, elbow, shoulder)
 
 ## Uneven creases: across the sleeve, deeper at the elbow and where it is pushed up at the cuff
 func _folds(which: int) -> PackedFloat32Array:
@@ -77,6 +82,7 @@ func _sleeve(wrist: Vector3, turn: Basis, elbow: Vector3, shoulder: Vector3) -> 
 		var other := along.cross(side)
 		var wide := lerpf(0.0385, 0.047, smoothstep(0.0, 0.5, t)) + 0.011 * smoothstep(0.5, 1.0, t)
 		wide += 0.0025 * (1.0 - smoothstep(0.045, 0.06, t)) # the hem
+		wide *= 1.0 - 0.45 * smoothstep(0.86, 0.97, t) if tuck else 1.0
 		wide *= 0.80 if i == 0 else 1.0 # turned in, so that it is not hollow
 		var flat := lerpf(0.80, 1.0, smoothstep(0.0, 0.3, t)) # a wrist is not round
 		for k in SIDES + 1:

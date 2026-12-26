@@ -362,8 +362,16 @@ func _fur() -> void:
 	Input.parse_input_event(e)
 	await _wait(0.2)
 	_expect(d.busy, "and does")
-	await _wait(6.0)
+	for k in 60 * 80: # he presses E whenever he is asked
+		if not d.busy:
+			break
+		d.asked = ""
+		await process_frame
 	var warm := _loses()
+	var worn: float = d.cold.coat
+	d.cold.coat = 1.0 # both at the same hour
+	bare = _loses()
+	d.cold.coat = worn
 	_expect(wild.furs == 1 and not d.busy and absf(warm / bare - 0.5) < 0.01, "with it he loses heat half as fast (%.4f, before %.4f)" % [warm, bare])
 	_expect(d.knife.sleeve.material_override.next_pass != null and not wild._can_skin(), "it shows on his sleeves, and can be taken only once")
 	var kept: Dictionary = wild.keep()
@@ -398,7 +406,16 @@ func _dens() -> void:
 		_to(p.x, p.z)
 		_expect(wild._can_skin(), "its fur can be taken")
 		w.player.held = false
-		await wild._take_fur()
+		var done := [false]
+		(func() -> void:
+			await wild._take_fur()
+			done[0] = true).call()
+		for k in 60 * 80: # he presses E whenever he is asked
+			if done[0]:
+				break
+			d.asked = ""
+			await process_frame
+		_expect(done[0], "the scene comes to its end")
 		var worn: float = d.cold.coat
 		d.cold.coat = 1.0 # both at the same hour
 		var bare := _loses()

@@ -14,6 +14,9 @@ signal says(what: String) # huff, growl, roar, clack, slap
 const Beast := preload("res://scripts/beast.gd")
 const Breath := preload("res://scripts/breath.gd")
 const Spill := preload("res://scripts/spill.gd")
+const Solid := preload("res://scripts/solid.gd")
+const POSTS := [[0.45, 0.36, 0.40, 1.15], [-0.50, 0.36, 0.40, 1.15], [1.02, 0.17, 0.60, 1.10]] # its shoulders, its hips and its head, see solid.gd
+const LYING := [[0.45, 0.36, 0.25, 0.9], [-0.50, 0.36, 0.25, 0.9], [1.02, 0.2, 0.2, 0.6], [0.40, 0.3, 0.2, 0.8, 0.70], [-0.45, 0.3, 0.2, 0.8, 0.70], [0.40, 0.3, 0.2, 0.8, -0.70], [-0.45, 0.3, 0.2, 0.8, -0.70]]
 enum {CALM = 40, LOOK, WARN, BLUFF, NEAR, SWIPE, BITE, TELL, CHARGE, REAR, SLAM, OPEN, REEL, HOME, DEAD, IN, SLEEP, OUT}
 const TOUGH := 14.0 # an ordinary cut counts 1, a deep one 2
 const SEES := 24.0 # metres: it notices him
@@ -199,6 +202,11 @@ func _process(dt: float) -> void:
 	if state == DEAD:
 		speed = 0.0
 		breath.strength = 0.0
+		if beast.fallen < 1.0 and beast.roof == INF: # beside a wall it slides down along it, and does not lie in it
+			var off := Solid.stop(world, global_position, global_position, rotation.y, LYING) - global_position
+			var p := global_position + off.limit_length(dt * 1.4)
+			if off.length() > 0.01 and _can_walk(off):
+				global_position = Vector3(p.x, _soil(p.x, p.z), p.z)
 		beast.fallen = minf(1.0, beast.fallen + dt * 0.62)
 		beast.live(dt, far)
 		_bleeding(dt)
@@ -322,7 +330,7 @@ func _process(dt: float) -> void:
 				if far < nearest - 0.5:
 					nearest = far
 					stuck = 0.0
-				stuck += dt
+				stuck += dt * (0.4 if along != 0.0 else 1.0) # it is on its way round something
 				if stuck > 7.0:
 					_say("huff")
 					angry = false
@@ -504,7 +512,7 @@ func _fight(_dt: float, far: float) -> void:
 		can.slam = 0.55 + 0.5 * hurt
 	if far > 5.0 and far < 17.0 and off < 0.5:
 		can.charge = 1.2
-	if can.is_empty():
+	if can.is_empty() or Solid.between(world, global_position, player):
 		return
 	if can.size() > 1:
 		can.erase(last)
@@ -569,7 +577,7 @@ func _swipe(tell: float) -> void:
 
 ## It reaches him if he is near enough and in front of it, and not rolling
 func _try(how: String, reach: float, wide: float, side: float) -> void:
-	if done or player.rolling > 0.0 or _gap() > reach or absf(_off()) > wide:
+	if done or player.rolling > 0.0 or _gap() > reach or absf(_off()) > wide or Solid.between(world, global_position, player):
 		return
 	done = true
 	hits.emit(HARM[how], side, how)
@@ -594,6 +602,7 @@ func _push(dt: float) -> void:
 		player.move_and_collide((near.normalized() if near else _ahead()) * minf(0.72 - near.length(), dt * 6.0))
 
 func _step(move: Vector3, face: Vector3, turns: float, dt: float) -> void:
+	var faced := rotation.y
 	if face.length() > 0.05 and turns > 0.0:
 		rotation.y = rotate_toward(rotation.y, atan2(-face.x, -face.z), turns * dt)
 	dodging -= dt
@@ -601,6 +610,10 @@ func _step(move: Vector3, face: Vector3, turns: float, dt: float) -> void:
 		move = _ahead() * move.length() * clampf(_ahead().dot(move.normalized()), 0.15, 1.0)
 	var rate := 26.0 if state in [CHARGE, SLAM, BITE, SWIPE] else 8.0
 	var v := _ahead() * 0.0 + move
+	if v.length() > 0.2 and state not in [CHARGE, SLAM, BITE, SWIPE]:
+		var found := Solid.way(world, global_position, v.normalized(), 1.7 + v.length() * 0.2, 0.36, 0.8, along, clampf(_to_him().length(), 3.0, 14.0) if angry else 4.0)
+		along = found[1]
+		v = found[0] * v.length()
 	if v.length() > 0.2 and _blocked(v.normalized() * (0.9 + v.length() * 0.15)):
 		var found := false
 		# round it, and on the same side until it is past
@@ -626,8 +639,14 @@ func _step(move: Vector3, face: Vector3, turns: float, dt: float) -> void:
 		slide = Vector3.ZERO
 	speed = slide.length()
 	var p := _off_trunks(global_position + slide * dt)
+	var free := Solid.stop(world, global_position, p, rotation.y, POSTS)
+	if free != p: # and it is not pushed over an edge
+		var aside := (free - global_position) * Vector3(1, 0, 1)
+		p = free if aside.length() < 0.001 or _can_walk(aside.normalized() * 0.6) and _can_walk(aside) else global_position
+	rotation.y = Solid.turned(world, p, faced, rotation.y, POSTS)
 	global_position = Vector3(p.x, _soil(p.x, p.z), p.z)
 var slide := Vector3.ZERO
+var along := 0.0 # which side of a building it goes round by (solid.gd)
 
 ## Its shoulders do not go through a trunk: it slides along it
 func _off_trunks(p: Vector3) -> Vector3:
@@ -673,7 +692,8 @@ func _blocked(to: Vector3) -> bool:
 	var end := global_position + to
 	end.y = _soil(end.x, end.z) + 0.8
 	var q := PhysicsRayQueryParameters3D.create(from, end)
-	q.exclude = [player.get_rid()]
+	q.collision_mask = Solid.MASK
+	q.exclude = Solid.beside(player)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return hit and hit.normal.y < 0.7
 
@@ -918,7 +938,7 @@ func _breathe(_dt: float, far: float) -> void:
 
 ## The knife has reached it
 func cut_by(power: float, deep: bool) -> void:
-	var much := maxf(power, 1.0) if deep else 1.0
+	var much := maxf(power, 1.0) if deep else 2.0 if power > 1.9 else 1.0 # the better knife
 	wound += much
 	since_cut += much
 	_bleed(deep)

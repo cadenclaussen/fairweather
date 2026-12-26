@@ -25,5 +25,5 @@ for s in paper known sketch print amber real night snow lines; do
 	wait
 done
 # the map in the game: a margin of 40 units round the valley
-[ -z "$1" -o "$1" = paper ] && one paper_game paper -40 -40 1280 1120 2 jpg && mv ../paper_game.jpg ../../../../godot/assets/made/map.jpg
+[ -z "$1" -o "$1" = paper ] && one paper_game paper -40 -40 1280 1120 2.5 jpg && mv ../paper_game.jpg ../../../../godot/assets/made/map.jpg
 rm -rf "$TMP"

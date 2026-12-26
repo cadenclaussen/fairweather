@@ -28,7 +28,17 @@ func _init(world: Node3D) -> void:
 
 func _ready() -> void:
 	for h: Array in [[w.VAL_W, w.VAL_H, w.val_h], [w.NEAR_N, w.NEAR_N, w.near_h]]:
-		heights.append(ImageTexture.create_from_image(Image.create_from_data(h[0], h[1], false, Image.FORMAT_RF, h[2].to_byte_array())))
+		if not w.white:
+			heights.append(ImageTexture.create_from_image(Image.create_from_data(h[0], h[1], false, Image.FORMAT_RF, h[2].to_byte_array())))
+			continue
+		# and how deep the snow is there
+		var under: PackedFloat32Array = w.bare[1 - heights.size()]
+		var both := PackedFloat32Array()
+		both.resize(h[2].size() * 2)
+		for k in h[2].size():
+			both[k * 2] = h[2][k]
+			both[k * 2 + 1] = h[2][k] - under[k]
+		heights.append(ImageTexture.create_from_image(Image.create_from_data(h[0], h[1], false, Image.FORMAT_RGF, both.to_byte_array())))
 	amount = Image.create_empty(SIZE + 1, SIZE + 1, false, Image.FORMAT_RGB8)
 	_map()
 	meadow_tex = ImageTexture.create_from_image(amount)
@@ -47,7 +57,9 @@ func _ready() -> void:
 	# kind, plants per square metre, how common (its patches cover more of the meadow), how far it is seen
 	for k: Array in [[_plume, 2.2, 0.75, 46.0], [_umbel, 0.5, 0.5, 46.0], [_yarrow, 0.7, 0.35, 32.0, [3, 0.55, 0.8, 0.10, 0.040, Color(0.60, 0.56, 0.45), 1]], [_aster, 1.2, 0.3, 30.0, [6, 0.45, 0.78, 0.15, 0.018, Color(0.48, 0.42, 0.64), 1]], [_thistle, 0.35, 0.4, 36.0]]:
 		_scatter(k[0], _mat("weeds", k[3] * 0.65, k[3]), k[1], k[2], k[3], k[4] if k.size() > 4 else [])
+	w.stand_on(false)
 	_rocks()
+	w.stand_on(true)
 	# the bright ones. Never red: that belongs to Ines's scarf
 	for k: Array in [[_hawkweed, 1.0, 0.6, 48.0, 5, [5, 0.62, 0.88, 0.15, 0.034, Color(1.0, 0.66, 0.01), 1]], [_gentian, 1.0, 0.55, 48.0, 9, [3, 0.62, 0.85, 0.15, 0.021, Color(0.085, 0.105, 0.72), 4]]]:
 		r.seed = k[4] # so that changing another plant does not move their patches

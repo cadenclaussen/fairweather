@@ -22,6 +22,8 @@ const TOUGH := 3.0 # cuts that kill it
 const CHASE := 3.7 # metres a second at most, when it is not in the air. He runs 4.2 (player.gd)
 const TURNS := 2.6 # radians a second at most, on its feet
 const LOST := 15.0 # metres: further away than this for a few seconds, and it gives up
+const Solid := preload("res://scripts/solid.gd")
+const POSTS := [[0.32, 0.17, 0.28, 0.85], [-0.36, 0.16, 0.28, 0.85], [0.68, 0.10, 0.45, 0.85]] # a wolf, see solid.gd
 var world: Node3D
 var player: CharacterBody3D
 var state := CIRCLE
@@ -45,6 +47,7 @@ var fled := 0.0 # how fast he runs from it
 var turned := 0.0 # seconds since it changed the way it circles
 var behind := 0.0 # seconds he has been far away
 var hurry := 4.0 # metres a second when it leaves
+var along := 0.0 # which side of a building it goes round by (solid.gd)
 var round_it := 0.0 # which way it is going round something, in radians
 
 func _init(w: Node3D) -> void:
@@ -180,8 +183,13 @@ func _back_off(seconds: float) -> void:
 	_go(CIRCLE)
 
 func _step(move: Vector3, face: Vector3, dt: float) -> void:
+	var faced := rotation.y
 	var slower := 1.0 - 0.35 * limp if state != LUNGE else 1.0
 	if move.length() > 0.3:
+		if state in [CIRCLE, CREEP, LEAVE, STALK]:
+			var found := Solid.way(world, global_position, move.normalized(), 1.3 + move.length() * 0.2, 0.2, 0.55, along, _to_him().length() if state == CREEP else 3.0)
+			along = found[1]
+			move = found[0] * move.length()
 		move = _round(move)
 	var walks := state in [CIRCLE, CREEP, LEAVE, STALK]
 	if walks and face.length() > 0.05:
@@ -189,11 +197,12 @@ func _step(move: Vector3, face: Vector3, dt: float) -> void:
 		rotation.y = rotate_toward(rotation.y, to, TURNS * (1.5 if state == LEAVE else 1.0) * dt)
 		# it goes where it points, and slows down in a sharp turn
 		move = -global_basis.z * Vector3(1, 0, 1) * move.length() * lerpf(0.25, 1.0, clampf(cos(angle_difference(rotation.y, to)), 0.0, 1.0)) if move.length() > 0.3 else Vector3.ZERO
-	var p := global_position + move * slower * dt
+	var p := Solid.stop(world, global_position, global_position + move * slower * dt, rotation.y, POSTS, true) # not its shoulders and its nose either
 	global_position = Vector3(p.x, ground(p.x, p.z), p.z)
 	speed = lerpf(speed, move.length() * slower, 1.0 - exp(-dt * 8.0))
 	if not walks and face.length() > 0.05:
 		rotation.y = lerp_angle(rotation.y, atan2(-face.x, -face.z), 1.0 - exp(-dt * (14.0 if state == LUNGE else 6.0)))
+	rotation.y = Solid.turned(world, global_position, faced, rotation.y, POSTS, true)
 	low = move_toward(low, 1.0 if state == TELL else 0.35 if state == CREEP else 0.0, dt * (7.0 if state == LUNGE else 3.5))
 	leap = sin(clampf(t / LEAPS, 0.0, 1.0) * PI) if state == LUNGE else move_toward(leap, 0.0, dt * 6.0)
 	lean = move_toward(lean, 1.0 if state == REEL and t < 0.5 else 0.0, dt * (9.0 if state == REEL else 2.0))
@@ -228,7 +237,8 @@ func _blocked(way_to: Vector3) -> bool:
 	var to := global_position + way_to
 	to.y = ground(to.x, to.z) + 0.55
 	var q := PhysicsRayQueryParameters3D.create(from, to)
-	q.exclude = [player.get_rid()]
+	q.collision_mask = Solid.MASK
+	q.exclude = Solid.beside(player)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return hit and hit.normal.y < 0.7
 

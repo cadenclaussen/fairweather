@@ -280,3 +280,186 @@ Moved from `docs/task.md`.
   - [x] The wind, the cold and Wren warn him before the ridge
   - [x] It does not disturb the story, and all checks pass
 - **Solution**: `border.gd`. A script walked the whole map from the wreck: the only gaps were the two river beds, now closed by Wren turning back. 16 directions checked: behind every warning stands a slope too steep to climb. All 30 checks pass.
+
+### 70. A warm fur from the bear
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "if you kill a bear, you get warm fur, which makes you lose heat 1/2 as fast"
+- **Acceptance Criteria**:
+  - [x] Once the bear is dead, he can take its fur
+  - [x] With it he loses heat half as fast, everywhere he loses heat
+  - [x] He can see that he has it
+  - [x] The saved game remembers it, and starting the day again or a new game does not keep it wrongly
+  - [x] Checks pass, and the docs are current
+- **Solution**: E at the dead bear takes the fur (`wildlife.gd`). `coat` in `cold.gd` is 0.5 with it: in the check he loses 0.031 of his warmth where it was 0.061. `pelt.gd` and `pelt.gdshader` grow the fur on his sleeves, and the bear lies there without it. Saved with the dead bear.
+
+### 72. Six days, with Day 5 for exploring
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested** (2026-12-25): "I wanna make a major change to the story. The player doesn't really have many opportunities to go out and actually explore. So I want to make the rescue in 6 days, move the whole rescue scene to the 6th day, and have the 5th day be purely for exploration, where ines and tomas stay at the camp, and the character has a day for exploration, which they can end at any time by some medium like chatting with ines and tomas, or eventually choosing to go to sleep."
+- **Acceptance Criteria**:
+  - [x] Every design doc says six days, and the rescue is on Day 6
+  - [x] Day 5 is in `story.md`, with what is still open marked OPEN
+  - [x] What is already in the game says six days (the radio on Day 1)
+- **Solution**: `story.md`, `prd.md`, `world.md`, `survival.md` and `backlog.md`. The radio on Day 1 says six days. The HTML prototype still says five. Days 3 to 6 are not built yet
+
+### 73. Three bear dens, and a fur from each
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-25): "Can you point out to me where the bear den is on the map, and I want to add 2 more across the map in locations that make sense. Each bear fur you pick up gives you reduction to the influence of cold. Can you give me the times on when all of the things happen in relation to cold?"
+- **Acceptance Criteria**:
+  - [x] Three dens with a bear at each, far apart and off the story's paths
+  - [x] Each fur makes the cold weaker, and the saved game remembers which bears are dead (older saves still load)
+  - [x] The user is shown where they are, and told the times
+- **Solution**: `SITES` in `den.gd`, `dead` and `furs` in `wildlife.gd`. Heat is lost at 1/2, 1/3 and 1/4 the speed. The times are in `survival.md`
+
+### 75. Morning among the hours that N goes through
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-26): "when you press n to cycle through the times of day, can you make it morning + all the ones that are currently there"
+- **Acceptance Criteria**:
+  - [x] N goes from night to morning, then to the afternoon and through the others as before
+  - [x] It does not disturb the hour the story waits for, or the saved game
+- **Solution**: `skip()` in `evening.gd`, the frosty morning of Day 2. Checked with `evening_check.gd` and `save_check.sh`
+
+### 76. The bear's day
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-26): asked how the bear wanders, and of Claude's suggestion (asleep in the den at night with its nose showing, out at dawn, walks of 40 to 60 m along fixed trails by day, met away from the den, or sneaked past while it sleeps): "yes, build all of that". And: "also make sure the bear doesn't do any wierd stuff like wandering off a cliff, or walking up hills that it shouldn't be able to, keep it's paths and movement while chasing and moving around the player reasonable"
+- **Acceptance Criteria**:
+  - [x] At night it sleeps in its den and its nose shows
+  - [x] It comes out at dawn, and goes in when it gets dark
+  - [x] By day it walks fixed trails of 40 to 60 m, and he can meet it there
+  - [x] He can sneak past while it sleeps, and noise wakes it
+  - [x] Whatever it does, it never goes over a cliff or up a slope too steep for a bear, nor through trees and rocks
+  - [x] If it cannot reach him it gives up
+  - [x] The checks pass, and the fight is as hard as before
+- **Solution**: `bear.gd` ("its day", "in its den", `_can_walk()`), and the trails in `den.gd`. Checked with the new `bear_day_check.gd`: six minutes by day at each den (never steeper than 40 degrees, never in a trunk), a night and a morning at each, 42 chases round the dens (at most 38 degrees). `bear_check`, `wild_check` and `save_check.sh` pass
+
+### 78. The valley under fresh snow
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-26): "sure", to Claude's suggestion that Day 5 needs the whole valley under fresh snow, with footprints and gold leaves showing through, and that it is built first because every place sits in it. Also a way to start Day 5 by itself
+- **Acceptance Criteria**:
+  - [x] Ground, trees, rocks, wreck and lake carry snow, near and far, and look like one snowfall
+  - [x] Gold leaves show through
+  - [x] Wren leaves footprints
+  - [x] It can be started by itself, and Days 1 and 2 look as before
+  - [x] The frame rate is no worse than before
+  - [x] The snow is a real layer, and buries what is low (user, 2026-12-26)
+  - [x] The paper map works in the test version (user, 2026-12-26)
+  - [x] The user looks at it and says whether it is right ("The snow is good", 2026-12-26)
+- **Failures**: The first snow only coloured the ground. The user (2026-12-26): "the snow needs to be clearly at a higher level, the plants in the beginning are still there, so its clear that the snow is just aesthetic"
+- **Solution**: One switch, `white` (a shader global set by `wreck_night.gd`), which every material reads (`shaders/white.gdshaderinc`). `scripts/tracks.gd` keeps every footprint. `scenes/open_day.tscn` starts it, with P to go from place to place. Checked with the new `snow_check.gd`, and with the checks of Days 1 and 2. The frame rate is within 2 ms of before
+
+### 79. Models of the trapper's cabin and the lookout tower
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested** (2026-12-26): both picked from the list for Day 5 (`exploring.md`, plans 1 and 2). Pictures of the models first, and only after a yes are they animated. "put the axe in the trapper's cabin". Nothing that clips, floats or looks like basic AI artwork
+- **Acceptance Criteria**:
+  - [x] Both stand on the real ground, with nothing floating
+  - [x] Scanned materials, listed in `CREDITS.md`, and snow on them
+  - [x] He can walk into the cabin
+  - [x] The user walked round them. Only three things to change (task 80), and "the waterfall is good" (2026-12-26)
+- **Failures**: The sun shone through the cabin's roof onto its back wall. The cause was the sun's soft shadows (`light_angular_distance`), which let light through when trees far away stand before it too. Near the cabin they are now sharp (`built.gd`)
+- **Solution**: `scripts/timber.gd` builds logs, boards, cloth, hides and snow, `cabin.gd` and `tower.gd` use it, and `built.gd` puts them in the valley. The door, the stove, the axe and the ladder do nothing yet. The waterfall moved to (-795, -306). `scripts/built_check.gd` walks him in
+
+### 80. The cabin's snow and door, and the tower's braces
+- **Status**: COMPLETED
+- **Type**: Bug, Feature
+- **Requested** (2026-12-26): "the snow on the trappers cabin looks diffeent from that on the ground"; "e to open the door to the trappers cabin, closes automatically after a moment behind you with animations for both"; "the wood in between poles doesn't have collision for the tower"
+- **Acceptance Criteria**:
+  - [x] The cabin's snow looks like the snow beside it
+  - [x] E opens the door from both sides, with his hand on the handle, and it never swings through him
+  - [x] It shuts by itself behind him, and waits while he stands in the way
+  - [x] The braces and the ladder of the tower are solid
+  - [x] The user tries it ("ok it was all good", 2026-12-26)
+- **Solution**: Snow on made things is drawn by the ground's own shader (`laid_snow()` in `wreck_night.gd`), and takes footprints against the cabin. The door is `scripts/door.gd`. Checked by `scripts/built_check.gd`, filmed by `tools/open_shots.sh door` and `door in`
+
+### 81. Using the tower and the cabin
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: Plans 1, 2, 9, 10 and 12 of `exploring.md`. The user said yes to both models and to the door (2026-12-26), which is the go-ahead to animate the rest
+- **Acceptance Criteria**:
+  - [x] He climbs the tower's ladder up and down, hand over hand, with his hands on the rungs. One rung breaks, not more than two
+  - [x] The stove can be lit, burns, and warms the room
+  - [x] He can take the axe, the better knife and the peaches, each with his hand on it
+  - [x] The tin has a label of its own
+  - [x] Steps sound like wood on wood
+  - [x] The user tried it: "yeah they are all good" (2026-12-26)
+- **Solution**: The ladder is `scripts/climb.gd`: everything follows from how far up he is, so he can stop and turn back anywhere. One rung breaks, the first time. The stove is `scripts/stove.gd` (its warmth counts in `cold.gd`, which the open day does not have yet), taking things `scripts/take.gd`, the knife and the tin `scripts/finds.gd`, the label `tools/label/peaches.py`. Double damage is `take_better()` in `knife.gd`, for the story to call once there is a fight on Day 5. The rusted tin from Poly Haven was an open one full of soil, so one sealed tin was made instead of three. Steps on boards from a CC0 recording. Checked by `climb_check.gd` and `cabin_check.gd`, filmed by `tools/open_shots.sh climb`, `take` and `stove`. Not done: saving any of it, eating the peaches (plan 12), using the axe (plan 4)
+- **Failures**: The user, 2026-12-26: the hand in the cabin "is super wierd, it's clipping, looks alien and unnatural", and "where does he get the matches from???". The old grip let handles sink up to 12 mm into the glove (a tin 18 mm), the knife stuck straight out of the wall so that he took it palm up, the light made the glove look like skin, and his arm went through the front of the stove with each log. Claude had only looked at small pictures. Now: `wrap()` and `pinch()` follow the real skin of the glove (ladder and door too), the knife lies in a rack, he pushes the logs in from outside, and he takes a match from an old box on a chopping block beside the stove. `cabin_check.gd` measures all of it. The box, the block and the rack are Claude's choices, not yet confirmed
+
+### 82. The stool, the map, the hatch and his body on the ladder
+- **Status**: COMPLETED
+- **Type**: Bug
+- **Requested**: "the small stool does not have collision, the map doesn't look very good, you can clim down from inside the building, and when you look around your hands are just floating and cut clean, so it looks super wierd" (user, 2026-12-26)
+- **Acceptance Criteria**:
+    - [x] Everything that stands in the cabin and the tower stops him: both stools, the bucket, the chopping block
+    - [x] The ladder cannot be taken through the wall of the tower's room, nor anything in the cabin from outside
+    - [x] On the ladder he has shoulders, a coat, legs, and boots on the rungs, wherever he looks
+    - [x] The map is redrawn: slopes in ink instead of grey smudges, a frame, a compass, worn edges, a small picture for each place
+    - [x] The user tried it: "yeah they are all good" (2026-12-26)
+- **Solution**: `solid_thing()` in `timber.gd`, `holds()` in `cabin.gd`, `scripts/climb_body.gd`, `docs/map/maps/source/paper.html`, `shaders/old_paper.gdshader` and `SIGNS` in `map.gd`. Checked by `built_check.gd`. The same map is used in the story, on the lookouts' table and on the tower's fire finder. The user likes the map
+
+### 83. The frozen waterfall
+- **Status**: COMPLETED ("great, it looks good", user, 2026-12-26)
+- **Type**: Feature
+- **Requested**: "begin on the frozen waterfall" (user, 2026-12-26). Plans 4 and 11 of `exploring.md`: climbed with the axe, with the rope in a hollow behind the ice
+- **Acceptance Criteria**:
+    - [x] The fall stands in the natural dip in the cliff, with the trees in front of it cleared
+    - [x] Its rock and ice join the land with no gap, step or floating part
+    - [x] There is a hollow behind the ice that he can stand in, with the rope in it
+    - [x] The water comes from somewhere: "it appears to come from nowhere, can you have a beliavable crevice above where the water comes from, not to deep, and it eventually goes off screen to a point where we cant see, into the mountain". The base "looks good" (user)
+    - [x] The axe is an ice pick, "since that obviously makes more sense" (user)
+    - [x] The user says yes to the pictures, before anything is animated
+    - [x] He climbs it with the ice pick, takes the rope and gets down again
+    - [x] The user tries it
+- **Solution**: So far the model, not animated. `tools/icefall/make.py` cuts a bay and a hollow into the real cliff and models the ice as one solid shape. `scripts/icefall.gd` puts it there, `shaders/icefall.gdshader` is the ice, `rope()` in `finds.gd` the rope. The lower wall of ice is about 12 m, up to a ledge; the hollow is behind the pillars above it. Checked by `scripts/fall_check.gd`: the rock meets the valley within 1 cm, and he can walk in to the rope and out again
+- **Second round**: the strip of ice up the open slope is gone. The stream now comes down in steps out of a cleft in the cliff (`CLEFT`, `bed()` and `half()` in `make.py`), which bends away into the dark. The small falls at the sides seep from cracks. `ice_pick()` in `finds.gd` replaces the axe in the cabin
+- **The climb**: `scripts/ice_climb.gd`, `scripts/ice_check.gd`, `scripts/ice_shots.gd`, holds planned by `tools/icefall/climb.gd`. The lip was frozen over where he climbs across, because his arms went through a column there. `take.gd` can now bend down and let a thing swing in his hand (the rope). New sounds `ice_pick` and `ice_kick`, from the recording of the lake's cracks. The ice costs about half of what it did (`tools/icefall/slopes.py`). The tops of his legs on the tower's ladder were stretched out of sight: fixed there too
+- **Failures**: holds from a 5 cm grid went up to 9 cm into small ribs of ice, so every hold is measured exactly now, once, and kept in a file
+- **After the user tried the climb** (2026-12-26): "there is one step over the brink where his foot just jumps like crazy, also can you make the pick go deeper into the ice, while still making it look good"
+  - [x] No foot jumps, up or down
+  - [x] The pick goes in deeper and still looks good
+  - [x] The user tries it again
+  - Solution: his left boot skipped a hold on the wall and went 1.4 m in 0.3 s, to above his hip. It now has that hold, long steps take longer (`_time()`), the step over the edge goes round the corner, and he bends forwards and pushes himself up on his arms there (`_body()`, `_eye()`). A second, smaller jump higher up had the same cause. The pick goes in 6.5 to 10 cm (it was at most 4.6). He looks down at his hands on the ledge. `ice_check.gd` now measures his feet and shins, which it did not before
+
+### 84. Ines
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "great, it looks good, build ines next" (user, 2026-12-26). She "gets a body and face, made the way Tomas was. The user sees her before she is animated" (`exploring.md`)
+- **Acceptance Criteria**:
+  - [x] A body, face, hair and clothes as good as Tomas's, that go with the early pictures (`docs/map/look/tomas-fire.jpg`): long dark hair, warm skin, the bright red scarf
+  - [x] Nothing clips or floats (standing still, seen from 13 sides), and every source is free and listed in `CREDITS.md`
+  - [x] The user says yes to the pictures, before anything is animated ("yeah", 2026-12-26)
+  - [x] She sits by the fire near Tomas: "a scene where she is just sitting next to tomas, not super close but near him around the fire like talking distance" (user, 2026-12-26)
+  - [x] She moves as if alive there: breathes, blinks, looks at the fire, Tomas and Wren, with no jumps and nothing clipping, floating or sinking into the snow
+  - [x] She looks right by firelight, and what she costs in frame rate is measured
+  - [x] The user says yes to the scene ("yep, go ahead", 2026-12-26)
+- **Failures**: Hair cut out pixel by pixel, and pictures without mipmaps, gave dots and teeth: soft edges and mipmaps. A braid over the scarf stood off her neck like a handle: it goes under. Its strands were inside out, which looked like shards. The step that rounds the jacket pulled the shoulders through the collar: it leaves the neck alone now. Sitting: her little fingers sank 2.5 cm into her knees, so each finger now bends only until it touches
+- **Solution so far**: `tools/ines/`, `scripts/ines.gd`, pictures with `tools/ines_shots.sh`. Claude's own choices, shown to the user, who said yes to how she looks: the braid, the dark blue jacket with silver bands, and the healing cut on her left cheek. The scene by the fire is `scripts/fireside.gd` and `scripts/ines_sit.gd`: she sits 2.15 m from Tomas on a log, warms her hands, looks at the fire, at Tomas and at Wren when he comes; Tomas looks back at her. Claude's own additions: the log with the snow swept off, and her footprints to the wreck. `scripts/fireside_check.gd` passes (30: 90 seconds without a jump, feet still, fingers on her legs and not in them), and the snow, built, cabin, climb, fall, ice, sound and Day 1 checks still pass. She costs about 1.3 ms of a 20 ms frame, and nothing when Wren is more than 60 m away
+
+### 85. The hot spring
+- **Status**: COMPLETED ("ok, sick i love the hot spring", user, 2026-12-26)
+- **Type**: Feature
+- **Requested**: The hot spring of `exploring.md`: he wades in with his clothes on and gets fully warm, and comes out wet, so he then cools fast. "yep, go ahead" (user, 2026-12-26, after Ines). After the first version, one pool in a hollow: "the hot spring is nice, but i feel like you can do so much better. I want a beautiful hot spring, multi tiered, steaming, beautiful springs, different sizes shapes, something that I would actually want to bathe in in real life" (user, 2026-12-26)
+- **Acceptance Criteria**:
+  - [x] A pool, its source and its stream in the real hollow at -672, -388, with melted snow round it, steam seen from the tower, and frost on the nearest bushes
+  - [x] Nobody gets stuck in a pool
+  - [x] Nothing floats, and no edge shows where the finer ground meets the valley
+  - [x] Many pools on several levels, of different sizes and shapes, water running from one to the next, a lot of steam: a place one would want to bathe in (user)
+  - [x] The user says yes to the terraces ("yeah this is great, go ahead and do the animation", and "warmth and sound as wel", 2026-12-26)
+  - [x] He wades in: slower with depth, rings on the water, his body and hands as they should look in it, sounds
+  - [x] He gets fully warm in it, is wet when he comes out, and cools fast until he is dry
+  - [x] The bear's fur, if he wears it, is on him there too, and gets wet ("make sure you make the animations for bearsin as well", user, 2026-12-26, read as "bearskin")
+  - [x] He can walk away from the spring: the edge of the snow was a step he could not get over
+  - [x] A check script (`scripts/wade_check.gd`)
+  - [x] The user tries it: "its all good, one thing though the side to side movement is super strange, evertyhing else is good" (2026-12-26)
+  - [x] Side steps: the leading foot goes out, the other closes up, and his legs never cross
+  - [x] The user tries the side steps
+- **Failures**: The first version was one pool in the hollow: too plain (user). The first terraces had walls too steep to walk out of. A fine grain on the sunlit stone comes from the shadows (it is gone with shadows off); taking away the stone's own shadow did not fully cure it. OPEN: frames take 24 to 27 ms here and 36 ms looking down from the top, against 14 to 21 ms with the first version: to be looked at with the wading. Measured then (`tools/open_shots.sh wade rate`): 25 ms in the pool, 35 ms from the top, but 32 ms at the camp too. Taking the whole spring away saves only 3 to 6 ms, and Wren in the water costs nothing that can be measured: the slow part is the snowy valley itself, still OPEN. Steep snow was drawn as rock, which gave the edge of the snow brown teeth. The valley's mesh was shaded as if it fell away under every finer piece of ground, which drew a dark seam round it (at the bears' dens too). A flow that changes from place to place smears more the longer it runs: two copies in turn instead. A sharp ridge hides the pool from the tower, so the steam had to rise about 60 m
+- **Solution so far**: Terraces of pale stone with sixteen pools at sixteen heights, about 9 m from the lowest to the highest, each spilling into the ones below. `tools/spring/make.py` makes the shape, `scripts/spring.gd` shows it, `scripts/spring_check.gd` walks out of every pool. The snow, built, fall, ice, fireside, den, map and day_one checks passed with the terraces
+- **The wading**: `scripts/wade.gd`, `wade_body.gd`, `shaders/wet_cloth.gdshader`, rings in `shaders/spring.gdshader`, `scripts/wade_shots.gd`. Claude's own choices, not yet seen by the user: holding C sinks him in up to his neck, wet clothes dry by themselves in 7 minutes, he is fully warm within about 15 seconds, and he cannot freeze to death on the open day yet because it has no story. `cold.wet` is saved with the story; the open day saves nothing yet
+
+- **The side steps**: sideways his feet took walking steps, so his legs went through each other. `_aside()` and `_beside()` in `wade.gd` make real side steps, he is a little slower sideways in the water and within 2 m of it (`aside` in `player.gd`), and a foot rises in time for a step in the ground. `wade_check.gd -- walk` measures it in eight cases

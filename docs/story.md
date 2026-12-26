@@ -267,13 +267,11 @@ Decided by the user (2026-12-25):
 - Ines and Tomas stay at the camp.
 - The lookouts are not a danger that day: the avalanche of Day 4 has cut them off until Day 6 (suggested by Claude, agreed by the user, 2026-12-25).
 - The player can end it at any time, for example by chatting with Ines and Tomas, or by choosing to go to sleep. Then Day 6 begins.
-- **What there is to find** (user, 2026-12-26, picked from 50 ideas by Claude): a trapper's cabin, a fire lookout tower, a hot spring, a frozen waterfall, the dead grove, a rope bridge over the gorge, the graves of the station's crew, the missing crewman, a climbing axe, a better knife, a climbing rope, tinned peaches, gifts to bring back to Ines and Tomas, places where the radio hears the company, three signal fires, an old bear, and northern lights. The old bear's fur is the fourth, and gives full immunity to the cold. How each one works is OPEN: Claude has asked the user (`task.md` 77).
+- **What there is to find** (user, 2026-12-26, picked from 50 ideas by Claude): a trapper's cabin, a fire lookout tower, a hot spring, a frozen waterfall, the dead grove, a rope bridge over the gorge, the graves of the station's crew, the missing crewman, an ice pick, a better knife, a climbing rope, tinned peaches, gifts to bring back to Ines and Tomas, places where the radio hears the company, three signal fires, an old bear, and northern lights. The old bear's fur is the fourth, and gives full immunity to the cold. How each one works, and where it is, is in `exploring.md`.
 
 OPEN:
 
 - Why does the helicopter come a day after the storm? Claude suggests that the pass is still closed by snow and cloud.
-- Do the cold, hunger and Tomas's need for a fire go on as on other days? Claude suggests that Ines looks after Tomas and the fire, so that Wren can stay away for long.
-- What happens at nightfall if the player has not ended the day?
 
 ## Day 6 in detail
 

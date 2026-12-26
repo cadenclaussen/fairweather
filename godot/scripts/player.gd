@@ -52,6 +52,9 @@ var tires := 1.0 # how quickly he does: hunger makes it more, fear less (cold.gd
 var huff := 0.0
 var play := true
 var pace := 1.0 # the cold slows him down
+var water := 0.0 # how deep he stands in warm water (wade.gd)
+var aside := 1.0 # the share of his speed that he keeps when he steps sideways (wade.gd)
+var sunk := 0.0 # how much lower his eyes are on a slope there
 var lying := 0.0 # in a scene: how high his eyes are when he lies down
 var held := false # during a cutscene: no walking and no looking round
 
@@ -154,7 +157,7 @@ func _slide(dt: float) -> void:
 ## Rolls the way he is walking, or forwards if he is standing still
 func _roll() -> void:
 	var wood: Node = get_parent().get("wood")
-	if rolling > 0.0 or held or not is_on_floor() or wood and wood.carried > 0: # not with his arms full (the user, 2026-12-25)
+	if rolling > 0.0 or held or water > 0.15 or not is_on_floor() or wood and wood.carried > 0: # not with his arms full (the user, 2026-12-25)
 		return
 	roll_dir = _way()
 	if not roll_dir:
@@ -171,14 +174,16 @@ func _physics_process(dt: float) -> void:
 	if low != crouched and not held:
 		_crouch(low)
 	_slide(dt)
-	var runs := Settings.down("run") and not crouched and not winded
-	var dir := _way() * (CROUCH if crouched else (RUN if runs else WALK)) * pace
+	var runs := Settings.down("run") and not crouched and not winded and water < 0.55
+	var dir := _way() * (CROUCH if crouched else (RUN if runs else WALK)) * pace * lerpf(1.0, 0.36, smoothstep(0.03, 0.95, water))
+	dir -= global_basis.x * dir.dot(global_basis.x) * (1.0 - aside)
 	if rolling > 0.0:
 		dir = roll_dir * lerpf(ROLL_SPEED, WALK, done)
 	if held:
 		dir = Vector3.ZERO
-	velocity.x = lerpf(velocity.x, dir.x, minf(1.0, dt * 8.0))
-	velocity.z = lerpf(velocity.z, dir.z, minf(1.0, dt * 8.0))
+	var quick := minf(1.0, dt * lerpf(8.0, 3.2, smoothstep(0.1, 0.9, water))) # water gives way slowly, and carries him on a little
+	velocity.x = lerpf(velocity.x, dir.x, quick)
+	velocity.z = lerpf(velocity.z, dir.z, quick)
 	if sliding:
 		velocity.x = slide_dir.x * glide
 		velocity.z = slide_dir.z * glide
@@ -188,14 +193,17 @@ func _physics_process(dt: float) -> void:
 	_breathe(dt, speed)
 	if rolling <= 0.0 and not sliding:
 		bob += speed * dt * 4.2
-	eyes = lerpf(eyes, lying if lying > 0.0 else cap.height - EYES - (SLIDE_LOW if sliding else 0.0), 1.0 - exp(-dt * (2.5 if lying > 0.0 else 9.0)))
+	var tall := cap.height - EYES - (SLIDE_LOW if sliding else 0.0)
+	if water > 0.0:
+		tall = maxf(tall, water + 0.20) # he sinks in up to his neck, and no further
+	eyes = lerpf(eyes, lying if lying > 0.0 else tall, 1.0 - exp(-dt * (2.5 if lying > 0.0 else lerpf(9.0, 3.0, smoothstep(0.1, 0.6, water)))))
 	if rolling > 0.0:
 		_tumble(done)
 		return
 	if body.visible:
 		eyes = LOW - EYES # up from here
 		body.done()
-	cam.position.y = eyes + (sin(bob) * 0.022 * minf(speed, 1.0) + sin(huff) * 0.016 * tired()) * Settings.sway()
+	cam.position.y = eyes - sunk + (sin(bob) * 0.022 * minf(speed, 1.0) + sin(huff) * 0.016 * tired()) * Settings.sway()
 	neck.transform = Transform3D.IDENTITY
 	if slider and (sliding or slider.visible):
 		if not sliding:

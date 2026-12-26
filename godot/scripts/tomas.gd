@@ -26,6 +26,7 @@ var talking := false
 const BRUISES := [[Vector2(0.848, 0.560), Vector2(0.034, 0.042), Color(0.30, 0.17, 0.30), 0.92],
 	[Vector2(0.872, 0.592), Vector2(0.036, 0.040), Color(0.50, 0.28, 0.36), 0.8],
 	[Vector2(0.915, 0.543), Vector2(0.016, 0.007), Color(0.35, 0.05, 0.05), 0.95]]
+var reach := 0.9 # how far round he can look
 var gaze := Vector3.ZERO # in a scene: where he looks, whatever else is near
 var mouth := 0.0
 var weak := 0.0 # from the cold (cold.gd): he shakes, his head sinks and his eyes fall shut
@@ -251,7 +252,7 @@ func _process(dt: float) -> void:
 		goal = gaze
 	var hb: Transform3D = skel.global_transform * skel.get_bone_global_pose(rest["head"][0])
 	var to := global_basis.inverse() * (goal - hb.origin)
-	var want := Vector3(clampf(atan2(to.x, to.z), -0.9, 0.9), clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.5, 0.6), 0)
+	var want := Vector3(clampf(atan2(to.x, to.z), -reach, reach), clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.5, 0.6), 0)
 	look = look.lerp(want, 1.0 - exp(-dt * 2.2))
 	_bone("neck01", Quaternion(Vector3.UP, look.x * 0.25))
 	_bone("head", Quaternion(Vector3.UP, look.x * 0.4) * Quaternion(Vector3.RIGHT, -look.y * 0.35 + 0.02 * sin(clock * 0.37) + weak * 0.30 + shakes * 1.5))

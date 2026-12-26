@@ -107,6 +107,9 @@ def thud(i):
     t = .5; y = np.zeros(n(t)); x = band(rec('Dull thud')[n(.04):], 30, 700); put(y, pitch(x, [1.0, .88, 1.15][i]) / np.abs(x).max(), 0, .8); put(y, thump(52, .26), .004, .7)
     g = grains(.3, 26, lambda u: np.exp(-u * 5), 700, 7000); return put(y, g / np.abs(g).max(), .01, .22) * env(t, .001, .2)
 footsteps('step_grass', 'Walking on grass', 8, 25, 3); footsteps('step_snow', 'Crunchy Snow', 8, 400, 1.6, calm=.6, hi=3000) # as recorded it was a little too crunchy (the user, 2026-12-25)
+def boards(i): # someone walking on a wooden floor, as recorded, with most of the boom under it taken away: small speakers play only the rest
+    x = cut('Steps in wood floor', [.16, .66, 1.20, 1.69, 2.22, 2.76][i], .32, .20, .07); y = band(x, 170, 9000, .7); return y / np.abs(y).max() + .30 * x / np.abs(x).max()
+takes('step_wood', 6, boards, peak=.6)
 takes('cloth', 5, cloth, peak=.5); takes('rustle', 5, rustle); takes('thud', 3, thud)
 
 # ---------- wood and fire
@@ -220,6 +223,30 @@ def push(i):
 takes('push', 4, push, peak=.6)
 fresh('glide'); x = band(pitch(even(rec(SNOW)[n(4.0):n(16.5)], 1.0), .8), 180, 1900); w = np.hanning(n(.25)); x = x / np.sqrt(np.maximum(np.convolve(x ** 2, w / w.sum(), 'same'), 1e-9)); x = x * slow(len(x) / R, 3, .75, 1)[:len(x)]; loop('glide', x, -26, 1.5)
 takes('groan', 4, groan); takes('ice_crack', 4, ice_crack); takes('ice_break', 1, ice_break); takes('under', 1, under); takes('climb', 1, climb); takes('canvas', 4, canvas)
+# climbing the frozen waterfall (Day 5): the pick bites, a boot is kicked in, and splinters run down the ice
+def splinters(t, count, first):
+    y = np.zeros(n(t) + n(.1))
+    for _ in range(count):
+        g = pitch(cut(ICE, rng.choice([.2, .7, 1.0]) + rng.uniform(0, .06), rng.uniform(.012, .035), .012), rng.uniform(1.7, 3.0)); put(y, g / (np.abs(g).max() + 1e-9), first + rng.exponential(t * .28) % (t - first), rng.random() ** 2 * .8 + .1)
+    return band(y, 1500, 9000)
+def ice_pick(i):
+    x = np.zeros(n(.75)); a = pitch(cut(ICE, [.2, .7, 1.0, .2, .7][i], .16, .10), [1.45, 1.35, 1.55, 1.25, 1.6][i]); put(x, band(a, 220, 9000) / np.abs(a).max(), 0)
+    b = band(pitch(cut('Dull thud', .04, .25, .15), 1.7), 120, 900); put(x, b / np.abs(b).max(), .002, .55); g = splinters(.6, 16, .04); return put(x, g / np.abs(g).max(), 0, .20) * env(.75, .001, .25)
+def ice_kick(i):
+    x = np.zeros(n(.6)); b = band(pitch(cut('Dull thud', .04, .3, .2), [1.25, 1.1, 1.4, 1.2][i]), 70, 800); put(x, b / np.abs(b).max(), 0, .8); a = pitch(cut(ICE, [.7, .2, 1.0, .7][i], .12, .09), [1.0, .9, 1.1, .8][i]); put(x, band(a, 250, 5000) / np.abs(a).max(), .004, .55)
+    c = push(i)[:n(.2)]; put(x, c / np.abs(c).max(), .01, .35); g = splinters(.5, 9, .05); return put(x, g / np.abs(g).max(), 0, .12) * env(.6, .001, .2)
+takes('ice_pick', 5, ice_pick, peak=.7); takes('ice_kick', 4, ice_kick, peak=.7)
+# the hot spring (Day 5): water over the terraces, his legs pushing through a pool, his first step in, sinking down in it, and drops
+BROOK, TRICKLE = '2024-07-26 Molln', '363120 fractalstudios'
+def level(x): return x / np.sqrt((x ** 2).mean())
+fresh('spring'); a = level(band(rec(BROOK)[n(.4):n(26.2)], 170, 6500, .5)); b = level(band(rec(TRICKLE)[n(1.):n(27.5)], 500, 9000))[:len(a)]; loop('spring', a * slow(len(a) / R, .5, .75, 1)[:len(a)] + .8 * b, -24)
+def wade(i): # the leg pushes the water aside: no hard beginning
+    x = pitch(cut(BATH, [6.62, 12.42, 17.12, 21.0, 25.2, 30.45][i], .80, .35, 0), [.80, .74, .86, .78, .72, .82][i]); x = band(x, 90, 4200, .5); return x * env(len(x) / R, .14, .45, 2.)
+def splash(i):
+    x = pitch(cut(BATH, [3.53, 17.0, 20.83, 37.5][i], .55, .3), [1.0, 1.08, .95, 1.05][i]); return band(x, 140, 8000) * env(len(x) / R, .004, .35, 2.)
+def soak(i): x = np.zeros(n(2.6)); y = pitch(cut(BATH, 25.05, 1.5, .5), .62); put(x, band(y, 70, 3000) * env(len(y) / R, .35, .8, 2.), 0); y = pitch(cut(BATH, 42.3, 1.2, .4), .75); return put(x, band(y, 90, 4500) * env(len(y) / R, .2, .7, 2.), .9, .5)
+def drip(i): x = cut(BATH, [2.28, 11.05, 14.88, 15.72][i], .22, .12, .01); return band(x, 350, 11000) * env(len(x) / R, .004, .12, 2.)
+takes('wade', 6, wade, peak=.6); takes('splash', 4, splash, peak=.7); takes('soak', 1, soak, peak=.6); takes('drip', 4, drip, peak=.5)
 # ---------- the wolves
 DOG = ['Dogs growls s005', 'Dogs growls s007'] # real growls, a little lower: a wolf is bigger
 def growl(i): x = pitch(cut(DOG[[0, 1, 0][i]], [.05, .1, 1.1][i], [1.05, 1.1, 1.1][i], .3), [.80, .84, .76][i]); return band(x, 50, 5000) * env(len(x) / R, .10, .35, 1.5)

@@ -15,7 +15,7 @@ void vertex() {
 	vec3 lie;
 	root.y = ground(root.xz, lie);
 	vec4 m = growth(root.xz, root.y, lie);
-	root.y -= 0.02;
+	root.y -= 0.02 + deep(root.xz);
 	float dist = distance(CAMERA_POSITION_WORLD, root);
 	float grow = step(r, m.r * 1.05 - 0.02) * (1.0 - smoothstep(fade_from, fade_to, dist + r2 * (fade_to - fade_from) * 0.5));
 	float n1 = textureLod(noise_t, root.xz * 0.013, 0.0).r, n2 = textureLod(noise_t, root.xz * 0.071 + 0.4, 0.0).r;
@@ -38,7 +38,7 @@ void vertex() {
 	up = normalize(vec3(0.0, 1.0, 0.0) + NORMAL * 0.35 + off * 0.3);
 }
 void fragment() {
-	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), hoar * mix(0.25, 0.8, tip));
+	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), max(hoar, white * 0.45) * mix(0.25, 0.8, tip));
 	ALBEDO = c;
 	ROUGHNESS = 0.75;
 	SPECULAR = 0.18;

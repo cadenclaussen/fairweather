@@ -19,6 +19,8 @@ uniform float blood = 0.0; // how much of its blood the ground has taken
 uniform float hoar = 0.0; // the white frost of a clear morning
 #include "last_light.gdshaderinc"
 #include "den.gdshaderinc"
+#include "white.gdshaderinc"
+#include "tracks.gdshaderinc"
 uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; // where the meadow is, from scripts/meadow.gd
 uniform vec2 meadow_at;
 uniform float meadow_size = 260.0;
@@ -65,7 +67,18 @@ void fragment() {
 	float rock = smoothstep(0.26, 0.42, slope + (n2 - 0.5) * 0.18);
 	// a den: COLOR is only set on its walls. r is the light that gets in, g is 0 where it was dug, b is 0 where it lies on leaves
 	float bare = max(dug(p, n2), 1.0 - COLOR.g);
-	rock *= 1.0 - bare;
+	rock = max(rock * (1.0 - bare), 1.0 - COLOR.a); // a is 0 under a roof of rock, where no snow falls (the hollow of the waterfall)
+#ifdef LAID // snow lying on something made: all of it is snow, however steep (laid_snow() in wreck_night.gd)
+	rock = 0.0;
+	bare = 0.0;
+#endif
+#ifdef SPRING
+	// where the snow ends it stands as a thick edge: snow all the way down, and never rock
+	float melting = smoothstep(0.34, 0.50, COLOR.g + (n3 - 0.5) * 0.30 + (texture(noise_t, p * 2.7).r - 0.5) * 0.22);
+	bool thick = COLOR.g > 0.02 && (COLOR.g < 0.999 || UV.x < 6.0);
+	if (thick) rock = 0.0;
+	bare = max(bare, 1.0 - melting);
+#endif
 	float melt = 1.0 - smoothstep(1.2, 3.1, length(p - fire_at.xz) + (n2 - 0.5) * 1.6);
 	vec3 w = pow(abs(normalize(wn)), vec3(6.0)); w /= w.x + w.y + w.z;
 	w = max(w - 0.04, 0.0); w /= w.x + w.y + w.z; // a side that hardly shows is not read
@@ -83,6 +96,21 @@ void fragment() {
 		if (vast > 0.001) lay(rock_c, rock_n, w, 0.0067, dx, dy, textureLod(noise_t, q * 0.0011, 3.0).r * 10.0, vast, rc, rn);
 		// snow lies in the dark cracks first and leaves the raised rock bare
 		snowy += (0.30 - dot(rc, vec3(0.33))) * 0.9 * rock;
+	}
+	float blanket = 0.0;
+	vec4 step_in = vec4(0.0); // a footprint: how deep, how high its rim, and which way it slopes
+	if (white > 0.0) {
+		// the storm's snow slides off what is steep
+		blanket = 1.0 - smoothstep(0.24, 0.44, slope + (n2 - 0.5) * 0.22 + (n3 - 0.5) * 0.10);
+		blanket *= COLOR.g * COLOR.a;
+#ifdef LAID
+		blanket = 1.0;
+#endif
+#ifdef SPRING
+		if (thick) blanket = melting;
+#endif
+		snowy = max(snowy, mix(snowy, blanket * 1.1 - 0.30, white));
+		if (dist < 40.0) step_in = trodden(p);
 	}
 	float snow = smoothstep(-0.07, 0.07, snowy) * (1.0 - melt);
 	vec2 u1 = p * 0.5, u2 = TURN * p * 0.5 + vec2(0.37, 0.71);
@@ -102,6 +130,7 @@ void fragment() {
 	// thinning leaves end one leaf at a time, on top of the moss
 	// Pictures of leaves are only used close by, at their true size. Further off the floor is plain colour: enlarged leaves look fake.
 	float away = smoothstep(9.0, 32.0, dist);
+	cover = mix(cover, 1.0, white * (1.0 - meadow) * (1.0 - bare) * 0.9); // what looks out of the snow is gold
 	float leafy = mix(smoothstep(-0.08, 0.08, lh + (cover - 0.5) * 1.7), cover * 0.55, away); // from afar grass half hides the leaves
 	vec3 lc = vec3(0.0), mc = vec3(0.0), bump = vec3(0.0);
 	float thatch = 1.0; // light and dark of the soil scan
@@ -156,7 +185,7 @@ void fragment() {
 	// frost sits on the open patches of moss
 	dc = mix(dc, vec3(0.50, 0.55, 0.60), frost * (1.0 - leafy) * smoothstep(0.35, 0.7, n2) * smoothstep(0.35, 0.65, n3));
 	// hoar whitens the edges of leaves and the tops of things, more in some places than others
-	dc = mix(dc, vec3(0.56, 0.62, 0.69), hoar * clamp(0.18 + smoothstep(0.30, 0.70, n2 * 0.5 + n3 * 0.5) * 0.45 + dot(dc, vec3(0.5)), 0.0, 0.72) * smoothstep(1.6, 4.0, length(p - fire_at.xz)));
+	dc = mix(dc, vec3(0.56, 0.62, 0.69), hoar * (1.0 - white * 0.85) * clamp(0.18 + smoothstep(0.30, 0.70, n2 * 0.5 + n3 * 0.5) * 0.45 + dot(dc, vec3(0.5)), 0.0, 0.72) * smoothstep(1.6, 4.0, length(p - fire_at.xz)));
 	if (snow > 0.001) {
 		if (far < 0.999) lay(snow_c, snow_n, w, 0.45, dx, dy, textureLod(noise_t, q * 0.037, 3.0).r * 14.0, 1.0 - far, sc, sn);
 		sc = max(sc, vec3(0.60, 0.64, 0.70) * (1.0 - far)); // hides the dark twigs in the scan, which would be seen repeating
@@ -196,12 +225,52 @@ void fragment() {
 		base = mix(base, base * vec3(0.20, 0.020, 0.011) + vec3(0.008, 0.0, 0.0), film);
 		base = mix(base, vec3(0.040, 0.0022, 0.0014), pooled * 0.88);
 	}
+	float soaked = 0.0;
+#ifdef SPRING // the terraces of the hot spring (scripts/spring.gd): UV.x is how far from the water, UV.y how high it stands, UV2.x where the water has left stone, UV2.y how much runs over it
+	{
+		float up = wp.y - UV.y, away_ = UV.x;
+		// on a wall the patterns are laid from the side
+		float mottle = 0.0, fine = 0.0;
+		if (w.x > 0.0) { mottle += texture(noise_t, wp.zy * 1.3).r * w.x; fine += texture(noise_t, wp.zy * 3.3).r * w.x; }
+		if (w.y > 0.0) { mottle += texture(noise_t, p * 1.3).r * w.y; fine += texture(noise_t, p * 3.3 + 0.4).r * w.y; }
+		if (w.z > 0.0) { mottle += texture(noise_t, wp.xy * 1.3 + 0.6).r * w.z; fine += texture(noise_t, wp.xy * 3.3 + 0.2).r * w.z; }
+		mottle = mix(mottle, texture(noise_t, p * 0.31).r, 0.4);
+		float mossy = smoothstep(0.40, 0.58, n2 * 0.45 + mottle * 0.40 + fine * 0.15 + 0.12);
+		vec3 green = mix(vec3(0.050, 0.075, 0.012), vec3(0.150, 0.190, 0.030), smoothstep(0.25, 0.75, fine)) * mix(0.75, 1.2, thatch * 0.5);
+		base = mix(base, green, mossy * (1.0 - melting) * 0.92);
+		// the stone grows in layers, a little different every year
+		float lay_ = wp.y * 9.0 + (mottle - 0.5) * 1.6 + n2 * 2.0;
+		float band = texture(noise_t, vec2(lay_ * 0.031, 0.37)).r * 0.6 + texture(noise_t, vec2(lay_ * 0.11, 0.81)).r * 0.4;
+		vec3 pale = mix(vec3(0.46, 0.36, 0.235), vec3(0.74, 0.69, 0.59), smoothstep(0.34, 0.62, band + (fine - 0.5) * 0.25));
+		vec3 ochre = mix(vec3(0.36, 0.17, 0.045), vec3(0.60, 0.38, 0.15), smoothstep(0.3, 0.7, mottle));
+		float flows = clamp(UV2.y, 0.0, 1.0);
+		// warm colours live where it is wet but not hot: along the rims and beside the running water
+		float warmth = smoothstep(0.55, 0.05, abs(away_ - 0.18) + (mottle - 0.5) * 0.7) * 0.65 + flows * (1.0 - flows) * 2.2;
+		pale = mix(pale, ochre, clamp(warmth, 0.0, 0.85) * smoothstep(-0.30, 0.0, up + 0.1));
+		pale = mix(pale, vec3(0.80, 0.77, 0.70), smoothstep(0.5, 0.95, flows) * 0.7);
+		float under = smoothstep(0.0, -0.10, up) * step(away_, 0.02);
+		pale = mix(pale, mix(vec3(0.62, 0.60, 0.52), vec3(0.80, 0.80, 0.74), fine), under);
+		float is_stone = smoothstep(0.38, 0.56, UV2.x + (mottle - 0.5) * 0.35 + (fine - 0.5) * 0.12) * (1.0 - melting);
+		base = mix(base, pale, is_stone);
+		soaked = is_stone * max(max(flows, under), smoothstep(0.30, 0.02, away_ + (mottle - 0.5) * 0.25) * 0.8);
+		base *= mix(1.0, 0.80, soaked * (1.0 - under) * (1.0 - flows));
+		// small ripples of stone, and no leaves or earth in its bumps
+		vec2 grain = (texture(noise_t, p * 0.9).gb * 0.005 + texture(noise_t, p * 2.3 + 0.3).gb * 0.0025) * smoothstep(0.35, 0.85, w.y);
+		bump = mix(bump, vec3(-grain.x, 0.0, -grain.y), is_stone);
+	}
+#endif
 	ALBEDO = mix(base, sc * vec3(0.93, 0.96, 1.0), snow) * COLOR.r;
 	ROUGHNESS = mix(mix(0.9, 0.62, snow), 0.20, max(film * 0.55, pooled));
-	SPECULAR = mix(0.25, 0.5, max(snow, pooled));
+	ROUGHNESS = mix(ROUGHNESS, 0.28, soaked);
+	SPECULAR = mix(0.25, 0.5, max(max(snow, pooled), soaked));
 	bump *= 1.0 - pooled * 0.6;
 	bump *= 1.0 - far;
 	bump = mix(mix(bump, rn * 1.5, rock), sn, snow);
+	if (step_in.x + step_in.y > 0.0) {
+		float seen = 1.0 - smoothstep(18.0, 40.0, dist);
+		ALBEDO *= mix(vec3(1.0), vec3(0.40, 0.48, 0.63), step_in.x * snow * seen);
+		bump += vec3(step_in.z, 0.0, step_in.w) * snow * seen;
+	}
 	vec3 lean_n = normalize(normalize(wn) + bump);
 	NORMAL = normalize((VIEW_MATRIX * vec4(lean_n, 0.0)).xyz);
 	EMISSION = last_light(ALBEDO, lean_n, wp.y);

@@ -1,0 +1,67 @@
+# Exploring: the open day
+
+What there is to find on Day 5 (`story.md`), where it is, and how each thing works. The user picked 17 of 50 ideas on 2026-12-26 and answered questions about all of them the same day.
+
+## Decided (user, 2026-12-26)
+
+- **Day 5 is built now, before Days 3 and 4,** with its own way to start it. It is connected when those days exist. What pays off on Day 6 is saved now and used later.
+- **The valley lies under fresh snow,** with footprints and gold leaves showing through. It is deep: he clearly stands higher than before, and grass, low plants and small stones are buried in it, because snow that only colours the ground looks fake (user, 2026-12-26; about 0.44 m is Claude's number). That is built first, because every place stands in it.
+- **Ines gets a body and face,** made the way Tomas was. The user sees her before she is animated. The user said yes to her look on 2026-12-26: a long dark braid, a dark blue jacket with silver bands, a nearly healed cut on her left cheek, and the red scarf.
+- **Ines sits by the fire with Tomas:** near him but not very close, at talking distance (user, 2026-12-26). Built: she sits on a log 2.15 m from him, warms her hands, and looks at the fire, at him, and up at Wren when he comes. They do not speak yet.
+- **Each place is shown to the user first,** the spot and the model in pictures. Only after a yes is it animated and finished.
+- **What the user does not want to see again:** hands that clip, things that float, stiff movement, and basic artwork that looks like AI slop.
+- **Nothing stops the player from finding these places early.** The things that could change the game lie so far out of the way that a player who follows the goals never comes past them. Placement does the work, not a line that turns him back.
+- **The cold is mild by day.** It builds up very slowly: about 10 minutes for each stage, and around an hour until he dies. Falls are real. Ines looks after Tomas and the fire. Dying takes him back to the last place he found.
+- **He can stay out after dark** for as long as he survives. The day ends only when he sleeps or talks to Ines and Tomas.
+- **The rope bridge** is broken until he mends it with the climbing rope. This keeps the rule that the ice is the only way across (`world.md`) until then.
+
+## Where everything is
+
+Metres from the wreck: x is east, y is south. Picked by Claude from a search of the real land: he can walk to each one, none is on a route of the story, and each stands where such a thing would be. "Walk" is the shortest way from the wreck.
+
+| Place | At | Walk | Why there |
+|-------|----|------|-----------|
+| Trapper's cabin | 856, 268 | 970 m | A sheltered hollow under the south-eastern cliffs, in the emptiest part of Wren's side |
+| Lookout tower | -820, -552 | 1090 m | The highest knob on the shelf south of the gorge, halfway between the two sides (user: in the middle, on the left of the map). Seen from far away |
+| Hot spring | -672, -388 | 830 m | The lowest hollow of the same shelf, where water would gather (user: near the tower) |
+| Frozen waterfall | -795, -306 | 1100 m | The natural dip in the cliff at the back of the shelf (user, 2026-12-26), under a chute of snow. The trees in front of it are cleared when it is built |
+| Rope bridge | -600, -576 to -512 | 800 m | The gorge is narrowest there, 64 m, and both edges are at the same height |
+| Dead grove | -600, -612 | over the bridge | The far edge of the gorge, just below the mine, where the river is brightest |
+| Graves | -324, -1268 | 1400 m | A flat place below the station on the side away from the way in |
+| Missing crewman | 104, -1384 | 1430 m | A knoll that looks north-east, to where the sun comes up |
+| Old bear | -864, -1444 | 1810 m | The bottom of the north-western pocket, the remotest forest there is |
+| Signal fires | -600, 180 · -584, -1020 · 448, -996 | 680, 1260, 1190 m | High, open ground on three different mountains. The third is above the lookouts' camp |
+| Radio spots | 124, 244 · the tower · -1028, -1292 | 300, 1090, 1900 m | High ground. The first is close to the camp, so that he learns how it works |
+
+**How they lead to each other:** the tower shows him the rest. The cabin has the ice pick (user, 2026-12-26: first an axe, and it was with the crewman, over the lake, which meant too much walking), the pick climbs the waterfall, the rope behind it mends the bridge, and the bridge makes the way to the dead grove and the old bear short.
+
+## The plans
+
+What each one is was agreed by the user. Details in *italics* are Claude's.
+
+1. **Trapper's cabin.** He can go in, light the stove and get warm. E opens the door, and it shuts by itself behind him after a moment (user, 2026-12-26). The better knife, the ice pick and the peaches are inside. No steel traps (user). *One room of hewn logs, half buried by snow, with a bunk, a table and stretched hides.*
+2. **Fire lookout tower.** A real climb up a ladder. A rung or two breaks, not more (user: "don't do too much with the rungs breaking"). Looking out from the top puts the places he can see on his map. *About 14 m, on braced log legs, with a glass-walled cab.*
+3. **Hot spring.** He wades in with his clothes on and gets fully warm, and comes out wet, so he then cools fast. It is beautiful: "multi tiered, steaming, beautiful springs, different sizes shapes, something that I would actually want to bathe in in real life" (user, 2026-12-26). *Terraces of pale stone down the bank, each pool spilling into the next. Steam that can be seen from the tower. The snow has melted round it, and frost stands on the nearest twigs. As built: he slows down with depth, holding C sinks him in up to his neck, and his clothes need about 7 minutes to dry (Claude's numbers).*
+4. **Frozen waterfall.** Climbed with the ice pick. The rope lies in a hollow behind the ice. The water came out of a cleft in the cliff above, which runs into the mountain until it is lost from sight, so that it does not come from nowhere (user, 2026-12-26). He swings the pick in, kicks a boot in, pulls himself up and puts his free hand higher (W and S, as on the ladder); he can stop or turn back after any move, cannot start without the pick, takes the rope with E and climbs down the same way (user, 2026-12-26).
+5. **Dead grove.** Bare white trees, silent, no animals. He takes a sample back to Ines as proof.
+6. **Rope bridge.** Mended with the rope, then a short way over the gorge, with the blue river below.
+7. **Graves.** Three. Ines dug them and has never told him. He finds out here, and can talk to her about it.
+8. **Missing crewman.** Frozen sitting up, facing the sunrise. Sad, not gory. He has a note for Ines.
+9. **Ice pick.** Instead of an axe, which makes more sense on ice (user, 2026-12-26). Only a tool, for ice and steep snow. The knife stays his only weapon.
+10. **Better knife.** Looks different in his hand and does double damage (user).
+11. **Climbing rope.** Mends the bridge.
+12. **Tinned peaches.** The three share them at the fire in a full scene, as with the ration bar. They heal him.
+13. **Gifts.** Ines and Tomas each have a few short lines about every important find.
+14. **Radio spots.** Tomas lends him the hand radio. Wren only listens and never speaks into it (user). Each call gives one fact about Day 6.
+15. **Three signal fires.** The risk is that the company sees them. Ines says the pass is still closed. If all three burn, another aircraft is heard in the ending.
+16. **The old bear.** The hardest fight in the game: bigger, scarred, grey in the muzzle, with one or two attacks of his own, and fair warnings. His fur is the fourth. The furs can be taken in any order, and all four together mean no cold at all, even when wet.
+17. **Northern lights.** Only if he is still out well after dark, on the coldest night of the game. With all four furs he can watch them safely.
+
+## Order of work
+
+1. The snow (`task.md` 78): done, and the user likes it (2026-12-26)
+2. Pictures of every spot, and of each model, for the user's yes
+3. Ines
+4. The places: tower, cabin, hot spring, waterfall, bridge, grove, graves and crewman
+5. The old bear, the fires, the radio and the northern lights
+6. The scenes at the fire, the end of the day, and saving

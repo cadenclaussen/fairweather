@@ -90,6 +90,26 @@ func _ready() -> void:
 	now = pose("away")
 	_show(false)
 
+var better := false # the trapper's, from his cabin: twice the damage
+
+## Changes to the trapper's knife
+func take_better() -> void:
+	if better:
+		return
+	better = true
+	var at := knife.transform
+	var shown := knife.visible
+	knife.free()
+	knife = preload("res://scripts/finds.gd").knife()
+	knife.transform = at
+	knife.visible = shown
+	hand.add_child(knife)
+	for m: Node in knife.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dry_blade = (knife.get_node("blade") as MeshInstance3D).mesh
+	wet_blade = preload("res://scripts/finds.gd").blade(true)
+	bloody(blood)
+
 func _made() -> Node3D:
 	var maker: Node3D = preload("res://scripts/snare.gd").new(world, null) # only for the knife
 	var bark := maker.bark as StandardMaterial3D
@@ -197,7 +217,7 @@ func _try() -> void:
 			landed = true
 			stop = 0.075 if deep else 0.045
 			free_at = clock_end() + BACK * slow
-			f.cut_by((1.0 - tired * 0.45) * (2.0 if deep else 1.0), deep)
+			f.cut_by(maxf((1.0 - tired * 0.45) * (2.0 if deep else 1.0), 1.0) * (2.0 if better else 1.0), deep)
 			world.sound.play("cut", Vector3.INF, 3.0)
 			bloody(minf(1.0, maxf(blood, 0.25) + (0.4 if deep else 0.25)))
 			struck.emit(f, deep)

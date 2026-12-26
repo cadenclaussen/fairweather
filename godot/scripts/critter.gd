@@ -4,6 +4,7 @@ extends Node3D
 ## `gone` tells wildlife.gd that it may be taken away.
 
 const Beast := preload("res://scripts/beast.gd")
+const Solid := preload("res://scripts/solid.gd")
 # walks, runs: metres a second. minds: how near he may come before it watches him. flees: and before it goes
 const WAYS := {
 	"squirrel": {"walks": 0.9, "runs": 4.2, "minds": 13.0, "flees": 7.0, "does": ["eat", "sit", "sit", "eat", "alarm"], "roams": 5.0},
@@ -53,6 +54,7 @@ func _init(k: String, w: Node3D, among: Node, bigger := 1.0) -> void:
 	how = WAYS[k]
 	beast = Beast.new(k, w, bigger)
 	add_child(beast)
+	posts = Solid.posts(beast)
 
 func _ready() -> void:
 	home = position
@@ -302,7 +304,13 @@ func _move(dt: float) -> void:
 		return
 	var dir := to.normalized().rotated(Vector3.UP, steer if state == RUN else 0.0)
 	dir = wild.round_trunks(global_position, dir, beast.size, tree[0].origin if tree else Vector3.INF)
+	var free := hides != Vector3.INF and to.length() < 1.2 # a marmot goes in under its rock
+	if not free:
+		var found := Solid.way(world, global_position, dir, minf(0.5 + beast.size * 2.2 + speed * 0.14, to.length() + 0.1), posts[0][1], posts[0][2] + minf(posts[0][1], 0.03 if posts[0][3] < 0.6 else 1.0), round_side, minf(to.length(), 14.0))
+		dir = found[0]
+		round_side = found[1]
 	var quick: float = clampf(speed / how.runs, 0.0, 1.0)
+	var faced := rotation.y
 	var turn := rotate_toward(rotation.y, atan2(-dir.x, -dir.z), dt * lerpf(3.0, 9.0, quick) / sqrt(maxf(beast.size, 0.15)))
 	rotation.y = turn
 	var ahead := -global_basis.z
@@ -312,8 +320,22 @@ func _move(dt: float) -> void:
 		if fmod(beast.clock, 1.3) > 0.75:
 			speed_now = 0.0
 	var p := global_position + ahead * minf(speed_now * dt, to.length())
+	if not free:
+		p = Solid.stop(world, global_position, p, rotation.y, posts)
+		rotation.y = Solid.turned(world, p, faced, rotation.y, posts)
+		# something stands where it wants to go: it thinks of another place
+		held = held + dt if speed_now > 0.1 and (p - global_position).length() < speed_now * dt * 0.3 else maxf(0.0, held - dt)
+		if held > 0.8:
+			held = 0.0
+			goal = Vector3.INF
+			round_side = -round_side
+			if state == ROAM:
+				_pick()
 	global_position = Vector3(p.x, world._soil(p.x, p.z), p.z)
 var speed_now := 0.0
+var posts: Array
+var round_side := 0.0
+var held := 0.0 # seconds that it has not got on
 var TAKES: Dictionary = preload("res://scripts/sound.gd").TAKES
 
 func _say(n: String, every: float) -> void:

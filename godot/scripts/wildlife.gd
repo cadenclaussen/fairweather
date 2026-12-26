@@ -5,6 +5,7 @@ extends Node3D
 ## None of them goes near the lake: its water is poisoned, and that there are no birds is something Wren notices (docs/story.md).
 
 const Critter := preload("res://scripts/critter.gd")
+const Solid := preload("res://scripts/solid.gd")
 const Fowl := preload("res://scripts/fowl.gd")
 const Bear := preload("res://scripts/bear.gd")
 const Pelt := preload("res://scripts/pelt.gd")
@@ -53,6 +54,7 @@ func _ready() -> void:
 	rng.randomize()
 	Pelt.wear(false) # another game may have been played before
 	dens.assign(world.dens)
+	preload("res://scripts/skinning.gd").warm(world)
 
 func busy() -> bool:
 	return day != null and (day.busy or player.held)
@@ -71,7 +73,7 @@ func fits(p: Vector3, steep := 0.9) -> bool:
 		return false
 	if Vector2(p.x, p.z).distance_to(world.FIRE) < CLOSE or absf(p.x) < 7.0 and p.z > -6.0 and p.z < 34.0: # the wreck, and its tail
 		return false
-	return world._slope(p.x, p.z) < steep
+	return world._slope(p.x, p.z) < steep and not Solid.full(world, Vector3(p.x, world._soil(p.x, p.z), p.z), 0.7, 0.15)
 
 func _trunks(p: Vector3, far: float) -> Array:
 	var out := []
@@ -510,21 +512,19 @@ func things() -> Array[Dictionary]:
 func _can_skin() -> bool:
 	return bear != null and dead.has(here) and not dead[here].skinned and bear.state == bear.DEAD and bear.beast.fallen >= 1.0 and not day.race.fighting()
 
-## He skins it while the screen is dark
+## He cuts it off and puts it on (skinning.gd)
 func _take_fur() -> void:
 	day.busy = true
 	player.held = true
-	player.velocity = Vector3.ZERO
-	await day.hud.fade(1.0, 0.8)
-	world.sound.play("knife")
-	world.sound.later(0.7, "cut")
-	world.sound.later(1.5, "tear")
-	world.sound.later(2.3, "cloth", Vector3.INF, 5.0)
-	await get_tree().create_timer(3.0).timeout
-	bear.skin_it()
-	dead[here].skinned = true
-	_wear(furs + 1)
-	await day.hud.fade(0.0, 1.0)
+	world.wood.aside = true
+	day.hud.cutscene(true)
+	var scene: Node3D = preload("res://scripts/skinning.gd").new(world, bear, day.press, day.hud.fade, func() -> void: _wear(furs + 1))
+	add_child(scene)
+	await scene.run()
+	scene.queue_free()
+	dead[here] = {"at": bear.global_position, "turn": bear.rotation.y, "skinned": true}
+	day.hud.cutscene(false)
+	world.wood.aside = false
 	player.held = false
 	day.busy = false
 	day.say("Wren", ["It's heavy. But it's warm.", "Another one. Even warmer.", "Three of them. Let it freeze."][mini(furs, 3) - 1])

@@ -7,6 +7,7 @@ uniform vec2 detail_center;
 uniform float block_size;
 uniform float detail_radius;
 #include "last_light.gdshaderinc"
+#include "white.gdshaderinc"
 varying vec3 shade;
 varying vec3 lit_n;
 varying float high;
@@ -51,6 +52,12 @@ void fragment() {
 		tree.rgb = vec3(0.95, 0.56, 0.12) * dot(tree.rgb, vec3(0.35, 0.5, 0.15)) * 4.2;
 	}
 	ALBEDO = mix(tree.rgb * shade.x, vec3(0.51,0.56,0.60), shade.y * smoothstep(0.035,0.17,tree.g));
+	if (white > 0.0) {
+		// what was light in the picture is what looks up
+		bool gold = shade.z > 2.5;
+		float lum = dot(tree.rgb, vec3(0.3, 0.6, 0.1));
+		ALBEDO = mix(ALBEDO, SNOW * 0.72, white * (gold ? 0.28 : 0.56) * (gold ? smoothstep(0.10, 0.45, lum) : smoothstep(0.03, 0.16, lum)));
+	}
 	ROUGHNESS = 0.86;
 	SPECULAR = 0.16;
 	BACKLIGHT = ALBEDO * 0.35;

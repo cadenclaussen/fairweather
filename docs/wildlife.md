@@ -6,12 +6,13 @@ The animals of the valley. Built in Godot on 2026-12-25.
 
 - **Sixteen kinds of animals** (user, 2026-12-25), from a list Claude suggested: all of them.
 - **The bear can kill Wren** (user, 2026-12-25). It is challenging but can be killed, attacks the way real bears do, and bleeds where the knife cuts it, like the wolves.
-- **Its fur is warm** (user, 2026-12-25): if he kills the bear he gets its fur, and loses heat half as fast.
+- **Its fur is warm** (user, 2026-12-25): if he kills the bear he gets its fur, and loses heat half as fast. He is seen taking it (`docs/survival.md`, "Fighting").
 - **Three dens, spread over the map, where they make sense, and each fur makes the cold weaker** (user, 2026-12-25). Where they are, and how much each fur helps, are Claude's choices.
 - **Dens look like real ones** (user, 2026-12-25): built into walls and hills, not standing about in the wild.
 - **The bear is realistic in size, looks and movement** (user, 2026-12-25).
 - **The bear has a day of its own** (suggested by Claude, agreed by the user, 2026-12-26): asleep in the den at night with its nose showing, out at dawn, and walks of 40 to 60 m along fixed trails by day. He can meet it away from the den, or sneak past while it sleeps.
 - **It moves only where a bear could** (user, 2026-12-26): never off a cliff or up a hill that is too steep, also while it chases him and goes round him.
+- **No animal goes through anything** (user, 2026-12-27): not the cabin, the tower, the wreck, rocks or logs. They walk round it, and the bear neither charges nor strikes through a wall.
 - **The others have a full set of moves and look good** (user, 2026-12-25).
 
 Everything below was chosen by Claude while building, and is to be changed once the user has played it.

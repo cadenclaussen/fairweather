@@ -13,9 +13,11 @@ func _init(w: Node3D) -> void:
 	detail.seed = 931
 	for id in ["rock_moss_set_01", "rock_moss_set_02"]:
 		kinds.append_array(w.meshes(MODEL % [id, id]))
+	for m: Mesh in kinds:
+		w.whiten_mesh(m)
 
 func by_fire() -> void:
-	var boulder: Mesh = world.meshes(MODEL % ["boulder_01", "boulder_01"])[0]
+	var boulder: Mesh = world.whiten_mesh(world.meshes(MODEL % ["boulder_01", "boulder_01"])[0])
 	_stone(boulder, Vector2(12.4, 3.2), 0.8, 1.4)
 	_stone(kinds[3], Vector2(11.35, 3.6), 1.2, 0.54)
 	_stone(kinds[1], Vector2(13.3, 2.6), -0.4, 0.45)

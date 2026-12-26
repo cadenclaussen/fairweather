@@ -5,6 +5,7 @@ var cells := {}
 var active := {}
 var last := Vector2i.MAX
 var soil: Callable
+var buried := false # the feet of the trees are under the snow
 var bark := ShaderMaterial.new()
 
 func _init(surface: Callable, noise: Texture2D) -> void:
@@ -61,7 +62,7 @@ func _build(key: Vector2i) -> void:
 			c.position = (start + end) * 0.5 - body.position
 			c.quaternion = Quaternion(Vector3.UP, (end - start).normalized())
 			body.add_child(c)
-		if item[3]:
+		if item[3] and not buried:
 			_flare(st, body.position, t, stem, r, count)
 			count += 1
 	if count > 0:
