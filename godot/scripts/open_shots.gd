@@ -46,6 +46,15 @@ const VIEWS := {
 	"spring_run": [Vector2(-663.0, -374.6), 1.7, Vector2(-673, -385.5), 0.6, 62.0],
 	"spring_tower": [Vector2(-817.6, -549.6), 15.75, Vector2(-674, -387), 6.0, 40.0],
 	"spring_top": [Vector2(-672, -376), 17.0, Vector2(-682, -387), 0.0, 66.0],
+	"bridge": [Vector2(-593.6, -506.0), 1.7, Vector2(-597.0, -530), -1.5, 70.0], # heights above the near landing
+	"bridge_near": [Vector2(-595.7, -511.6), 1.62, Vector2(-596.6, -515.2), -0.6, 78.0],
+	"bridge_down": [Vector2(-595.9, -512.7), 1.62, Vector2(-597.2, -519.5), -9.0, 84.0],
+	"bridge_side": [Vector2(-616, -511.5), 3.8, Vector2(-594, -537), -3.0, 72.0],
+	"bridge_far": [Vector2(-595.4, -581.0), -1.7, Vector2(-596.2, -560), -4.6, 68.0],
+	"bridge_post": [Vector2(-597.9, -510.4), 1.5, Vector2(-596.5, -512.4), 0.35, 60.0],
+	"bridge_sill": [Vector2(-597.3, -513.6), 1.0, Vector2(-596.45, -512.3), -0.05, 60.0],
+	"bridge_whole": [Vector2(-572, -545), 6.0, Vector2(-597, -544), -5.0, 88.0],
+	"bridge_below": [Vector2(-580, -550), -84.0, Vector2(-597, -541), -3.0, 60.0],
 	"above": [Vector2(60, 130), 110.0, Vector2(-90, -130), 0.0, 60.0]}
 
 func _initialize() -> void:
@@ -109,6 +118,17 @@ func _run() -> void:
 			var g: float = w.height(-820, -552)
 			cam.position.y = g + v[1]
 			cam.look_at(Vector3(v[2].x, g + v[3], v[2].y))
+		if n.begins_with("bridge"):
+			var g: float = w.built.bridge.position.y
+			cam.position.y = g + v[1]
+			cam.look_at(Vector3(v[2].x, g + v[3], v[2].y))
+			if args.has("mended"): # both, one after the other
+				w.built.bridge.whole = true
+				for i in 12:
+					await process_frame
+				RenderingServer.force_draw(false)
+				root.get_texture().get_image().save_png("res://shots/open_%s_mended.png" % n)
+			w.built.bridge.whole = false
 		w.player.position = w.at(v[0].x, v[0].y)
 		for i in 40:
 			await process_frame

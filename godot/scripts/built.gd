@@ -1,12 +1,13 @@
 extends Node3D
-## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin and the lookout tower so far.
+## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower and the rope bridge.
 
 const CABIN := Vector2(856, 268) # on a point of the land's grid, so that the ground round it can be made level
 const CABIN_Y := 76.9 # the top of the snow there
 const TOWER := Vector2(-820, -552)
-const CLEAR := [Vector3(856, 268, 7.5), Vector3(853, 256, 6.0), Vector3(-820, -552, 11.0), Vector3(-794, -304, 12.0), Vector3(-794, -318, 9.0), Vector3(-792, -330, 7.0), Vector3(-800, -288, 9.0)] # no trees: x, z, how far round
+const CLEAR := [Vector3(856, 268, 7.5), Vector3(853, 256, 6.0), Vector3(-820, -552, 11.0), Vector3(-794, -304, 12.0), Vector3(-794, -318, 9.0), Vector3(-792, -330, 7.0), Vector3(-800, -288, 9.0), Vector3(-596, -509, 6.0), Vector3(-596, -514, 5.0), Vector3(-596, -578, 6.0)] # no trees: x, z, how far round
 var cabin: Node3D
 var tower: Node3D
+var bridge: Node3D
 var world: Node3D
 var had := {} # what he has taken: "pick", "knife", "peaches", "rope"
 var soft := -1.0 # how soft the sun's shadows were before he came near the cabin
@@ -18,10 +19,12 @@ func _init(w: Node3D) -> void:
 	add_child(cabin)
 	tower = preload("res://scripts/tower.gd").new(w, TOWER)
 	add_child(tower)
+	bridge = preload("res://scripts/bridge.gd").new(w)
+	add_child(bridge)
 
 ## What E would use here, or null. Each has ready_for(), words() and use().
 func near(p: CharacterBody3D) -> Node3D:
-	for n: Node3D in [cabin.door, cabin.stove, tower.climb] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []):
+	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []):
 		if n.ready_for(p):
 			return n
 	return null
@@ -31,6 +34,9 @@ func wooden(p: Vector3) -> bool:
 	var c := p - cabin.position
 	if absf(c.x) < cabin.X and c.z > -cabin.Z - 0.55 and c.z < cabin.Z and c.y > 0.0 and c.y < 1.0:
 		return absf(c.z) < cabin.Z or absf(c.x + 0.5) < 0.65
+	var b := p - bridge.position
+	if absf(b.x) < 0.7 and b.z < 0.45 and b.z > -bridge.LEN - 0.45:
+		return bridge.on_deck(p) or absf(b.x) < 0.5 and (b.z > -bridge.LAND - 0.2 and absf(b.y) < 0.5 or b.z < -bridge.LEN + bridge.LAND + 0.2 and absf(b.y - bridge.rise) < 0.5)
 	var t := p - tower.position
 	return t.y > tower.DECK - 0.2 and maxf(absf(t.x), absf(t.z)) < tower.EDGE
 

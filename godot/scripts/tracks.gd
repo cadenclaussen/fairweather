@@ -53,7 +53,7 @@ func _process(_dt: float) -> void:
 		return
 	var moved := at - was
 	was = at
-	if not p.is_on_floor() or moved.length() < 0.0005:
+	if not p.is_on_floor() or moved.length() < 0.0005 or p.position.y - w.height(at.x, at.y) > 0.6: # not through the bridge or the tower's floor
 		return
 	gone += moved.length()
 	var fast := Vector2(p.velocity.x, p.velocity.z).length()

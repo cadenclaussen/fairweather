@@ -184,6 +184,14 @@ def creak(i): # a trunk leaning in the wind: slow ticks that run together
     while p < t - .1: put(y, thump(f * rng.uniform(.96, 1.04), .03, .1) , p, rng.uniform(.3, 1)); p += 1 / (18 + 55 * np.sin(np.pi * p / t) ** 2) * rng.uniform(.85, 1.15)
     return valley(y * env(t, .3, .5, 1.5), 180, 2400, .35, 1.2)
 takes('creak', 3, creak)
+def rope(i): # old hemp taking weight: dry fibres that slip, one after another, quicker as it tightens
+    t = [.75, .95, .60, 1.10, .85][i]; y = np.zeros(n(t)); p = .03; f = [430, 360, 520, 330, 470][i]
+    while p < t - .06: put(y, thump(f * rng.uniform(.93, 1.07), .016, .25), p, rng.uniform(.25, 1)); p += 1 / (30 + 85 * np.sin(np.pi * p / t) ** 1.5) * rng.uniform(.75, 1.25)
+    x = band(pitch(cut('Lace cord rope', rng.uniform(.1, .5), t * .55, .1), .55), 200, 5200)[:len(y)]; y = band(y, 260, 4200)
+    y /= np.abs(y).max(); y[:len(x)] += .55 * x / np.abs(x).max(); return y * env(t, .10, .30, 1.6)
+def ropes(i): # a rope that runs through his gloves
+    x = band(pitch(cut('Lace cord rope', [.1, .4][i], 1.0, .1), .62), 350, 6500); return x * env(len(x) / R, .15, .5, 1.5)
+takes('rope', 5, rope, peak=.6); takes('ropes', 2, ropes, peak=.5)
 
 # ---------- loops
 fresh('loops')

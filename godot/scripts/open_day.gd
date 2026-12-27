@@ -3,7 +3,7 @@ extends "res://scripts/wreck_night.gd"
 ##   Godot --path godot res://scenes/open_day.tscn
 ## M: the paper map, with every place on it.
 ## For testing only (the user, 2026-12-26): a bear stands near the trapper's cabin, and one cut with the trapper's knife kills it. Every time
-## P or O goes to the cabin there is a new one.
+## P or O goes to the cabin there is a new one. Going to the bridge that way gives him the rope.
 ## P: on to the next place, where a blue post shows what will stand there. O: back to the one before. N: the next hour. Esc: quit.
 
 const SPOTS := preload("res://scripts/spot_shots.gd").SPOTS
@@ -78,7 +78,7 @@ func _open() -> void:
 	m.albedo_color = Color("1e6fd0")
 	pole.material = m
 	for s: Array in SPOTS:
-		if not s[0] in ["cabin", "tower", "waterfall", "spring"]: # they stand there already
+		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
 
 func new_bear() -> void:
@@ -158,6 +158,8 @@ func _process(dt: float) -> void:
 			prompt.text = ""
 		if not n and not skins and not paper.visible and fall.climb.bare(player):
 			prompt.text = "Too steep for bare hands"
+		if not n and not skins and not paper.visible and built.bridge.work.bare(player):
+			prompt.text = "It needs a new rope"
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not paper.visible:
@@ -221,6 +223,8 @@ func go(i: int) -> void:
 	bases.last = Vector2i.MAX
 	bases.update_around(player.position)
 	forest.update_around(player.position)
+	if SPOTS[i][0] == "bridge" and not built.bridge.whole: # for testing only: or he would have to climb the waterfall first
+		built.had["rope"] = true
 	if SPOTS[i][0] == "cabin" and cold:
 		new_bear()
 	words.text = "%d of %d   %s" % [i + 1, SPOTS.size(), NAMES[SPOTS[i][0]]]

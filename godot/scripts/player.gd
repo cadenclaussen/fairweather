@@ -55,6 +55,7 @@ var pace := 1.0 # the cold slows him down
 var water := 0.0 # how deep he stands in warm water (wade.gd)
 var aside := 1.0 # the share of his speed that he keeps when he steps sideways (wade.gd)
 var sunk := 0.0 # how much lower his eyes are on a slope there
+var rides := Vector3.ZERO # how far what he stands on has moved with him (bridge.gd)
 var lying := 0.0 # in a scene: how high his eyes are when he lies down
 var held := false # during a cutscene: no walking and no looking round
 
@@ -204,7 +205,7 @@ func _physics_process(dt: float) -> void:
 		eyes = LOW - EYES # up from here
 		body.done()
 	cam.position.y = eyes - sunk + (sin(bob) * 0.022 * minf(speed, 1.0) + sin(huff) * 0.016 * tired()) * Settings.sway()
-	neck.transform = Transform3D.IDENTITY
+	neck.transform = Transform3D(Basis.IDENTITY, rides)
 	if slider and (sliding or slider.visible):
 		if not sliding:
 			lean = lerpf(lean, 0.0, 1.0 - exp(-dt * 5.0))

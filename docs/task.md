@@ -738,7 +738,12 @@
 - **Type**: Feature
 - **Requested**: "begin building the bridge" (user, 2026-12-27). Broken until he mends it with the rope from behind the waterfall (`docs/exploring.md`, 6)
 - **Acceptance Criteria**:
-  - [ ] It hangs over the gorge where it is narrowest, at the same height on both sides, and looks real from both ends and from below
-  - [ ] Broken at first: it is clear that it is, and why, and that a rope would mend it
-  - [ ] The user has seen pictures of it, broken and mended, and says yes
-  - [ ] Then: he mends it with his own hands, and walks over it
+  - [x] It hangs over the gorge where it is narrowest, at the same height on both sides, and looks real from both ends and from below
+  - [x] Broken at first: it is clear that it is, and why, and that a rope would mend it
+  - [x] The user has seen pictures of it, broken and mended, and says yes ("yeah, go ahead", 2026-12-27)
+  - [x] He mends it with his own hands: no jumps, nothing goes through the post or the other hand, and no sleeve ends in the air (`bridge_check.gd -- mend`)
+  - [x] He walks and runs over it and back, it gives and sways under him, and nothing jolts him (`-- walk`, `-- run`)
+  - [x] It works the same with the bear's fur on (user asked, 2026-12-27): filmed from start to end with `tools/open_shots.sh bridge fur`
+  - [x] The user has tried it, and says to commit it and go on to the grove (2026-12-27)
+  - [ ] The rope that P and O give him at the bridge for testing is taken out (`go()` in `open_day.gd`)
+- **Solution so far**: `scripts/bridge.gd`, `shaders/bridge.gdshaderinc` and `shaders/old_rope.gdshader`. `scripts/bridge_work.gd` is how he mends it: he lets the ice pick down on the rope, catches the loose side, hauls it up hand over hand, takes the rope round the post, and hangs the rest over it. The knots are left out in a short moment of dark. The landing now slopes a little down, so that the step onto the deck is lower, and the nearest planks lie on the snow. New sounds: `rope` and `ropes`
