@@ -14,12 +14,12 @@ const TAKES := {
 	"box": [1, -10.0, 0.0], "tear": [3, -8.0, 0.06], "wrapper": [3, -10.0, 0.06], "chew": [4, -14.0, 0.05], "paper": [2, -14.0, 0.05],
 	"click": [2, -12.0, 0.04], "metal": [3, -14.0, 0.06], "wire": [3, -10.0, 0.05], "knife": [2, -14.0, 0.03], "cut": [1, -10.0, 0.0],
 	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08],
-	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "ice_pick": [5, -9.0, 0.05], "ice_kick": [4, -13.0, 0.06], "climb": [1, -5.0, 0.0], "rope": [5, -11.0, 0.07], "ropes": [2, -13.0, 0.05], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05], "wade": [6, -10.0, 0.07], "splash": [4, -11.0, 0.08], "soak": [1, -9.0, 0.03], "drip": [4, -20.0, 0.12],
+	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "ice_pick": [5, -9.0, 0.05], "ice_kick": [4, -13.0, 0.06], "climb": [1, -5.0, 0.0], "rope": [5, -11.0, 0.07], "ropes": [2, -13.0, 0.05], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05], "wade": [6, -10.0, 0.07], "splash": [4, -11.0, 0.08], "soak": [1, -9.0, 0.03], "drip": [4, -20.0, 0.12], "bottle_fill": [1, -8.0, 0.02], "bottle_cap": [3, -13.0, 0.05], "bottle_tap": [3, -12.0, 0.06],
 	"yelp": [3, -9.0, 0.06], "push": [4, -11.0, 0.06], "bite": [2, -5.0, 0.05], "shot": [1, 0.0, 0.0],
 	# the wild animals (tools/sound/wild.py)
 	"bear_huff": [3, -8.0, 0.06], "bear_growl": [3, -5.0, 0.06], "bear_roar": [3, -1.0, 0.05], "bear_clack": [2, -10.0, 0.05], "chickadee": [3, -20.0, 0.04], "goose": [3, -22.0, 0.04],
 	"elk": [1, -20.0, 0.03], "marmot": [3, -17.0, 0.03], "squirrel": [3, -19.0, 0.06], "chipmunk": [2, -21.0, 0.05], "grouse": [2, -6.0, 0.06]}
-const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide", "spring"]
+const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide", "spring", "seep"]
 const STILL := 60.0 # as quiet as nothing, in decibels
 const FAR_WOLF := Vector3(-160, 60, -260)
 
@@ -27,6 +27,7 @@ var world: Node3D
 var clock := 0.0
 var hush := 0.0 # in a scene: the wind holds its breath, from 0 to 1
 var hushed := 0.0
+var still := 0.0 # in the dead grove there is nothing to hear: no birds, no leaves, hardly a wind (docs/exploring.md)
 var gale := 0.0 # under the ridge the wind is much louder (border.gd)
 var takes := {}
 var last := {} # the take played last, so that it is not played twice in a row
@@ -52,14 +53,14 @@ func _ready() -> void:
 			all.append(load(DIR + "%s_%d.ogg" % [n, i + 1]))
 		takes[n] = all
 	for n: String in LOOPS:
-		var s := load(DIR + n + ".ogg") as AudioStreamOggVorbis
+		var s := load(DIR + ("spring" if n == "seep" else n) + ".ogg") as AudioStreamOggVorbis
 		s.loop = true
 		var p: Node
 		if n in ["wind", "leaves", "air", "glide"]:
 			p = AudioStreamPlayer.new()
 			add_child(p)
 		else:
-			p = _place(3.0, 45.0) if n != "spring" else _place(7.0, 110.0)
+			p = _place(7.0, 110.0) if n == "spring" else _place(2.0, 24.0) if n == "seep" else _place(3.0, 45.0)
 			world.add_child.call_deferred(p)
 		p.stream = s
 		p.bus = "Sound"
@@ -142,6 +143,12 @@ func _process(dt: float) -> void:
 	var snowing: bool = d != null and is_instance_valid(d.snow)
 	if snowing:
 		calm *= 0.45 # snow swallows sound
+	still = 0.0
+	if world.grove:
+		var pool: Vector2 = world.grove.POOL
+		still = smoothstep(46.0, 20.0, Vector2(world.player.position.x, world.player.position.z).distance_to(pool))
+		calm *= 1.0 - 0.93 * still
+	_seep()
 	# slow gusts: the leaves answer a little after the wind
 	var gust := smoothstep(-0.25, 0.55, gusts.get_noise_1d(clock * 0.09))
 	var after := smoothstep(-0.25, 0.55, gusts.get_noise_1d((clock - 1.2) * 0.09))
@@ -186,6 +193,13 @@ func _spring(dt: float) -> void:
 	loops.spring.position = Vector3(at.x, world.height(at.x, at.y) + 0.3, at.y)
 	_level("spring", 0.55 if p.distance_to(loops.spring.position) < 110.0 else 0.0, dt)
 
+## In the grove only the thin line of water is left to hear
+func _seep() -> void:
+	loops.seep.pitch_scale = 1.35
+	if still > 0.0:
+		loops.seep.position = Vector3(-606.0, world.grove.LEVEL + 0.8, -610.1)
+	_level("seep", 0.16 * still, 0.03)
+
 func _push() -> void:
 	play("push")
 
@@ -221,7 +235,7 @@ func step() -> String:
 ## Now and then something far away: ravens by day, an owl at dusk, and wolves once it is dark (docs/story.md)
 func _far_off(dt: float, night: float, snowing: bool) -> void:
 	next_far -= dt
-	if next_far > 0.0 or hush > 0.0 or snowing:
+	if next_far > 0.0 or hush > 0.0 or snowing or still > 0.3:
 		return
 	next_far = randf_range(28.0, 75.0)
 	if night < 0.4 and world.lake.on and world.player.position.z < -300.0:

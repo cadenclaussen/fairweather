@@ -78,7 +78,7 @@ func _open() -> void:
 	m.albedo_color = Color("1e6fd0")
 	pole.material = m
 	for s: Array in SPOTS:
-		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge"]: # they stand there already
+		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
 
 func new_bear() -> void:
@@ -225,6 +225,8 @@ func go(i: int) -> void:
 	forest.update_around(player.position)
 	if SPOTS[i][0] == "bridge" and not built.bridge.whole: # for testing only: or he would have to climb the waterfall first
 		built.had["rope"] = true
+	if SPOTS[i][0] == "grove" and not built.had.has("sample") and not built.had.has("proof"): # the same: Ines gives it to him at the fire
+		built.had["bottle"] = true
 	if SPOTS[i][0] == "cabin" and cold:
 		new_bear()
 	words.text = "%d of %d   %s" % [i + 1, SPOTS.size(), NAMES[SPOTS[i][0]]]

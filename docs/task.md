@@ -707,32 +707,6 @@
   - [ ] All 17 are built, checked and played
 - **Picked** (2026-12-26): 1, 2, 4, 5, 9, 11, 17, 18, 26, 29, 30, 32, 40, 42, 43, 46 ("whos fur grants full immunity to cold as the 4th fur") and 49. "I want to implement all of these, so plan them all out seperately, and then work through all of them. I want you to do quality work on par with the best stuff in the rest of the game. I want perfect animations with no hiccups and no problems like before, well thought out placmenets for where these things are". "ask me questions about all of it before you begin"
 
-### 86. Taking the bear's fur, animated
-- **Status**: COMPLETED
-- **Type**: Feature
-- **Requested**: "make sure you make the animations for bearsin as well" (user, 2026-12-26), read by Claude as "bearskin". Until now the screen goes dark for three seconds while he takes it (`_take_fur()` in `wildlife.gd`). Confirmed: "go ahead and build that scene, make it good, and make the knife in the cabin one-tap just for testing purposes so i dont actually have to kill the bear every time" (user, 2026-12-26)
-- **Acceptance Criteria**:
-  - [x] For testing only: with the knife from the cabin one cut kills the bear, and there is a bear to try it on where the cabin is. Must come out again before the game is finished
-  - [x] He is seen taking the fur, with his own hands and the knife, with nothing clipping, floating or stiff
-  - [x] As grave as the hare: not gory, not peaceful (`docs/story.md`)
-  - [x] It works at all three dens and wherever else the bear can die, on any slope
-  - [x] He puts it on, and it is on his sleeves afterwards
-  - [x] The wild and bear checks pass
-  - [x] The user says yes ("yeah, just one thing, the bear has no collisions with the cabin", which is 87)
-- **Solution**: `scripts/skinning.gd`, with the hide as cloth worked out by `tools/bearskin/make.py`. About half a minute, E three times: cut, pull, put on; most of the work passes in the dark. If he cannot kneel where the bear died, the screen goes dark and he has dragged it to a better place. The testing bear is near the cabin on the open day (`new_bear()` in `open_day.gd`) and is there again after each jump to the cabin. Checked with `skin_check.gd` (`flat`, `left`, `spots`), the wild, bear and story checks, and films from his eyes of both sides. The sounds are not judged yet: Claude cannot hear
-  - The user: "i think it's pretty good, just do a quick pass because the hands at the beginning look really funky" (2026-12-26). The fur now lies flat under his hands (`_press_fur()`), instead of standing up through them; the resting hand is seen whole; the knife is held steeper, so its blade shows; and the hands that take hold lie with their backs up instead of pointing straight away from his eyes
-
-### 87. Animals do not go through things
-- **Status**: COMPLETED
-- **Type**: Bug
-- **Requested**: "the bear has no collisions with the cabin, whcih means that I assume that no animals have any collsiions with the world, so fix that, but you don't have to get my approval, so after you fix that, commit and push" (user, 2026-12-27)
-- **Acceptance Criteria**:
-  - [x] No part of the bear, the wolves, the ground animals or a flying bird goes into the cabin, the tower, the wreck, rocks or logs
-  - [x] They walk round what stands in the way, and are not caught on it
-  - [x] The bear does not charge or strike through a wall, and does not lie in one when it dies
-  - [x] All animal and story checks pass
-- **Solution**: `scripts/solid.gd`. Before, the bear and the wolves looked ahead with one thin ray from their middle, and the others knew only the trunks. Checked with `solid_check.gd`
-
 ### 88. The rope bridge
 - **Status**: IN_PROGRESS
 - **Type**: Feature
@@ -747,3 +721,17 @@
   - [x] The user has tried it, and says to commit it and go on to the grove (2026-12-27)
   - [ ] The rope that P and O give him at the bridge for testing is taken out (`go()` in `open_day.gd`)
 - **Solution so far**: `scripts/bridge.gd`, `shaders/bridge.gdshaderinc` and `shaders/old_rope.gdshader`. `scripts/bridge_work.gd` is how he mends it: he lets the ice pick down on the rope, catches the loose side, hauls it up hand over hand, takes the rope round the post, and hangs the rest over it. The knots are left out in a short moment of dark. The landing now slopes a little down, so that the step onto the deck is lower, and the nearest planks lie on the snow. New sounds: `rope` and `ropes`
+
+### 89. The dead grove
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "move on to the grove" (user, 2026-12-27). Bare white trees, silent, no animals, and a sample he takes back to Ines as proof (`docs/exploring.md`, 5)
+- **Acceptance Criteria**:
+  - [x] It is clear why the trees died: the mine's bright blue water
+  - [x] It looks real from the end of the bridge, from the edge of the water and close to a tree
+  - [x] The user has seen it: "looks pretty good", but the broken ends of fallen trees look hollow and the reflection fake (2026-12-28)
+  - [x] The ends of fallen trees are solid, and the reflection looks real
+  - [x] Ines gives him the bottle at the fire, out of the case, and takes the sample when he brings it ("go ahead and do everything, the fixes along with the animation related to using the bottle and the sound", user, 2026-12-28)
+  - [x] It is silent there, and he takes the sample with his own hands
+  - [x] The user has played it: "it seems fine" (2026-12-28)
+- **Solution**: `scripts/grove.gd`, `scripts/dead_tree.gd`, `tools/grove/make.py`, `shaders/grove_water.gdshader`, `shaders/dead_wood.gdshader` and the `GROVE` part of `shaders/ground.gdshader`. Checked with `scripts/grove_check.gd`, and the snow, bridge, tower and cabin, hot spring and walking checks still pass. Then: two fallen trees have their roots with earth in them and two a splintered break and a stump; small waves and a soft blur break the reflection up. The bottle is `scripts/bottle.gd`, the case `scripts/kit.gd`, the scenes `scripts/handover.gd` and `scripts/sample.gd`, checked with `scripts/bottle_check.gd` (`fire`, `pool`, `furs`). The line in the ending waits until the ending is built

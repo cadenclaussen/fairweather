@@ -24,7 +24,7 @@ func _init(w: Node3D) -> void:
 
 ## What E would use here, or null. Each has ready_for(), words() and use().
 func near(p: CharacterBody3D) -> Node3D:
-	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []):
+	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
 		if n.ready_for(p):
 			return n
 	return null

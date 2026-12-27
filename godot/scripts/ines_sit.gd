@@ -48,6 +48,15 @@ var mood: Dictionary = preload("res://scripts/ines.gd").CALM
 var face := {}
 var rng := RandomNumberGenerator.new()
 var chains := [] # the braid and the end of her scarf
+# in a scene her right hand does something else than lie on her knee: where its wrist is, the way its fingers and its back point,
+# how much of that (`reach`), and how far it has closed round the neck of a bottle (`clasp`)
+var reach := 0.0
+var clasp := 0.0
+var wrist_to := Vector3.ZERO
+var fingers_to := Vector3.FORWARD
+var back_to := Vector3.UP
+var ready_ := {} # her fingers just before they close, and closed
+var closed := {}
 var front := {} # how far her coat reaches forwards, by place
 
 func _init(w: Node3D = null) -> void:
@@ -137,10 +146,101 @@ func _arm_of(i: int, which: String, s: float, m: Transform3D) -> void:
 	var hand := rest.lerp(out, k) + Vector3(s * 0.02, 0.045, 0.02) * sin(PI * k)
 	fingers = fingers.slerp(Vector3(-s * 0.20, 0.62 + 0.08 * sin(clock * 0.55 + i), 0.76).normalized(), k)
 	back = back.lerp(Vector3(s * 0.14, 0.74, -0.60), k)
+	if i == 1 and reach > 0.0:
+		hand = hand.lerp(wrist_to, reach)
+		fingers = fingers.slerp(fingers_to, reach)
+		back = back.lerp(back_to, reach)
 	aims._arm(which, -s, shoulder, hand, fingers, back, Vector3(s * 0.85, -0.55, -0.35))
 	elbows[i] = skel.get_bone_global_pose(skel.find_bone("lowerarm01" + which)).origin
 	wrists[i] = skel.get_bone_global_pose(skel.find_bone("wrist" + which)).origin
 	_fingers(which, fingers, -back, k)
+	if i == 1 and reach > 0.0 and closed:
+		for b: int in closed:
+			skel.set_bone_pose_rotation(b, skel.get_bone_pose_rotation(b).slerp((ready_[b] as Quaternion).slerp(closed[b], clasp), reach))
+
+# ---------- a bottle in her right hand (bottle.gd). It is held by its neck, upright when her thumb is up
+
+const Bottle := preload("res://scripts/bottle.gd")
+const NECK := 0.170 # how high on the bottle the middle of her hand is
+const OUTWARDS := Vector2(0.090, 0.043) # from her wrist to the middle of the bottle: along her fingers, and out of her palm
+const FLESH := 0.0078
+
+## Where her wrist, her fingers and the back of her hand must be to hold a bottle that stands like this. `ahead` is roughly the way her fingers point.
+static func for_bottle(g: Transform3D, ahead: Vector3) -> Array:
+	var up := g.basis.y.normalized()
+	var f := (ahead - up * ahead.dot(up)).normalized()
+	var palm := up.cross(f)
+	return [g * Vector3(0, NECK, 0) - f * OUTWARDS.x - palm * OUTWARDS.y, f, -palm]
+
+## Where a bottle in her hand is now, in this node's space
+func bottle_in_hand() -> Transform3D:
+	var w := skel.get_bone_global_pose(skel.find_bone("wrist.R")) * (bind["wrist.R"] as Transform3D).affine_inverse()
+	return w * held_so
+
+var held_so := Transform3D.IDENTITY
+
+## Works out once how her fingers close round the neck: each bends until it touches, and the thumb goes round the other side
+func learn_clasp() -> void:
+	var g := Transform3D(Basis.IDENTITY, Vector3(-0.05, 0.62, 0.42))
+	var a := for_bottle(g, Vector3(0.1, 0, 1))
+	aims._arm(".R", 1.0, backs["spine01"] * aims._at("upperarm01.R"), a[0], a[1], a[2], Vector3(-0.85, -0.55, -0.35))
+	var w := skel.get_bone_global_pose(skel.find_bone("wrist.R")) * (bind["wrist.R"] as Transform3D).affine_inverse()
+	var is_at := w * aims._at("wrist.R")
+	g.origin += is_at - (a[0] as Vector3) # had it been out of reach
+	held_so = w.affine_inverse() * g
+	var palm: Vector3 = -a[2]
+	var bone := func(f: int, j: int) -> int: return skel.find_bone("finger%d-%d.R" % [f, j])
+	var at := func(f: int, j: int) -> Vector3: return skel.get_bone_global_pose(bone.call(f, j)).origin
+	var tips := {}
+	for f in range(1, 6):
+		var last := skel.get_bone_global_pose(bone.call(f, 3))
+		tips[f] = last.affine_inverse() * (last.origin + (last.origin - (at.call(f, 2) as Vector3)) * 0.85)
+	var end := func(f: int, j: int) -> Vector3: return at.call(f, j + 1) if j < 3 else skel.get_bone_global_pose(bone.call(f, 3)) * (tips[f] as Vector3)
+	var spin := func(f: int, j: int, axis: Vector3, angle: float) -> void:
+		var q := skel.get_bone_global_pose(bone.call(f, j))
+		q.basis = Basis(axis.normalized(), angle) * q.basis
+		skel.set_bone_global_pose(bone.call(f, j), q)
+	var gap := func(p: Vector3) -> float: # from the skin of the bottle
+		var q := g.affine_inverse() * p
+		var out := Vector2(q.x, q.z).length()
+		var near := INF
+		for dy: float in [-0.006, 0.0, 0.006]: # a finger is as high as it is thick
+			near = minf(near, out - Bottle.wide(q.y + dy))
+		return near
+	var forward: Vector3 = a[1]
+	for f in range(2, 6):
+		var d := ((at.call(f, 2) as Vector3) - (at.call(f, 1) as Vector3)).normalized()
+		var flat := (forward + (d - forward * d.dot(forward)) * 0.25).normalized()
+		spin.call(f, 1, d.cross(flat), d.angle_to(flat))
+	var half := {}
+	for f in range(2, 6):
+		for j in range(1, 4):
+			var turned := 0.0
+			while turned < [1.40, 1.60, 1.05][j - 1]:
+				spin.call(f, j, forward.cross(palm), 0.02)
+				turned += 0.02
+				var least := INF
+				for k in range(j, 4):
+					for u: float in [0.35, 0.7, 1.0]:
+						least = minf(least, gap.call((at.call(f, k) as Vector3).lerp(end.call(f, k), u)))
+				if least < FLESH:
+					spin.call(f, j, forward.cross(palm), -0.02)
+					break
+	var to := g * Vector3(0, NECK + 0.010, 0) + (palm * 0.80 - forward * 0.62).normalized() * (Bottle.LID + FLESH + 0.0015)
+	for go in 60:
+		for j: int in [3, 2, 1]:
+			var on: Vector3 = at.call(1, j)
+			var now := ((end.call(1, 3) as Vector3) - on).normalized()
+			var want := (to - on).normalized()
+			if now.angle_to(want) > 0.002:
+				spin.call(1, j, now.cross(want), minf(now.angle_to(want) * [0.5, 0.35, 0.2][j - 1], 0.08))
+	for f in range(1, 6):
+		for j in range(1, 4):
+			var b: int = bone.call(f, j)
+			closed[b] = skel.get_bone_pose_rotation(b)
+			var rest := (skel.get_bone_global_rest(skel.get_bone_parent(b)).basis.get_rotation_quaternion().inverse() * skel.get_bone_global_rest(b).basis.get_rotation_quaternion())
+			ready_[b] = rest.slerp(closed[b], 0.38)
+	pose()
 
 ## The model's fingers are spread wide. They close up beside each other and bend a little, the small one the most.
 func _fingers(which: String, along: Vector3, palm: Vector3, open: float) -> void:

@@ -266,6 +266,7 @@ Decided by the user (2026-12-25):
 - The day is purely for exploring. No step of the story has to be played on it.
 - Ines and Tomas stay at the camp.
 - The lookouts are not a danger that day: the avalanche of Day 4 has cut them off until Day 6 (suggested by Claude, agreed by the user, 2026-12-25).
+- **The case is opened.** At the fire Ines unpacks the testing equipment and gives Wren a bottle for the strongest water he can find (user, 2026-12-28). So the case is empty in the trap of Day 6. If he brings the sample back, it is spoken of in the ending: with it the company is caught (Claude's suggestion, left to Claude by the user, 2026-12-28).
 - The player can end it at any time, for example by chatting with Ines and Tomas, or by choosing to go to sleep. Then Day 6 begins.
 - **What there is to find** (user, 2026-12-26, picked from 50 ideas by Claude): a trapper's cabin, a fire lookout tower, a hot spring, a frozen waterfall, the dead grove, a rope bridge over the gorge, the graves of the station's crew, the missing crewman, an ice pick, a better knife, a climbing rope, tinned peaches, gifts to bring back to Ines and Tomas, places where the radio hears the company, three signal fires, an old bear, and northern lights. The old bear's fur is the fourth, and gives full immunity to the cold. How each one works, and where it is, is in `exploring.md`.
 

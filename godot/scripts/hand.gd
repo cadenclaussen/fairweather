@@ -330,6 +330,40 @@ func pinch(thick: float) -> Transform3D:
 	found[key] = [out, kept]
 	return out
 
+## Holds a cap from above with the ends of all five fingers, as one does to unscrew it. Returns the middle of the cap: Y points out of the hand,
+## to what the cap sits on, and X back towards the wrist.
+func crown(thick: float) -> Transform3D:
+	var key := "%s crown %.4f" % [side, thick]
+	if found.has(key):
+		for i in skel.get_bone_count():
+			skel.set_bone_pose_rotation(i, found[key][1][i])
+		return found[key][0]
+	if skin.is_empty():
+		_skins()
+	_measure()
+	var a := _at_joint(2, 1)
+	var b := _at_joint(5, 1)
+	var down := (palm * 0.93 + Vector3.FORWARD * 0.37).normalized()
+	var ahead := (Vector3.FORWARD - down * Vector3.FORWARD.dot(down)).normalized()
+	var beside := (a - b) - down * (a - b).dot(down)
+	beside = (beside - ahead * beside.dot(ahead)).normalized()
+	var on := a * 0.62 + b * 0.38 + down * 0.060 + ahead * 0.020
+	for f in range(2, 6): # bent a little first, so that they close round it and not sideways
+		for j in range(1, 4):
+			_spin(f, j, (a - b).normalized() * s, [0.35, 0.45, 0.25][j - 1])
+	for q: Array in [[2, 0.62], [3, 0.02], [4, -0.60], [5, -1.20], [1, PI - 0.35]]:
+		var way := ahead * cos(q[1]) + beside * sin(q[1])
+		var far := thick + FAT
+		_reach(q[0], on + way * far, 60)
+		for i in 30: # until its skin touches
+			if _gap(_bone(q[0], 3), on, down, thick) >= -PRESS:
+				break
+			far += 0.0006
+			_reach(q[0], on + way * far, 12)
+	var out := Transform3D(_handle(down), on)
+	found[key] = [out, range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i))]
+	return out
+
 ## Every point of the glove's skin, in the space of the hand (for the checks)
 func points() -> PackedVector3Array:
 	if skin.is_empty():

@@ -70,6 +70,7 @@ const Den := preload("res://scripts/den.gd")
 var dens: Array[Den] = []
 var fall: Node3D # the frozen waterfall, on the open day
 var spring: Node3D # the hot spring
+var grove: Node3D # the dead grove and its blue pool
 var wade: Node3D # and Wren in it
 var laid := {} # laid_snow()
 var built: Node3D # the cabin and the tower, on the open day
@@ -102,6 +103,7 @@ func _ready() -> void:
 		d.dress()
 	if spring:
 		spring.dress()
+		grove.dress()
 	stand_on(false)
 	rng.state = 6887469726334070075 # so that changing the forest does not move the rocks and ferns
 	_props()
@@ -199,6 +201,8 @@ func _soil(x: float, z: float) -> float:
 			return fall.height(x, z)
 		if spring and spring.has(x, z):
 			return spring.height(x, z)
+		if grove and grove.has(x, z):
+			return grove.height(x, z)
 	var y := _triangle(valley_surface, VAL_W, (x - VAL_X) / VAL_STEP, minf((z - VAL_Z) / VAL_STEP, VAL_H - 1.001))
 	if maxf(absf(x), absf(z)) < 80.0:
 		y = maxf(y, _triangle(near_h, NEAR_N, (x + 80) / NEAR_STEP, (z + 80) / NEAR_STEP))
@@ -213,6 +217,8 @@ func height(x: float, z: float) -> float:
 			return fall.height(x, z)
 		if spring and spring.has(x, z):
 			return spring.height(x, z)
+		if grove and grove.has(x, z):
+			return grove.height(x, z)
 	if absf(x) < 79.0 and absf(z) < 79.0:
 		return _grid(near_h, NEAR_N, NEAR_N, -80, -80, NEAR_STEP, x, z)
 	return _grid(val_h, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, x, z)
@@ -322,6 +328,13 @@ func _land() -> void:
 		for j in VAL_H:
 			for i in VAL_W:
 				if spring.has(VAL_X + i * VAL_STEP, VAL_Z + j * VAL_STEP):
+					drawn[j * VAL_W + i] -= 6.0
+		grove = preload("res://scripts/grove.gd").new(self)
+		add_child(grove)
+		grove.ground()
+		for j in VAL_H:
+			for i in VAL_W:
+				if grove.has(VAL_X + i * VAL_STEP, VAL_Z + j * VAL_STEP):
 					drawn[j * VAL_W + i] -= 6.0
 	_terrain(drawn, VAL_W, VAL_H, VAL_X, VAL_Z, VAL_STEP, m, false, low)
 	lake = preload("res://scripts/lake.gd").new(self)
@@ -463,7 +476,7 @@ func _clear(x: float, z: float) -> bool:
 ## Trees in it are left out one by one, after all the random numbers are drawn, so the rest of the forest does not move.
 func _torn(p: Vector3, tall: float) -> bool:
 	if white: # nor where something stands on the open day
-		for q: Vector3 in Places.CLEAR + spring.CLEAR:
+		for q: Vector3 in Places.CLEAR + spring.CLEAR + grove.CLEAR:
 			if Vector2(p.x - q.x, p.z - q.y).length() < q.z:
 				return true
 		# nor before the steam of the hot spring, seen from the tower over the ridge between them

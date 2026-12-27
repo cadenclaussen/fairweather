@@ -21,6 +21,7 @@ uniform float hoar = 0.0; // the white frost of a clear morning
 #include "den.gdshaderinc"
 #include "white.gdshaderinc"
 #include "tracks.gdshaderinc"
+uniform float level = 0.0; // of the poisoned pool (scripts/grove.gd)
 uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; // where the meadow is, from scripts/meadow.gd
 uniform vec2 meadow_at;
 uniform float meadow_size = 260.0;
@@ -59,6 +60,9 @@ float drifts(vec2 q) { return texture(noise_t, q * 0.0037).r * 30.0 + texture(no
 vec2 lean(vec2 q, float e) { float d = drifts(q); return vec2(drifts(q + vec2(e, 0.0)) - d, drifts(q + vec2(0.0, e)) - d) / e; }
 void fragment() {
 	vec2 p = wp.xz;
+#ifdef MIRROR // seen in the pool of the dead grove, from under the water
+	if (wp.y < level) discard;
+#endif
 	float dist = length(CAMERA_POSITION_WORLD - wp);
 	vec2 q = p + wp.y * vec2(0.83, 0.56); // shifts with height, so patches do not run down cliffs as streaks
 	float n1 = texture(noise_t, q * 0.011).r, n2 = texture(noise_t, q * 0.083 + 0.3).r, n3 = texture(noise_t, q * 0.51).r;
@@ -237,7 +241,12 @@ void fragment() {
 		mottle = mix(mottle, texture(noise_t, p * 0.31).r, 0.4);
 		float mossy = smoothstep(0.40, 0.58, n2 * 0.45 + mottle * 0.40 + fine * 0.15 + 0.12);
 		vec3 green = mix(vec3(0.050, 0.075, 0.012), vec3(0.150, 0.190, 0.030), smoothstep(0.25, 0.75, fine)) * mix(0.75, 1.2, thatch * 0.5);
+#ifndef GROVE
 		base = mix(base, green, mossy * (1.0 - melting) * 0.92);
+#else
+		// nothing grows here: black mud, and dead grass in it
+		base = mix(base, mix(vec3(0.030, 0.026, 0.022), vec3(0.105, 0.090, 0.066), smoothstep(0.3, 0.75, fine * 0.6 + mottle * 0.4)), (1.0 - melting) * 0.9);
+#endif
 		// the stone grows in layers, a little different every year
 		float lay_ = wp.y * 9.0 + (mottle - 0.5) * 1.6 + n2 * 2.0;
 		float band = texture(noise_t, vec2(lay_ * 0.031, 0.37)).r * 0.6 + texture(noise_t, vec2(lay_ * 0.11, 0.81)).r * 0.4;
@@ -250,14 +259,35 @@ void fragment() {
 		pale = mix(pale, vec3(0.80, 0.77, 0.70), smoothstep(0.5, 0.95, flows) * 0.7);
 		float under = smoothstep(0.0, -0.10, up) * step(away_, 0.02);
 		pale = mix(pale, mix(vec3(0.62, 0.60, 0.52), vec3(0.80, 0.80, 0.74), fine), under);
+#ifdef GROVE
+		// salt: white where it is dry, blue-green where the water still reaches, with a line for every time it stood higher
+		float grit_ = texture(noise_t, p * 11.0).r, soft_ = texture(noise_t, TURN * p * 0.67 + 0.2).r;
+		vec3 salt = mix(vec3(0.66, 0.685, 0.665), vec3(0.87, 0.885, 0.87), clamp(soft_ * 0.8 + (grit_ - 0.5) * 0.5 + (fine - 0.5) * 0.25, 0.0, 1.0));
+		float rows = away_ + (soft_ - 0.5) * 0.30 + (n2 - 0.5) * 0.10;
+		float line_ = smoothstep(0.34, 0.5, abs(fract(rows / 0.30) - 0.5));
+		vec3 copper = mix(vec3(0.20, 0.57, 0.59), vec3(0.42, 0.74, 0.72), clamp(soft_ * 0.7 + grit_ * 0.3, 0.0, 1.0));
+		salt = mix(salt, copper, clamp(smoothstep(0.62, -0.02, rows) * 0.88 + line_ * smoothstep(1.5, 0.3, rows) * 0.34, 0.0, 0.92));
+		salt = mix(salt, vec3(0.50, 0.40, 0.26), smoothstep(0.60, 0.74, n2 * 0.6 + mottle * 0.4) * smoothstep(0.5, 1.2, rows) * 0.45); // rust from the mine
+		flows = 0.0;
+		fine = mix(fine, 0.5, 0.45);
+		under = smoothstep(0.0, -0.10, up) * step(away_, 0.02);
+		pale = mix(salt, mix(vec3(0.62, 0.76, 0.74), vec3(0.84, 0.89, 0.86), soft_), under);
+#endif
 		float is_stone = smoothstep(0.38, 0.56, UV2.x + (mottle - 0.5) * 0.35 + (fine - 0.5) * 0.12) * (1.0 - melting);
 		base = mix(base, pale, is_stone);
 		soaked = is_stone * max(max(flows, under), smoothstep(0.30, 0.02, away_ + (mottle - 0.5) * 0.25) * 0.8);
+#ifdef GROVE
+		soaked *= 0.35 * (1.0 - under); // or the sun glitters on the bottom
+#endif
 		base *= mix(1.0, 0.80, soaked * (1.0 - under) * (1.0 - flows));
 		// small ripples of stone, and no leaves or earth in its bumps
 		vec2 grain = (texture(noise_t, p * 0.9).gb * 0.005 + texture(noise_t, p * 2.3 + 0.3).gb * 0.0025) * smoothstep(0.35, 0.85, w.y);
 		bump = mix(bump, vec3(-grain.x, 0.0, -grain.y), is_stone);
 	}
+#endif
+#ifdef GROVE
+	// the snow soaks it up at its edge
+	sc = mix(sc, sc * vec3(0.42, 0.80, 0.90), smoothstep(0.75, 0.15, melting + (n3 - 0.5) * 0.3 + (COLOR.g - 0.72) * 1.2) * 0.75);
 #endif
 	ALBEDO = mix(base, sc * vec3(0.93, 0.96, 1.0), snow) * COLOR.r;
 	ROUGHNESS = mix(mix(0.9, 0.62, snow), 0.20, max(film * 0.55, pooled));

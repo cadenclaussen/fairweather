@@ -47,6 +47,7 @@ vec4 growth(vec2 p, float h, vec3 lie) {
 	worn *= 1.0 - dug(p, n2);
 	worn *= 1.0 - white * (1.0 - smoothstep(13.0, 17.0, length(p - vec2(-794.0, -302.0)))); // the frozen waterfall
 	worn *= 1.0 - white * max(max(1.0 - smoothstep(7.4, 9.0, length(p - vec2(-672.6, -386.8))), 1.0 - smoothstep(3.0, 4.2, length(p - vec2(-667.6, -380.4)))), max(1.0 - smoothstep(10.2, 11.8, length(p - vec2(-682.0, -387.0))), 1.0 - smoothstep(7.6, 9.0, length(p - vec2(-692.0, -388.0))))); // the hot spring
+	worn *= 1.0 - white * (1.0 - smoothstep(19.0, 32.0, length(p - vec2(-599.0, -608.0)))); // nothing grows in the dead grove
 	worn *= 1.0 - bed.w * step(abs(on_bed.x), 1.02) * step(abs(on_bed.y), 0.52);
 	float n3 = textureLod(noise_t, p * 0.045 + 0.7, 0.0).r;
 	float low = mix(1.0, 0.34, leaf) * smoothstep(0.28, 0.55, n3) + 0.08;

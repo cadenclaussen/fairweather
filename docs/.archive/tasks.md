@@ -463,3 +463,31 @@ Moved from `docs/task.md`.
 - **The wading**: `scripts/wade.gd`, `wade_body.gd`, `shaders/wet_cloth.gdshader`, rings in `shaders/spring.gdshader`, `scripts/wade_shots.gd`. Claude's own choices, not yet seen by the user: holding C sinks him in up to his neck, wet clothes dry by themselves in 7 minutes, he is fully warm within about 15 seconds, and he cannot freeze to death on the open day yet because it has no story. `cold.wet` is saved with the story; the open day saves nothing yet
 
 - **The side steps**: sideways his feet took walking steps, so his legs went through each other. `_aside()` and `_beside()` in `wade.gd` make real side steps, he is a little slower sideways in the water and within 2 m of it (`aside` in `player.gd`), and a foot rises in time for a step in the ground. `wade_check.gd -- walk` measures it in eight cases
+
+### 86. Taking the bear's fur, animated
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "make sure you make the animations for bearsin as well" (user, 2026-12-26), read by Claude as "bearskin". Until now the screen goes dark for three seconds while he takes it (`_take_fur()` in `wildlife.gd`). Confirmed: "go ahead and build that scene, make it good, and make the knife in the cabin one-tap just for testing purposes so i dont actually have to kill the bear every time" (user, 2026-12-26)
+- **Acceptance Criteria**:
+  - [x] For testing only: with the knife from the cabin one cut kills the bear, and there is a bear to try it on where the cabin is. Must come out again before the game is finished
+  - [x] He is seen taking the fur, with his own hands and the knife, with nothing clipping, floating or stiff
+  - [x] As grave as the hare: not gory, not peaceful (`docs/story.md`)
+  - [x] It works at all three dens and wherever else the bear can die, on any slope
+  - [x] He puts it on, and it is on his sleeves afterwards
+  - [x] The wild and bear checks pass
+  - [x] The user says yes ("yeah, just one thing, the bear has no collisions with the cabin", which is 87)
+- **Solution**: `scripts/skinning.gd`, with the hide as cloth worked out by `tools/bearskin/make.py`. About half a minute, E three times: cut, pull, put on; most of the work passes in the dark. If he cannot kneel where the bear died, the screen goes dark and he has dragged it to a better place. The testing bear is near the cabin on the open day (`new_bear()` in `open_day.gd`) and is there again after each jump to the cabin. Checked with `skin_check.gd` (`flat`, `left`, `spots`), the wild, bear and story checks, and films from his eyes of both sides. The sounds are not judged yet: Claude cannot hear
+  - The user: "i think it's pretty good, just do a quick pass because the hands at the beginning look really funky" (2026-12-26). The fur now lies flat under his hands (`_press_fur()`), instead of standing up through them; the resting hand is seen whole; the knife is held steeper, so its blade shows; and the hands that take hold lie with their backs up instead of pointing straight away from his eyes
+
+### 87. Animals do not go through things
+- **Status**: COMPLETED
+- **Type**: Bug
+- **Requested**: "the bear has no collisions with the cabin, whcih means that I assume that no animals have any collsiions with the world, so fix that, but you don't have to get my approval, so after you fix that, commit and push" (user, 2026-12-27)
+- **Acceptance Criteria**:
+  - [x] No part of the bear, the wolves, the ground animals or a flying bird goes into the cabin, the tower, the wreck, rocks or logs
+  - [x] They walk round what stands in the way, and are not caught on it
+  - [x] The bear does not charge or strike through a wall, and does not lie in one when it dies
+  - [x] All animal and story checks pass
+- **Solution**: `scripts/solid.gd`. Before, the bear and the wolves looked ahead with one thin ray from their middle, and the others knew only the trunks. Checked with `solid_check.gd`
+
+

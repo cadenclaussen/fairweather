@@ -271,3 +271,20 @@ takes('bite', 2, bite)
 def shot(i): x = band(rec('Gunshots 8')[n(.13):n(.50)], 40, 5000); y = valley(x, 40, 2600, .40, 4.); put(y, valley(x, 60, 900, .5, 2.5), .85, .22); put(y, valley(x, 60, 600, .5, 2.), 1.6, .12); return y
 takes('shot', 1, shot)
 print(len(glob.glob(OUT + '*.ogg')), 'sounds,', sum(os.path.getsize(f) for f in glob.glob(OUT + '*.ogg')) // 1024, 'KB')
+
+# ---------- the sample bottle (scripts/sample.gd): bubbles ring as they rise, higher the less air is left in the bottle
+def bubble(hz, t):
+    k = n(t); u = np.arange(k) / R; return np.sin(2 * np.pi * np.cumsum(hz * (1 + .35 * u / t)) / R) * np.exp(-u / t * 4.5) * np.minimum(1, u * 900)
+def bottle_fill(i):
+    x = np.zeros(n(3.2)); y = band(cut(BATH, 25.05, 1.5, .5), 250, 5200); put(x, y / np.abs(y).max() * env(len(y) / R, .1, .9, 1.5), 0, .16); at = .02
+    while at < 2.55:
+        f = at / 2.55; hz = 330 + 420 * f + rng.uniform(-40, 60)
+        put(x, bubble(hz, rng.uniform(.05, .09)), at, rng.uniform(.5, 1.) * (1 - .45 * f)); put(x, bubble(hz * rng.uniform(1.9, 2.6), .03), at + rng.uniform(.01, .04), .22)
+        s = band(cut(BATH, 42.3 + rng.uniform(0, .6), .12, .08), 500, 6000); put(x, s / np.abs(s).max(), at, .14); at += rng.uniform(.10, .19) * (1 - .25 * f)
+    return x
+def bottle_cap(i):
+    x = np.zeros(n(.6)); y = band(pitch(cut('Lace cord rope', [.1, .3, .5][i], .7, .1), 1.25), 1400, 8000); y = y[:n(.45)]; put(x, y / np.abs(y).max() * env(len(y) / R, .08, .15, 1.5), 0, .5)
+    for k in range(9): c = band(pitch(cut('Dipswitch', .17, .05, .03), rng.uniform(1.5, 2.1)), 1500, 9000); put(x, c / np.abs(c).max(), .04 + k * .043 + rng.uniform(-.006, .006), rng.uniform(.12, .30))
+    return x
+def bottle_tap(i): y = band(pitch(cut('Dipswitch', [.17, 2.34, .17][i], .16, .1), [1.0, .9, 1.25][i]), 500, 7000); return y
+takes('bottle_fill', 1, bottle_fill, peak=.6); takes('bottle_cap', 3, bottle_cap, peak=.45); takes('bottle_tap', 3, bottle_tap, peak=.5)

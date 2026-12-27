@@ -13,6 +13,7 @@ var world: Node3D
 var ines: Node3D
 var breaths := [Breath.new(), Breath.new()]
 var next_look := 5.0 # when Tomas looks at her, or stops
+var talk: Node3D # she gives him the bottle, and takes it back (handover.gd)
 var seen := false # Wren has come: she looks up at him once, whatever she was looking at
 
 func _init(w: Node3D) -> void:
@@ -29,6 +30,9 @@ func _ready() -> void:
 	ines.rotation.y = lerp_angle(atan2(to_fire.x, to_fire.y), atan2(to_him.x, to_him.y), TO_HIM / absf(to_fire.angle_to(to_him)))
 	ines.sees = _sights
 	add_child(ines)
+	talk = preload("res://scripts/handover.gd").new(world, ines)
+	talk.transform = ines.transform
+	add_child(talk)
 	_log()
 	_trodden()
 	world.tomas.reach = 1.30 # she sits well to his side
@@ -102,7 +106,7 @@ func _sights() -> Array:
 
 func _process(dt: float) -> void:
 	var far: bool = world.player.play and world.player.global_position.distance_to(ines.global_position) > 60.0
-	ines.set_process(not far) # nobody sees her move from there
+	ines.set_process(not far and not talk.state) # nobody sees her move from there
 	if far:
 		return
 	if _near() != seen:
