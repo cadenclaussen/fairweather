@@ -180,7 +180,7 @@ func _night() -> void:
 		_tick(30)
 		_expect(b.state == b.SLEEP and b.open() and b._gap() < 2.4, "asleep it is open to a deep cut (%.1f m)" % b._gap())
 		if kills:
-			b.wound = b.TOUGH - 1.0
+			b.wound = b.tough - 1.0
 		b.cut_by(2.0, true)
 		if not kills:
 			var out := 0

@@ -776,3 +776,33 @@
   - The note first slid under Viktor's hand to the far side, Wren's fingers went into the trouser leg under it, and his arm went through his own knee. Pictures from afar did not show it, the check did.
   - The user played it (2026-12-28): his arm went through his leg, and his left arm came over in a strange way. He reached across himself with the far hand, and the check only looked at the left arm. The whole movement was planned again: the near hand takes the note by its side, palm up, brings it round, and the left one takes it over in front of him. The check now measures both arms against both legs, his sleeve against Viktor, and how far each wrist bends (before: up to about 90 degrees).
 - **Solution**: `scripts/crewman.gd` (place, path, bench, snow), `scripts/bench.gd` (the scene), `scripts/note.gd` (the page), `_letter()` in `scripts/handover.gd` with a paper grip for both of Ines's hands in `scripts/ines_sit.gd`, and `tools/viktor/`. `scripts/crewman_check.gd` plays all of it (bench, furs, ways, fire), and the older checks of the fire, the graves, the bottle, the buildings and Days 1 and 2 still pass.
+
+### 93. The old bear
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "begin on the old bear, just do everything, so I can check in after it's done" (user, 2026-12-28). The hardest fight in the game: bigger, scarred, grey in the muzzle, with one or two attacks of his own, and fair warnings. His fur is the fourth: any order, and all four together mean no cold at all, even when wet (`docs/exploring.md`, 16)
+- **Acceptance Criteria**:
+  - [x] He looks old and bigger close up: grey, scarred, one blind eye, a torn ear. No picture of him looks like the other bears made larger
+  - [x] Where he lives looks like it, and warns before he does: clawed trunk, bones, his prints in the snow, his bed
+  - [x] Two attacks of his own, each with a clear sign and an answer. A player who watches him wins, one who only clicks loses
+  - [x] He walks only where a bear could, and through nothing
+  - [x] His fur comes off in the same scene, without jumps, clipping hands or a hide that does not fit him
+  - [x] Four furs, in any order, stop the cold altogether, also in wet clothes
+  - [x] Losing to him leads back to the last place he found (decided 2026-12-26)
+  - [x] It has sound and a check script, and the older checks still pass
+  - [x] The user has played it (2026-12-28: "it's actually quite a good fight", with the snow attack a bit more often, which is done)
+- **Solution**: `scripts/old_bear.gd` (his mind and his two attacks), `scripts/old_lair.gd` (his place), a body, coat and voice of his own, prints in the snow, and the fur scene made to fit his size. Four furs let no cold through, and losing leads back to the last place found. New checks: `old_bear_check.gd` (`moves`, `place`) and `bear_check.gd` with `old`. These pass, and so do the older checks of the bears, furs, animals, collisions, cold, snow, buildings, sound, map, knife, grove, graves, crewman and fire. The size, the blind eye, the attacks and the numbers are Claude's choices.
+
+### 94. The three signal fires
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "do all of the signal fires and everything about them before asking me to test again" (user, 2026-12-28). Three fires on high ground on three mountains. The risk is that the company sees them, Ines says the pass is still closed, and if all three burn another aircraft is heard in the ending (`docs/exploring.md`, 15)
+- **Acceptance Criteria**:
+  - [ ] Each stands where such a fire would, on ground that carries it, and looks like someone built it
+  - [ ] He lights each one in a full scene, without clipping hands, floating things or jumps
+  - [ ] They burn well: real flames, smoke that is seen from far off, light in the dark, warmth and sound
+  - [ ] What the company sees has a cost that he can understand and answer
+  - [ ] Ines says what she thinks of them, and that the pass is still closed
+  - [ ] How many burn is kept for the ending
+  - [ ] It has a check script, and the older checks still pass
+  - [ ] The user has played it

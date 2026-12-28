@@ -152,10 +152,22 @@ It can kill him, is hard, and can be killed (user, 2026-12-25). When it warns an
 
 - **Tough:** fourteen ordinary cuts. A deep one, while it is open, counts as two. Only a deep cut stops it.
 - **Its fur** (user, 2026-12-25): if he kills it he gets warm fur, and loses heat half as fast. As built: he takes it with E from the dead bear, in a scene of about half a minute (user, 2026-12-26: "go ahead and build that scene"). He kneels, cuts the hide along the belly, pulls it back, and swings it over his shoulders, with E for each of the three. Most of the work passes in the dark. If the bear lies in its den, on a steep place or against a tree, the screen goes dark first and he has dragged it to where he can kneel. It halves every loss of warmth: the air, wet clothes and the wind at the edge of the valley. It does not help Tomas. It is seen on his sleeves.
-- **More furs** (user, 2026-12-25: each fur he picks up makes the cold weaker). There are three bears. With one he loses heat at 1/2 the speed, with two at 1/3, with three at 1/4 (the last two are Claude's numbers).
+- **More furs** (user, 2026-12-25: each fur he picks up makes the cold weaker). There are three bears. With one he loses heat at 1/2 the speed, with two at 1/3, with three at 1/4, and with the old bear's as the fourth none at all (the last two are Claude's numbers).
 - **The knife:** he can draw it near the bear from the morning of Day 2, before the hare is caught.
 - **Saving:** the game is not saved while it is angry. A dead bear stays dead.
 - In the checks a careful player wins 8 times of 8 in about 20 seconds, but hurt, and one who only hacks away wins 0 of 8. The user has not tried it yet.
+
+## The old bear
+
+The hardest fight in the game (user, 2026-12-26). The numbers and his two attacks are Claude's (2026-12-28) and are in `old_bear.gd`.
+
+- **He is bigger:** 1.21 m at the shoulder, and he takes 24 points of wounds. His left eye is blind.
+- **Throwing snow:** he scrapes the snow twice, reaches far back and sweeps it into Wren's face. Wren sees nothing for a moment, and he comes at once. Answer: look away, roll or step aside. Then he stands open. He does it a bit more often than at first, about four times in a fight with Wren's own knife (user, 2026-12-28: "a bit more, not too much though").
+- **Wheeling round:** once he has lost a third of his strength, he backs off to take a run. If the charge misses, he slides round in the snow and charges a second time. Answer: do not run up to him after the first roll. After the second he is out of breath, and open for two seconds.
+- **The blind side:** on his left he notices less, turns more slowly and needs about a second longer to strike.
+- **Asleep:** crouched, Wren can come close enough for one deep cut. Walking or running wakes him.
+- **How hard:** in the check, a player who watches him wins at least 5 of 8 fights with either knife, in about 40 s with his own and 20 s with the trapper's. One who only clicks loses every time.
+- **His fur** is taken in the same scene as the others. With four furs Wren loses no heat at all, wet or not, and warms up by himself in about three minutes.
 
 ## Tomas
 

@@ -2,6 +2,7 @@ extends SceneTree
 ## Checks the bear in the practice scene, without a window. Four runs, side by side:
 ##   for k in warn idle hack fight; do Godot --headless --path godot --fixed-fps 60 -s scripts/bear_check.gd -- $k & done; wait
 ## warn: it warns, bluffs, and lets him go. idle: he does nothing. hack: he only clicks. fight: he watches it and answers what it does.
+## With "old" after it, it is the old bear, and "better" gives him the trapper's knife (old_bear_check.gd has the rest of the old bear).
 const Bear := preload("res://scripts/bear.gd")
 var failures := 0
 var w: Node3D
@@ -64,7 +65,11 @@ func _run() -> void:
 	k = w.knife
 	for f in get_nodes_in_group("foes"):
 		f.free()
-	var how: String = OS.get_cmdline_user_args()[0]
+	var args := OS.get_cmdline_user_args()
+	var how: String = args[0]
+	w.older = args.has("old")
+	if args.has("better"):
+		k.take_better()
 	await call("_" + how)
 	print(how, ", failures: ", failures)
 	quit(failures)
@@ -159,6 +164,8 @@ func _fight() -> void:
 			if b.state != before:
 				before = b.state
 				late = randf_range(0.18, 0.34)
+				if b.state == b.CHARGE and w.older: # he saw it coming
+					late = 0.08
 			var gap: float = b._gap()
 			var back := false
 			var on := false
@@ -168,11 +175,19 @@ func _fight() -> void:
 						back = gap < 2.3
 					b.REAR:
 						back = gap < 3.4
-						if b.t > 0.8 and gap < 2.2:
+						if b.t > b.tells.slam - 0.15 and gap < 2.2 * b.big + 0.1:
 							_key(KEY_S, true)
 							w.player._roll()
 					b.TELL:
 						back = false
+					b.BACK:
+						on = gap > 1.9
+						if gap < 2.35:
+							k.cut()
+					b.THROW: # out of the way of the snow
+						if b.t > b.tells.throw and gap < 4.6 and w.player.rolling <= 0.0:
+							w.player._roll()
+							w.player.roll_dir = w.player.global_basis.x
 					b.CHARGE:
 						if b._to_him().length() < 5.0:
 							w.player._roll()
@@ -191,7 +206,7 @@ func _fight() -> void:
 			await process_frame
 			i += 1
 		won += 1 if b.state == b.DEAD else 0
-		hurt.append([snappedf(harm, 0.01), snappedf(b.wound, 0.1), roundi(i / 60.0), got])
+		hurt.append([snappedf(harm, 0.01), snappedf(b.wound, 0.1), roundi(i / 60.0), got] + ([b.threw, b.wheels] if w.older else []))
 		_still()
 	print("      watching it [harm, its wound, seconds, what hit him]: ", hurt)
 	_expect(won >= 5, "a player who watches it wins (%d of 8)" % won)

@@ -23,6 +23,8 @@ var left := false
 var gone := 0.0
 var was := Vector2.INF
 var rough := FastNoiseLite.new()
+var drawn := {} # square: its picture so far and how many prints are in it, so that a new print costs no more in a trodden place
+const KEPT := 40 # squares
 
 func _init(world: Node3D) -> void:
 	w = world
@@ -68,7 +70,16 @@ func _process(_dt: float) -> void:
 func step(at: Vector2, angle: float, deep: float) -> void:
 	if w.height(at.x, at.y) < 0.15 or at.distance_to(w.FIRE) < 2.4 or w._slope(at.x, at.y) > 0.95:
 		return
-	var mark := [at.x, at.y, angle + randf_range(-0.09, 0.09), deep * randf_range(0.88, 1.0)]
+	_leave([at.x, at.y, angle + randf_range(-0.09, 0.09), deep * randf_range(0.88, 1.0)])
+
+## A bear's paw: `big` is its size as in bear.gd. The hind one is as long as a boot
+func paw(at: Vector2, angle: float, big: float, hind: bool) -> void:
+	if w.height(at.x, at.y) < 0.15 or at.distance_to(w.FIRE) < 2.4 or w._slope(at.x, at.y) > 0.95:
+		return
+	_leave([at.x, at.y, angle + randf_range(-0.08, 0.08), randf_range(0.92, 1.0), big, hind])
+
+func _leave(mark: Array) -> void:
+	var at := Vector2(mark[0], mark[1])
 	# a print on the edge belongs to both squares
 	for q in _squares(at):
 		if not prints.has(q):
@@ -116,10 +127,23 @@ func _drawn(q: Vector2i) -> Image:
 	if not prints.has(q):
 		return blank
 	var data := PackedByteArray()
-	data.resize(PIXELS * PIXELS)
-	data.fill(128)
-	for p: Array in prints[q]:
-		_press(data, q, p)
+	var had := 0
+	if drawn.has(q) and drawn[q][1] <= prints[q].size():
+		data = drawn[q][0]
+		had = drawn[q][1]
+		drawn.erase(q) # it goes to the end of the row again
+	else:
+		data.resize(PIXELS * PIXELS)
+		data.fill(128)
+	for i in range(had, prints[q].size()):
+		var p: Array = prints[q][i]
+		if p.size() > 4:
+			_press_paw(data, q, p)
+		else:
+			_press(data, q, p)
+	drawn[q] = [data, prints[q].size()]
+	if drawn.size() > KEPT:
+		drawn.erase(drawn.keys()[0])
 	var i := Image.create_from_data(PIXELS, PIXELS, false, Image.FORMAT_R8, data)
 	i.generate_mipmaps()
 	return i
@@ -148,12 +172,41 @@ func _press(data: PackedByteArray, q: Vector2i, p: Array) -> void:
 			elif data[k] >= 128:
 				data[k] = maxi(data[k], int(128.0 + 90.0 * up))
 
+## A pad, five toes and the claws ahead of them
+func _press_paw(data: PackedByteArray, q: Vector2i, p: Array) -> void:
+	var scale := (PIXELS - 4.0) / SQUARE
+	var mid := (Vector2(p[0], p[1]) - Vector2(q) * SQUARE) * scale + Vector2(2, 2)
+	var way := Vector2.from_angle(p[2])
+	var big: float = p[4]
+	var reach := int((0.17 if p[5] else 0.14) * big * scale) + 1
+	for y in range(maxi(0, int(mid.y) - reach), mini(PIXELS, int(mid.y) + reach + 1)):
+		for x in range(maxi(0, int(mid.x) - reach), mini(PIXELS, int(mid.x) + reach + 1)):
+			var d := (Vector2(x + 0.5, y + 0.5) - mid) / scale / big
+			var a := Vector2(d.dot(way), d.dot(Vector2(-way.y, way.x)))
+			var edge := INF
+			if p[5]: # the sole of a hind paw narrows to the heel
+				edge = Vector2((a.x + 0.02) / 0.095, a.y / lerpf(0.030, 0.056, smoothstep(-0.10, 0.05, a.x))).length()
+			else:
+				edge = Vector2((a.x + 0.005) / 0.042, a.y / 0.060).length()
+			var toe := clampf(roundf(a.y / 0.025), -2.0, 2.0)
+			var row := (0.090 if p[5] else 0.064) - absf(toe) * 0.006
+			edge = minf(edge, Vector2((a.x - row) / 0.020, (a.y - toe * 0.025) / 0.014).length())
+			edge = minf(edge, Vector2((a.x - row - 0.036) / 0.016, (a.y - toe * 0.027) / 0.007).length())
+			var down: float = p[3] * (1.0 - smoothstep(0.75, 1.25, edge))
+			var up: float = 0.30 * smoothstep(1.0, 1.3, edge) * (1.0 - smoothstep(1.3, 1.8, edge))
+			var k := y * PIXELS + x
+			if down > 0.02:
+				data[k] = mini(data[k], int(128.0 - 118.0 * down))
+			elif data[k] >= 128:
+				data[k] = maxi(data[k], int(128.0 + 90.0 * up))
+
 ## For the saved game
 func keep() -> Dictionary:
 	return prints
 
 func restore(old: Dictionary) -> void:
 	prints = old
+	drawn.clear()
 	for q: Vector2i in layers.values():
 		if prints.has(q) and not waiting.has(q):
 			waiting.append(q)

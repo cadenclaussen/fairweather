@@ -5,6 +5,7 @@ extends Node
 
 # how low the sun is (evening.now), and how many seconds it takes from warm to frozen
 const AIR := [[0.25, INF], [0.40, 900.0], [0.56, 420.0], [0.72, 330.0], [1.0, 270.0]]
+const OWN_HEAT := 180.0 # seconds from frozen to warm by himself, with four furs on
 const THAW := 20.0 # seconds from frozen to warm, close to a full fire
 const CLOSE := 3.5 # metres from the fire: all of its warmth, and none of it
 const AWAY := 7.0
@@ -36,7 +37,7 @@ var touched := 0.0 # how hot the flames were that he was last in
 var burnt := false # the fire hurt him last, not the cold
 var paused := false # during cutscenes
 var ease := 1.0 # less while he runs for his life (race.gd)
-var coat := 1.0 # the share of the cold that gets through to him: a half, a third or a quarter with one, two or three bear furs (wildlife.gd)
+var coat := 1.0 # the share of the cold that gets through to him (`through()`)
 var gale := 0.0 # the share of his warmth that the wind under the ridge takes each second (border.gd)
 var wet := 0.0 # 1 when he has just climbed out of the lake. It only dries by a fire.
 var bath := 0.0 # how much of him is in the hot spring (wade.gd): it warms him like a fire, but does not dry him
@@ -95,6 +96,10 @@ func in_fire() -> float:
 	var to: Vector3 = world.player.global_position - world.fire.global_position
 	return world.fire.heat if Vector2(to.x, to.z).length() < IN_FIRE and world.fire.heat > 0.12 else 0.0
 
+## With so many bear furs a half, a third and a quarter of the cold gets through to him, and with four none at all, wet or not (the user, 2026-12-26)
+static func through(furs: int) -> float:
+	return 0.0 if furs >= 4 else 1.0 / (1.0 + furs)
+
 func _process(dt: float) -> void:
 	clock += dt
 	var flames := in_fire()
@@ -114,6 +119,8 @@ func _process(dt: float) -> void:
 		var near := by_fire()
 		wet = maxf(0.0, wet - near * dt / DRY - (dt / airs if airs > 0.0 and bath <= 0.0 else 0.0))
 		near = maxf(near, bath)
+		if coat <= 0.0: # then his own heat is enough to warm him, slowly
+			near = maxf(near, THAW / OWN_HEAT)
 		warmth = clampf(warmth + dt * (near / THAW - (chill() * ease * (STARVED if hungry else 1.0) + wet / WET + gale) * coat * (1.0 - near)), 0.0, 1.0)
 		if warmth <= 0.0:
 			health = maxf(0.0, health - dt / DYING)

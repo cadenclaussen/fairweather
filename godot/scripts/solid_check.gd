@@ -61,7 +61,7 @@ func _bear(p: CharacterBody3D, cabin: Node3D) -> void:
 		for i in 60 * 14:
 			w.cold.health = 1.0
 			b._process(1.0 / 60.0)
-			worst = maxf(worst, _deep(b, Bear.POSTS))
+			worst = maxf(worst, _deep(b, b.posts))
 			least = minf(least, b._to_him().length())
 		came += 1 if least < 2.6 else 0
 		if least >= 2.6:
@@ -70,14 +70,14 @@ func _bear(p: CharacterBody3D, cabin: Node3D) -> void:
 		# and dies against the wall
 		var wall := cabin.global_position + Vector3(sin(a), 0, cos(a)) * 9.0
 		var to := (cabin.global_position - wall) * Vector3(1, 0, 1)
-		b.global_position = Solid.stop(w, wall, wall + to, atan2(-to.x, -to.z) + 0.7, Bear.POSTS)
+		b.global_position = Solid.stop(w, wall, wall + to, atan2(-to.x, -to.z) + 0.7, b.posts)
 		b.rotation.y = atan2(-to.x, -to.z) + 0.7
-		b.wound = b.TOUGH - 0.5
+		b.wound = b.tough - 0.5
 		b.cut_by(2.0, true)
 		for i in 120:
 			b._process(1.0 / 60.0)
 		if n % 2 == 0:
-			_expect(b.state == b.DEAD and _deep(b, Bear.LYING) < 0.12, "dead beside the wall it does not lie in it (%.2f m)" % _deep(b, Bear.LYING))
+			_expect(b.state == b.DEAD and _deep(b, b.lying) < 0.12, "dead beside the wall it does not lie in it (%.2f m)" % _deep(b, b.lying))
 		b.free()
 		await process_frame
 	_expect(worst < 0.06, "no part of the bear goes into the cabin (%.3f m at most)" % worst)

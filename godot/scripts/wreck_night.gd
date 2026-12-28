@@ -119,6 +119,7 @@ func _ready() -> void:
 		add_child(built)
 		tracks = preload("res://scripts/tracks.gd").new(self)
 		add_child(tracks)
+		built.haunt.trail()
 	evening.after_dark = _cave_light()
 	evening.grounds = [ground_mat, forest.mat] as Array[ShaderMaterial]
 	evening.frosted.append(ground_mat)
@@ -480,7 +481,7 @@ func _clear(x: float, z: float) -> bool:
 ## Trees in it are left out one by one, after all the random numbers are drawn, so the rest of the forest does not move.
 func _torn(p: Vector3, tall: float) -> bool:
 	if white: # nor where something stands on the open day
-		for q: Vector3 in Places.CLEAR + Places.Graves.CLEAR + Places.Crewman.CLEAR + spring.CLEAR + grove.CLEAR:
+		for q: Vector3 in Places.CLEAR + Places.Graves.CLEAR + Places.Crewman.CLEAR + Places.OldLair.CLEAR + spring.CLEAR + grove.CLEAR:
 			if Vector2(p.x - q.x, p.z - q.y).length() < q.z:
 				return true
 		if Places.Crewman.path(p.x, p.z).x < 3.4:

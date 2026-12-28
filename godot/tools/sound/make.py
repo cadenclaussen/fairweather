@@ -298,3 +298,11 @@ def snow_drop(i): # lumps that land one after another, dull and soft
     for k in range(6 + i): g = band(pitch(cut(SNOW, rng.uniform(2, 17), rng.uniform(.03, .07), .03), rng.uniform(.7, 1.1)), 160, 2300); put(y, g / (np.abs(g).max() + 1e-9), rng.uniform(0, .5) ** 1.3, rng.uniform(.2, 1))
     return y
 takes('snow_wipe', 4, snow_wipe, peak=.55); takes('snow_drop', 4, snow_drop, peak=.5)
+# ---------- the old bear (scripts/old_bear.gd): a paw tears through the snow, and it comes down some way off
+def snow_throw(i):
+    y = np.zeros(n(1.25)); a = [3.1, 9.2, 13.8][i]
+    x = band(pitch(even(rec(SNOW)[n(a):n(a + 1.2)], .9), [.80, .74, .86][i]), 110, 4200)[:n(.42)]; u = np.linspace(0, 1, len(x)); put(y, x / np.abs(x).max() * np.sin(np.pi * u ** .55) ** 1.2, 0, 1.)
+    w = band(noise(.5, .30), 260, 2600, .5); u = np.linspace(0, 1, len(w)); put(y, w / np.abs(w).max() * np.sin(np.pi * u ** .6) ** 2, .06, .55)
+    for k in range(16): g = band(pitch(cut(SNOW, rng.uniform(2, 17), rng.uniform(.03, .06), .03), rng.uniform(.8, 1.3)), 200, 3200); put(y, g / (np.abs(g).max() + 1e-9), .38 + rng.uniform(0, 1) ** 1.6 * .6, rng.uniform(.08, .32))
+    return y
+takes('snow_throw', 3, snow_throw, peak=.7)

@@ -14,6 +14,11 @@ def bear_body():
     return b.body()
 
 
+def old_bear_body():
+    import bear as b
+    return b.body(True)
+
+
 def ss(a, b, x):
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -73,6 +78,25 @@ def bear(c):
     c.on(blaze, (.34, .29, .22), .45, 0)  # one in four has a pale mark on its chest
     eye_ring(c, (4.75, 44.35, 40.0), .9, (.012, .0095, .008))
     c.on(ss(47.0, 47.8, c.z) * ss(39.9, 40.4, c.y), (.0060, .0055, .0055), 0, 0, 1)
+
+
+def old_bear(c):
+    """Grey in the muzzle, round the eyes and on the chin. The grey hairs in his coat and his scars are in the shader (`old`)"""
+    bear(c)
+    grey, pale = (.066, .059, .054), (.150, .137, .124)
+    face = ss(29, 36, c.z) * ss(35, 38, c.y)
+    c.on(face * .5, (.016, .0145, .0140))
+    c.on(ss(26, 33, c.z) * ss(43, 37, c.y) * ss(30, 33, c.y) * .45, grey, .46)  # the jowls
+    m = ss(38.0, 42.5, c.z - np.abs(c.y - 41) * .22)
+    c.on(m, grey, .085, .05)
+    c.on(m * ss(41.4, 39.4, c.y), pale, .10)
+    c.on(m * ss(.45, .95, c.up) * .75, (.030, .023, .019))
+    for x in (4.75,):
+        d = np.sqrt((c.x - x) ** 2 + (c.y - 44.6) ** 2 + (c.z - 39.6) ** 2)
+        c.on(ss(3.6, 2.0, d) * .45, grey)
+    c.on(ss(49.5, 51, c.y) * ss(35, 33, c.z) * .7, (.020, .018, .017), .24)
+    eye_ring(c, (4.75, 44.35, 40.0), .9, (.012, .0095, .008))
+    c.on(ss(47.0, 47.8, c.z) * ss(39.9, 40.4, c.y), (.012, .0095, .0095), 0, 0, 1)
 
 
 def squirrel(c):
@@ -310,6 +334,8 @@ A = {
         front=[(9, 44, 7), (9, 32, 3), (7.5, 17, 1.5), (7, 2, 4.5)], back=[(9, 46, -33), (9, 33, -30), (7.5, 22, -42), (7.5, 2, -37)],
         tail=[(53, -46), (46, -50)], ear=[(7, 68, 26), (13, 72, 25)], eye=(5.6, 61.8, 34.5, .95, BROWN), legs=(4.4, 3)),
 }
+A["old_bear"] = dict(A["bear"], shape=old_bear_body, coat=old_bear, fur=.078, fine=330, blind=1, claw=(.012, .010, .008))
+A["old_bear"]["mouth"] = dict(A["bear"]["mouth"], broken=-1)
 A["cow"] = dict(A["doe"], scale=.0225, fur=.050, fine=300, coat=lambda c: elk(c, True))
 
 
@@ -486,6 +512,8 @@ def mouth(a, v, f, j, w, names, b):
     for k in (1, -1):
         for bone, up, z, long, r in ((head, -1, tip - 2.6, 2.3, .52), (jw, 1, tip - 1.9, 2.0, .47)):  # the long ones
             x, y, long = lip(z) * .74 * m.get("fangs", 1) * k, line(z) - up * .3, long * m.get("fangs", 1)
+            if m.get("broken") == k and bone == head:  # and one of them is only a stump
+                long *= .40
             b.solid(*horn([[x, y, z], [x * 1.04, y + up * long * .55, z + .25], [x * 1.0, y + up * long, z - .25]], [r, r * .72, .04]), ivory, bone, .25)
         for i in range(3):  # small ones ahead
             for bone, up in ((head, -1), (jw, 1)):
@@ -562,7 +590,8 @@ def make(name, folder):
         out = out_to(v, f, at, (float(k), .0, .0))
         ox = abs(out[0]) if out is not None else x
         e = ball([k * (ox - r * .50), y, z], r, [k * .93, .10, .34])
-        b.solid(e[0], e[1], iris, head, .06, e[2], 1)
+        blind = a.get("blind") == k  # the left one has gone white
+        b.solid(e[0], e[1], (.36, .40, .42) if blind else iris, head, .16 if blind else .06, e[2], 2 if blind else 1)
         if a.get("claws"):
             for which, long in (("front", 4.4), ("back", 2.7)):
                 px, py, pz = a[which][3]

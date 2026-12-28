@@ -27,6 +27,7 @@ Chosen by Claude while building, not discussed. The user has not heard it yet.
 | The wolves | A howl close by, and another from the other side. A yelp when one is cut, a snarl and torn cloth when one bites |
 | The wild animals | Chickadees, geese and a far elk by day, a marmot's whistle, a squirrel's scolding, a chipmunk, the wings of a grouse. The chickadees fall silent when something hunts. Not heard by the user yet |
 | The bear | Huffs, clacking teeth and a slap on the ground as warnings, then growls and roars |
+| The old bear | The same, a good deal deeper. Snores while he sleeps. Snow torn up and thrown |
 | The men | One rifle shot, with the mountains sending it back |
 | The kill | The wind falls still. The knife is drawn, one short soft stroke like leather, and the legs beating the leaves more and more weakly. No drops: they sounded weird (user, 2026-12-25). No squelching, to match the picture: not gory, not peaceful |
 | Menus | Only the paper map unfolding |

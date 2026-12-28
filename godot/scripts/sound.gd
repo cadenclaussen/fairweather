@@ -17,7 +17,7 @@ const TAKES := {
 	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "ice_pick": [5, -9.0, 0.05], "ice_kick": [4, -13.0, 0.06], "climb": [1, -5.0, 0.0], "rope": [5, -11.0, 0.07], "ropes": [2, -13.0, 0.05], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05], "wade": [6, -10.0, 0.07], "splash": [4, -11.0, 0.08], "soak": [1, -9.0, 0.03], "drip": [4, -20.0, 0.12], "bottle_fill": [1, -8.0, 0.02], "bottle_cap": [3, -13.0, 0.05], "bottle_tap": [3, -12.0, 0.06], "snow_wipe": [4, -9.0, 0.06], "snow_drop": [4, -14.0, 0.10],
 	"yelp": [3, -9.0, 0.06], "push": [4, -11.0, 0.06], "bite": [2, -5.0, 0.05], "shot": [1, 0.0, 0.0],
 	# the wild animals (tools/sound/wild.py)
-	"bear_huff": [3, -8.0, 0.06], "bear_growl": [3, -5.0, 0.06], "bear_roar": [3, -1.0, 0.05], "bear_clack": [2, -10.0, 0.05], "chickadee": [3, -20.0, 0.04], "goose": [3, -22.0, 0.04],
+	"bear_huff": [3, -8.0, 0.06], "bear_growl": [3, -5.0, 0.06], "bear_roar": [3, -1.0, 0.05], "bear_clack": [2, -10.0, 0.05], "snow_throw": [3, -5.0, 0.06], "chickadee": [3, -20.0, 0.04], "goose": [3, -22.0, 0.04],
 	"elk": [1, -20.0, 0.03], "marmot": [3, -17.0, 0.03], "squirrel": [3, -19.0, 0.06], "chipmunk": [2, -21.0, 0.05], "grouse": [2, -6.0, 0.06]}
 const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide", "spring", "seep"]
 const STILL := 60.0 # as quiet as nothing, in decibels
@@ -88,7 +88,7 @@ func _place(near: float, far: float) -> AudioStreamPlayer3D:
 	return p
 
 ## Plays one take of a sound: in his ears, or at a place. `louder` is in decibels.
-func play(n: String, at := Vector3.INF, louder := 0.0, in_menu := false) -> void:
+func play(n: String, at := Vector3.INF, louder := 0.0, in_menu := false, pitch := 1.0) -> void:
 	var how: Array = TAKES[n]
 	var i: int = randi() % takes[n].size()
 	if i == last.get(n, -1):
@@ -104,7 +104,7 @@ func play(n: String, at := Vector3.INF, louder := 0.0, in_menu := false) -> void
 		p.position = at
 	p.stream = takes[n][i]
 	p.volume_db = how[1] + louder + randf_range(-1.0, 1.0)
-	p.pitch_scale = 1.0 + randf_range(-how[2], how[2])
+	p.pitch_scale = pitch * (1.0 + randf_range(-how[2], how[2]))
 	(self if at == Vector3.INF else world).add_child(p)
 	if in_menu:
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -257,14 +257,14 @@ func _hare() -> void:
 		play("rustle", h.global_position, -2.0 - 5.0 * h.held)
 	fight = now
 
-## The voice of the bear (scripts/bear.gd)
-func bear(what: String, where: Vector3) -> void:
+## The voice of the bear (scripts/bear.gd). The old one's is deeper: `voice` is below 1
+func bear(what: String, where: Vector3, voice := 1.0) -> void:
 	match what:
 		"slap":
-			play("thud", where, 2.0)
+			play("thud", where, 2.0, false, voice)
 		"snore":
-			play("bear_huff", where, -9.0)
+			play("bear_huff", where, -9.0, false, voice)
 		_:
 			var n := "bear_" + what
 			if TAKES.has(n):
-				play(n, where)
+				play(n, where, 0.0 if voice == 1.0 else 3.0, false, voice)

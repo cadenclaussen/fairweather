@@ -1,8 +1,9 @@
 extends Node3D
-## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower, the rope bridge, the graves and the crewman.
+## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower, the rope bridge, the graves, the crewman, and where the old bear lives.
 
 const Graves := preload("res://scripts/graves.gd")
 const Crewman := preload("res://scripts/crewman.gd")
+const OldLair := preload("res://scripts/old_lair.gd")
 const CABIN := Vector2(856, 268) # on a point of the land's grid, so that the ground round it can be made level
 const CABIN_Y := 76.9 # the top of the snow there
 const TOWER := Vector2(-820, -552)
@@ -12,6 +13,7 @@ var tower: Node3D
 var bridge: Node3D
 var graves: Node3D
 var crewman: Node3D
+var haunt: Node3D
 var world: Node3D
 var had := {} # what he has taken: "pick", "knife", "peaches", "rope"; and the "names" he has read at the graves
 var soft := -1.0 # how soft the sun's shadows were before he came near the cabin
@@ -29,6 +31,8 @@ func _init(w: Node3D) -> void:
 	add_child(graves)
 	crewman = Crewman.new(w)
 	add_child(crewman)
+	haunt = OldLair.new(w)
+	add_child(haunt)
 
 ## What E would use here, or null. Each has ready_for(), words() and use().
 func near(p: CharacterBody3D) -> Node3D:

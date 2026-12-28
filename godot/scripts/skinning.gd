@@ -30,6 +30,7 @@ var fade: Callable # the dark: (how much, seconds)
 var worn: Callable # it is on his shoulders
 var better := false # the trapper's knife
 var side := 1.0
+var size := 1.0 # the old bear is bigger than the one in the films: then all of the scene is, his hands and eyes too, and it looks the same to him
 var flap: MeshInstance3D
 var hide_: MeshInstance3D
 var coat: Array[ShaderMaterial] = [] # every layer of what moves now
@@ -111,7 +112,8 @@ func _place() -> void:
 	var beast: Node3D = bear.beast
 	var is_now: Transform3D = beast.model.global_transform * beast.now[beast.spine[1]]
 	var there := is_now * (k * BELLY * k).affine_inverse()
-	there.basis = there.basis.orthonormalized()
+	size = bear.big / 1.14
+	there.basis = there.basis.orthonormalized().scaled(Vector3.ONE * size)
 	global_transform = there * Transform3D(Basis(Vector3(0, 0, -side), Vector3.UP, Vector3(side, 0, 0)), Vector3(0, 0, shape[0]))
 
 func _soil(p: Vector3) -> float:
@@ -216,7 +218,7 @@ func _pose(h: Node3D) -> Array:
 
 func _coat(whole: bool) -> Array[ShaderMaterial]:
 	var out: Array[ShaderMaterial] = []
-	var from: Array = bear.skin.slice(0, bear.beast.KINDS.bear.shells) # its nearest coat
+	var from: Array = bear.skin.slice(0, bear.beast.KINDS[bear.kind].shells) # its nearest coat
 	for m: ShaderMaterial in from:
 		var c: ShaderMaterial = m.duplicate()
 		c.shader = load("res://shaders/hide.gdshader")
@@ -231,6 +233,7 @@ func _coat(whole: bool) -> Array[ShaderMaterial]:
 		if whole:
 			c.set_shader_parameter("rooted", bear.skin[0].get_shader_parameter("rooted"))
 			c.set_shader_parameter("longest", 0.052)
+			c.set_shader_parameter("scarred", false) # it does not know where on him it was
 			var none := []
 			none.resize(8)
 			none.fill(Vector4.ZERO)
@@ -643,7 +646,7 @@ func _way() -> Curve3D:
 
 func _walk() -> void:
 	var c := _way()
-	var long := c.get_baked_length()
+	var long := c.get_baked_length() * size
 	var seconds := maxf(1.7, 0.6 + long / 1.35)
 	var high: float = man.cam.position.y
 	var yaw0: float = man.rotation.y
@@ -653,7 +656,7 @@ func _walk() -> void:
 	var steps := [0]
 	await _over(seconds, func(t: float) -> void:
 		var s := _soft(t)
-		var g := to_global(c.sample_baked(long * s))
+		var g := to_global(c.sample_baked(long / size * s))
 		ground = lerpf(ground, _soil(g), 0.25)
 		man.global_position = Vector3(g.x, ground, g.z)
 		var to := to_global(Vector3(0, 0.35, 0.35)) - g

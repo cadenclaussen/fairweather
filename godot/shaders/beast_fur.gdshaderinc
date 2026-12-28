@@ -13,8 +13,30 @@ uniform bool rooted = false; // COLOR holds the square root: a black coat needs 
 uniform float skinned = 0.0; // 1 once Wren has taken its fur: only the head and the paws still have hair
 uniform float mouth = 0.0; // blood round it
 uniform vec3 lips = vec3(0.0); // where that is, and how wide
+uniform float old = 0.0; // the old bear (scripts/old_bear.gd): grey hairs, a coat that has matted, and scars
+uniform bool scarred = true;
 #define CUTS 8 // a bear takes more than a wolf
 #include "wounds.gdshaderinc"
+// His scars, seen from the side: from (y, z) to (y, z) in units of tools/animals/bear.py. SIDES is 1 for his left and -1 for his right
+const int SCARS = 10;
+const vec4 SCAR[SCARS] = vec4[](vec4(50.5, 35.6, 37.5, 42.4), vec4(49.6, 33.6, 40.0, 38.2), vec4(43.0, 45.6, 40.6, 42.6), // over the blind eye, and on the muzzle
+	vec4(48.0, 1.0, 34.0, 8.5), vec4(48.5, 4.6, 33.0, 12.4), vec4(47.5, 8.4, 33.5, 15.8), vec4(45.0, 12.4, 36.0, 17.6), // four claws on the right shoulder
+	vec4(45.5, 9.0, 34.0, 13.5), vec4(47.0, -20.0, 33.0, -30.0), vec4(43.5, -33.5, 36.0, -28.0));
+const float SIDES[SCARS] = float[](1.0, 1.0, -1.0, -1.0, -1.0, -1.0, -1.0, 1.0, 1.0, -1.0);
+// How far this is from the nearest scar, in the same units (1.7 cm)
+float scar(vec3 b) {
+	vec3 u = b / 3.66;
+	float least = 9.0;
+	for (int i = 0; i < SCARS; i++) {
+		if (u.x * SIDES[i] < 1.0) continue;
+		vec2 a = SCAR[i].xy, d = SCAR[i].zw - a, q = u.yz - a;
+		float t = clamp(dot(q, d) / dot(d, d), 0.0, 1.0);
+		float bent = (soft(vec3(t * 5.0, float(i) * 7.0, 1.0)) - 0.5) * min(1.5, length(d) * 0.10);
+		vec2 off = q - d * t + normalize(vec2(-d.y, d.x)) * bent;
+		least = min(least, length(off) + 0.5 * smoothstep(0.75, 1.0, abs(t * 2.0 - 1.0)));
+	}
+	return least;
+}
 varying float longer;
 #ifdef HIDE
 varying float corner; // where the fold turns in both ways at once, and its outside would come through
@@ -39,6 +61,10 @@ void vertex() {
 	base = CUSTOM0.xyz * 212.77;
 	longer = COLOR.a;
 	float reach = longest * longer * layer;
+	if (old > 0.0) { // it lies in tufts, and hardly grows round the scars
+		reach *= mix(1.0, 0.58 + 0.66 * soft(base * 0.085), old * smoothstep(0.15, 0.4, longer));
+		if (scarred) reach *= mix(1.0, 0.30, smoothstep(2.0, 0.5, scar(base)) * old);
+	}
 	for (int i = 0; i < CUTS; i++) {
 		if (cuts[i].w <= 0.0) continue;
 		vec3 d = base - cuts[i].xyz;
@@ -122,6 +148,23 @@ void fragment() {
 		c *= mix(mix(0.80, 0.42, smoothstep(0.05, 0.4, longer)), 1.0, smoothstep(0.0, 0.7, layer)); // dark between the hairs
 		c = mix(c, vec3(0.016, 0.014, 0.013), UV2.x * smoothstep(0.45, 0.95, layer + (r - 0.5) * 0.5) * 0.9);
 	}
+	float healed = 0.0;
+	if (old > 0.0 && !plain) {
+		// grey among the black, most of it over the shoulders, the neck and along the back
+		float back = smoothstep(30.0, 52.0, base.y / 3.66) * smoothstep(-46.0, 22.0, base.z / 3.66);
+		float grey = step(rand(cell + 3.0), (0.03 + 0.15 * back) * (0.3 + 1.4 * soft(at * 26.0))) * smoothstep(0.10, 0.30, longer);
+		c = mix(c * mix(vec3(1.0), vec3(1.65, 1.40, 1.22), smoothstep(0.1, 0.4, longer)), vec3(0.046, 0.041, 0.038) * mix(0.30, 1.0, layer), grey * old * 0.85 * mix(0.30, 1.0, smoothstep(0.8, 2.4, length(VERTEX)))); // close by its hairs would come apart into dots
+	} else if (old > 0.0) {
+		c = mix(c, vec3(0.016, 0.0145, 0.0135), 0.35 * old * smoothstep(30.0, 52.0, base.y / 3.66));
+	}
+	if (old > 0.0 && scarred) {
+		float d = scar(base);
+		float wide = longer < 0.2 ? 0.22 : 0.36;
+		healed = smoothstep(wide, wide * 0.55, d) * old * step(0.02, longer + bare);
+		if (layer > 0.0 && healed > 0.5) discard;
+		c = mix(c, vec3(0.075, 0.066, 0.060), smoothstep(wide * 2.6, wide, d) * 0.55 * old * step(0.02, longer)); // the hair beside it grew back white
+		c = mix(c, mix(vec3(0.095, 0.050, 0.043), vec3(0.155, 0.092, 0.080), soft(at * 160.0)), healed);
+	}
 	c = mix(c, dye, bare);
 	float blood = cut.z;
 	if (raw) { // dark, dull and dry
@@ -142,7 +185,7 @@ void fragment() {
 	}
 #endif
 	ALBEDO = c;
-	ROUGHNESS = mix(mix(mix(0.88, 0.55, gloss), rooted ? 0.66 : 0.42, bare), mix(0.34, 0.20, cut.x), blood);
+	ROUGHNESS = mix(mix(mix(0.88, 0.55, gloss), rooted ? 0.66 : 0.42, max(bare, healed * 0.8)), mix(0.34, 0.20, cut.x), blood);
 	SPECULAR = mix(mix(0.16, 0.40, gloss), rooted ? 0.28 : 0.45, max(bare, blood * mix(0.35, 1.0, cut.x)));
 	BACKLIGHT = c * 0.35 * layer * (1.0 - bare) * (1.0 - blood);
 	if (!FRONT_FACING) NORMAL = -NORMAL;

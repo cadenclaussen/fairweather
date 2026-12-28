@@ -19,6 +19,7 @@ const BOUND := [0.50, 0.44, 0.04, 0.0]
 # heavy: it moves its weight about as a bear does, and never trots. gallops: how brisk it is when that begins, and when it is one
 const KINDS := {
 	"bear": {"shells": 18, "heavy": true, "gallops": [1.05, 1.40], "sits": [1.38, 0.06], "tail": [NAN, NAN, NAN], "nods": 0.6, "gloss": 0.55},
+	"old_bear": {"shells": 18, "heavy": true, "gallops": [1.05, 1.40], "sits": [1.38, 0.06], "tail": [NAN, NAN, NAN], "nods": 0.6, "gloss": 0.30, "old": 1.0},
 	"squirrel": {"shells": 13, "bounds": true, "sits": [0.95, 0.12], "tail": [NAN, [0.5, -0.1], [1.9, 0.7]], "nods": 0.4},
 	"chipmunk": {"shells": 12, "bounds": true, "sits": [0.95, 0.10], "tail": [[0.1, 0.5], [1.35, 1.6], [1.2, 1.7]], "nods": 0.4},
 	"ermine": {"shells": 12, "bounds": true, "sits": [1.15, 0.0], "tail": [NAN, [0.1, 0.0], [0.5, 0.6]], "nods": 0.6},
@@ -163,6 +164,7 @@ func _fur(shells: int, plain := false) -> Material:
 		s.set_shader_parameter("plain", plain)
 		s.set_shader_parameter("rooted", body.mesh.get_meta("rooted", 0) > 0)
 		s.set_shader_parameter("gloss", KINDS[kind].get("gloss", 0.0))
+		s.set_shader_parameter("old", KINDS[kind].get("old", 0.0))
 		if last:
 			last.next_pass = s
 		else:

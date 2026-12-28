@@ -11,14 +11,17 @@ signal hits(harm: float, side: float, how: String)
 signal beaten
 signal cut(deep: bool)
 signal says(what: String) # huff, growl, roar, clack, slap
+# what old_bear.gd has other values for
+var kind := "bear"
+var big := 1.14 # a big male in autumn: 1.05 m at the shoulder, 1.9 m long, and 2.2 m when it stands up
 const Beast := preload("res://scripts/beast.gd")
 const Breath := preload("res://scripts/breath.gd")
 const Spill := preload("res://scripts/spill.gd")
 const Solid := preload("res://scripts/solid.gd")
-const POSTS := [[0.45, 0.36, 0.40, 1.15], [-0.50, 0.36, 0.40, 1.15], [1.02, 0.17, 0.60, 1.10]] # its shoulders, its hips and its head, see solid.gd
-const LYING := [[0.45, 0.36, 0.25, 0.9], [-0.50, 0.36, 0.25, 0.9], [1.02, 0.2, 0.2, 0.6], [0.40, 0.3, 0.2, 0.8, 0.70], [-0.45, 0.3, 0.2, 0.8, 0.70], [0.40, 0.3, 0.2, 0.8, -0.70], [-0.45, 0.3, 0.2, 0.8, -0.70]]
-enum {CALM = 40, LOOK, WARN, BLUFF, NEAR, SWIPE, BITE, TELL, CHARGE, REAR, SLAM, OPEN, REEL, HOME, DEAD, IN, SLEEP, OUT}
-const TOUGH := 14.0 # an ordinary cut counts 1, a deep one 2
+var posts := [[0.45, 0.36, 0.40, 1.15], [-0.50, 0.36, 0.40, 1.15], [1.02, 0.17, 0.60, 1.10]] # its shoulders, its hips and its head, see solid.gd
+var lying := [[0.45, 0.36, 0.25, 0.9], [-0.50, 0.36, 0.25, 0.9], [1.02, 0.2, 0.2, 0.6], [0.40, 0.3, 0.2, 0.8, 0.70], [-0.45, 0.3, 0.2, 0.8, 0.70], [0.40, 0.3, 0.2, 0.8, -0.70], [-0.45, 0.3, 0.2, 0.8, -0.70]]
+enum {CALM = 40, LOOK, WARN, BLUFF, NEAR, SWIPE, BITE, TELL, CHARGE, REAR, SLAM, OPEN, REEL, HOME, DEAD, IN, SLEEP, OUT, THROW, BACK, WHEEL}
+var tough := 14.0 # an ordinary cut counts 1, a deep one 2
 const SEES := 24.0 # metres: it notices him
 const WARNS := 15.0
 const CLOSE := 7.5 # nearer than this and it does not wait any longer
@@ -26,9 +29,9 @@ const LEASH := 34.0 # how far from its den it follows him
 const UP := 0.85 # the steepest it climbs, 40 degrees, and the steepest it goes down. It never goes over an edge
 const DOWN := 0.80
 const REST := 1.08 # how deep in the tunnel it sleeps: its nose is in the mouth of the den
-const HARM := {"swipe": 0.20, "bite": 0.16, "charge": 0.30, "slam": 0.36}
+var harms := {"swipe": 0.20, "bite": 0.16, "charge": 0.30, "slam": 0.36}
 # seconds of warning before each
-const TELLS := {"swipe": 0.40, "again": 0.27, "bite": 0.30, "charge": 0.90, "slam": 0.95}
+var tells := {"swipe": 0.40, "again": 0.27, "bite": 0.30, "charge": 0.90, "slam": 0.95}
 var world: Node3D
 var player: CharacterBody3D
 var beast: Beast
@@ -94,7 +97,7 @@ func _init(w: Node3D, home: Vector3) -> void:
 	den = home
 
 func _ready() -> void:
-	beast = Beast.new("bear", world, 1.14, true) # a big male in autumn: 1.05 m at the shoulder, 1.9 m long, and 2.2 m when it stands up
+	beast = Beast.new(kind, world, big, true)
 	add_child(beast)
 	spill = Spill.of(world)
 	skin = beast.fur()
@@ -132,7 +135,7 @@ func middle() -> Vector3:
 	var p := player.global_position + Vector3.UP * 1.2
 	var k := clampf((p - a).dot(b - a) / maxf((b - a).length_squared(), 0.01), 0.0, 1.0)
 	var at := a.lerp(b, k)
-	return at + (p - at).limit_length(0.30)
+	return at + (p - at).limit_length(0.263 * big)
 
 func flying() -> bool:
 	return state == CHARGE
@@ -203,7 +206,7 @@ func _process(dt: float) -> void:
 		speed = 0.0
 		breath.strength = 0.0
 		if beast.fallen < 1.0 and beast.roof == INF: # beside a wall it slides down along it, and does not lie in it
-			var off := Solid.stop(world, global_position, global_position, rotation.y, LYING) - global_position
+			var off := Solid.stop(world, global_position, global_position, rotation.y, lying) - global_position
 			var p := global_position + off.limit_length(dt * 1.4)
 			if off.length() > 0.01 and _can_walk(off):
 				global_position = Vector3(p.x, _soil(p.x, p.z), p.z)
@@ -224,8 +227,8 @@ func _process(dt: float) -> void:
 	for n: String in ["crouch", "sit", "eat", "scratch", "shake", "ears", "jaw", "low", "alarm", "hands", "sniff", "lie"]:
 		beast.want[n] = 0.0
 	var thrown := Vector3.ZERO # how it throws its weight
-	beast.want.lame = smoothstep(0.55, 1.0, wound / TOUGH) * 0.45
-	beast.look = Vector3.INF if state in [CALM, SLEEP, IN] or state == OUT and not roused else player.cam.global_position
+	beast.want.lame = smoothstep(0.55, 1.0, wound / tough) * 0.45
+	beast.look = _looks()
 	var closing := (was_far - far) / maxf(dt, 0.001)
 	was_far = far
 	if post == Vector3.INF:
@@ -249,7 +252,7 @@ func _process(dt: float) -> void:
 			face = move
 			turns = 1.2
 			var sees := SEES * (0.55 if player.crouched else 1.0) * (1.25 if player.velocity.length() > 3.0 else 1.0)
-			if far < sees and _clear_view() or far < 6.0:
+			if _senses(far, sees):
 				_notice()
 		IN:
 			_go_in(dt)
@@ -318,7 +321,7 @@ func _process(dt: float) -> void:
 				_go(WARN)
 		NEAR:
 			_fight(dt, far)
-			turns = 2.7
+			turns = 2.7 * quick
 			beast.want.ears = 1.0
 			beast.want.low = 0.55
 			var gap := _gap()
@@ -342,8 +345,8 @@ func _process(dt: float) -> void:
 				# it goes round him, giving a little ground and coming in again
 				move = (toward.cross(Vector3.UP) * round_side - toward * clampf(1.7 - gap, -0.4, 0.8)).normalized() * 1.1
 		SWIPE:
-			var tell: float = TELLS.swipe if blows == 0 else TELLS.again
-			tell *= 0.85 if wound > TOUGH * 0.5 else 1.0
+			var tell: float = tells.swipe if blows == 0 else tells.again
+			tell *= 0.85 if wound > tough * 0.5 else 1.0
 			_swipe(tell)
 			turns = 3.2 if t < tell * 0.8 else 0.3
 			move = _ahead() * (2.7 if t > tell and t < tell + 0.20 and _gap() > 0.7 else 0.5 if t < tell and _gap() > 1.2 else 0.0)
@@ -351,23 +354,23 @@ func _process(dt: float) -> void:
 				_try("swipe", 1.45, 1.15, 1.0 if paw == 0 else -1.0)
 			if t > tell + 0.30:
 				blows += 1
-				if blows < (4 if wound > TOUGH * 0.5 else 3) and randf() < 0.8 and _gap() < 2.4:
+				if blows < (4 if wound > tough * 0.5 else 3) and randf() < 0.8 and _gap() < 2.4:
 					paw = 1 - paw
 					_go(SWIPE)
 				else:
 					_after(0.75, false)
 		BITE:
-			turns = 3.4 if t < TELLS.bite else 0.4
-			beast.want.jaw = 1.0 if t > 0.08 and t < TELLS.bite + 0.12 else 0.0
-			beast.want.crouch = 0.4 if t < TELLS.bite else 0.0
+			turns = 3.4 if t < tells.bite else 0.4
+			beast.want.jaw = 1.0 if t > 0.08 and t < tells.bite + 0.12 else 0.0
+			beast.want.crouch = 0.4 if t < tells.bite else 0.0
 			# it draws back, and the head shoots out and tears to the side
-			var out_ := smoothstep(TELLS.bite, TELLS.bite + 0.10, t) * (1.0 - smoothstep(TELLS.bite + 0.18, TELLS.bite + 0.42, t))
-			thrown = Vector3(0, 0.02 * out_, -0.13 * smoothstep(0.0, TELLS.bite * 0.8, t) * (1.0 - smoothstep(TELLS.bite, TELLS.bite + 0.08, t)) + 0.24 * out_)
-			beast.twist = sin((t - TELLS.bite) * 26.0) * 0.16 * out_
-			move = _ahead() * (5.2 if t > TELLS.bite and t < TELLS.bite + 0.22 and _gap() > 0.55 else 0.0)
-			if t > TELLS.bite + 0.05 and t < TELLS.bite + 0.24:
+			var out_ := smoothstep(tells.bite, tells.bite + 0.10, t) * (1.0 - smoothstep(tells.bite + 0.18, tells.bite + 0.42, t))
+			thrown = Vector3(0, 0.02 * out_, -0.13 * smoothstep(0.0, tells.bite * 0.8, t) * (1.0 - smoothstep(tells.bite, tells.bite + 0.08, t)) + 0.24 * out_)
+			beast.twist = sin((t - tells.bite) * 26.0) * 0.16 * out_
+			move = _ahead() * (5.2 if t > tells.bite and t < tells.bite + 0.22 and _gap() > 0.55 else 0.0)
+			if t > tells.bite + 0.05 and t < tells.bite + 0.24:
 				_try("bite", 1.05, 0.75, signf(_off()))
-			if t > TELLS.bite + 0.45:
+			if t > tells.bite + 0.45:
 				_after(0.55, false)
 		TELL: # it backs up, drops its head and blows: now is the time to be ready to roll
 			turns = 2.8
@@ -378,7 +381,7 @@ func _process(dt: float) -> void:
 			move = -_ahead() * 0.7 if t < 0.5 else Vector3.ZERO
 			thrown = Vector3(sin(t * 11.0) * 0.035, 0, -0.12 * smoothstep(0.45, 0.85, t)) # it rocks back onto its hind legs
 			beast.twist = sin(t * 7.0) * 0.12 * (1.0 - smoothstep(0.5, 0.8, t))
-			if t > TELLS.charge:
+			if t > tells.charge:
 				way = _to_him().normalized()
 				_go(CHARGE)
 		CHARGE:
@@ -397,8 +400,7 @@ func _process(dt: float) -> void:
 					slip = way * 3.0
 					_after(1.0, false)
 			if to.dot(way) < -2.4 or t > 2.6 or _blocked(way * 1.6) or not _can_walk(way * 2.6):
-				slip = way * speed * 0.55
-				_after(1.55, true)
+				_ran_past()
 		REAR:
 			turns = 2.4 if t < 0.75 else 0.5
 			beast.want.jaw = 1.0 if t > 0.25 and t < 0.95 else 0.2
@@ -408,7 +410,7 @@ func _process(dt: float) -> void:
 			move = _ahead() * (0.9 if t > 0.5 and _gap() > 0.8 else 0.0)
 			for i in 2:
 				_paw(i, Vector3((0.36 if i == 0 else -0.36), 1.72, 0.42), smoothstep(0.3, 0.7, t))
-			if t > TELLS.slam:
+			if t > tells.slam:
 				_go(SLAM)
 		SLAM:
 			var k := smoothstep(0.0, 0.24, t)
@@ -460,12 +462,18 @@ func _process(dt: float) -> void:
 				bluffed = true
 				patience = 0.0
 				_go(CALM)
+		_:
+			var does := _own(dt, far)
+			move = does[0]
+			face = does[1]
+			turns = does[2]
+			thrown = does[3]
 	if state != REAR and state != SLAM:
 		beast.rear = move_toward(beast.rear, 0.0, dt * 4.0)
-	if state not in [SWIPE, REAR, SLAM, WARN] and not (state == CALM and busy_with == "dig"):
+	if state not in [SWIPE, REAR, SLAM, WARN, THROW] and not (state == CALM and busy_with == "dig"):
 		for i in 2:
 			beast.paw_much[i] = move_toward(beast.paw_much[i], 0.0, dt * 5.0)
-		if state not in [BITE, TELL, OPEN, REEL]:
+		if state not in [BITE, TELL, OPEN, REEL, WHEEL]:
 			beast.twist = lerpf(beast.twist, 0.0, 1.0 - exp(-dt * 6.0))
 	if state == SWIPE:
 		thrown = leans
@@ -474,8 +482,40 @@ func _process(dt: float) -> void:
 		_step(move, face, turns, dt)
 	_push(dt)
 	beast.live(dt, far)
+	_print_paws()
 	if hurts:
 		_bleeding(dt)
+
+var quick := 1.0 # how fast it turns towards him in a fight
+## Where it looks
+func _looks() -> Vector3:
+	return Vector3.INF if state in [CALM, SLEEP, IN] or state == OUT and not roused else player.cam.global_position
+
+## Whether it has noticed him, left alone
+func _senses(far: float, sees: float) -> bool:
+	return far < sees and _clear_view() or far < 6.0
+
+## A charge that missed him
+func _ran_past() -> void:
+	slip = way * speed * 0.55
+	_after(1.55, true)
+
+## The moves that only the old bear has: [where it moves, where it faces, how fast it turns, how it throws its weight]
+func _own(_dt: float, _far: float) -> Array:
+	return [Vector3.ZERO, _to_him(), 0.0, Vector3.ZERO]
+
+## In fresh snow each paw leaves its print where it is set down
+var lifted := [false, false, false, false]
+func _print_paws() -> void:
+	var t_: Node = world.get("tracks")
+	if t_ == null or inside() or _to_him().length() > 60.0:
+		return
+	for i in 4:
+		var up: bool = beast.stepping[i] > 0.0
+		if lifted[i] and not up:
+			var p: Vector3 = beast.paws[i]
+			t_.paw(Vector2(p.x, p.z), Vector2(_ahead().x, _ahead().z).angle(), big, i > 1)
+		lifted[i] = up
 
 func _clear_view() -> bool:
 	var q := PhysicsRayQueryParameters3D.create(beast.where("head") + Vector3.UP * 0.2, player.cam.global_position)
@@ -501,7 +541,7 @@ func _fight(_dt: float, far: float) -> void:
 		return
 	var gap := _gap()
 	var off := absf(_off())
-	var hurt := wound / TOUGH
+	var hurt := wound / tough
 	var can := {}
 	if gap < 1.9 and off < 1.0:
 		can.swipe = 1.0
@@ -512,6 +552,7 @@ func _fight(_dt: float, far: float) -> void:
 		can.slam = 0.55 + 0.5 * hurt
 	if far > 5.0 and far < 17.0 and off < 0.5 and Solid.fits(world, global_position, player.global_position, 0.55): # or it gallops on the spot at a corner
 		can.charge = 1.2
+	_may(can, gap, off)
 	if can.is_empty() or Solid.between(world, global_position, player):
 		return
 	if can.size() > 1:
@@ -525,6 +566,10 @@ func _fight(_dt: float, far: float) -> void:
 		if r <= 0.0:
 			attack(n)
 			return
+
+## What else it can do from here
+func _may(_can: Dictionary, _gap_: float, _side: float) -> void:
+	pass
 
 func attack(n: String) -> void:
 	last = n
@@ -547,7 +592,7 @@ func attack(n: String) -> void:
 func _after(seconds: float, was_missed: bool) -> void:
 	missed = was_missed
 	opens = seconds
-	rest = seconds + randf_range(0.3, 1.2) * lerpf(1.0, 0.3, wound / TOUGH)
+	rest = seconds + randf_range(0.3, 1.2) * lerpf(1.0, 0.3, wound / tough)
 	round_side = -round_side if randf() < 0.4 else round_side
 	_go(OPEN)
 
@@ -577,17 +622,17 @@ func _swipe(tell: float) -> void:
 
 ## It reaches him if he is near enough and in front of it, and not rolling
 func _try(how: String, reach: float, wide: float, side: float) -> void:
-	if done or player.rolling > 0.0 or _gap() > reach or absf(_off()) > wide or Solid.between(world, global_position, player):
+	if done or player.rolling > 0.0 or _gap() > reach * lerpf(1.0, big / 1.14, 0.6) or absf(_off()) > wide or Solid.between(world, global_position, player):
 		return
 	done = true
-	hits.emit(HARM[how], side, how)
+	hits.emit(harms[how], side, how)
 	if how == "bite":
 		mouth = 1.0
 		for m in skin:
 			m.set_shader_parameter("mouth", mouth)
 			m.set_shader_parameter("lips", Vector3(0.78, 0.67, 0.17) * 212.77)
 	var push := (_to_him().normalized() + (_ahead() if how == "charge" else Vector3.ZERO)).normalized()
-	player.velocity += push * {"swipe": 3.5, "bite": 1.5, "charge": 9.0, "slam": 5.0}[how]
+	player.velocity += push * {"swipe": 3.5, "bite": 1.5, "charge": 9.0, "slam": 5.0}.get(how, 0.0)
 
 ## He cannot walk through it
 func _push(dt: float) -> void:
@@ -598,8 +643,9 @@ func _push(dt: float) -> void:
 	var line := (beast.where("head") - a) * Vector3(1, 0, 1)
 	var from := (player.global_position - a) * Vector3(1, 0, 1)
 	var near := from - line * clampf(from.dot(line) / maxf(line.length_squared(), 0.01), 0.0, 1.0)
-	if near.length() < 0.72 and out:
-		player.move_and_collide((near.normalized() if near else _ahead()) * minf(0.72 - near.length(), dt * 6.0))
+	var thick := 0.632 * big
+	if near.length() < thick and out:
+		player.move_and_collide((near.normalized() if near else _ahead()) * minf(thick - near.length(), dt * 6.0))
 
 func _step(move: Vector3, face: Vector3, turns: float, dt: float) -> void:
 	var faced := rotation.y
@@ -608,7 +654,7 @@ func _step(move: Vector3, face: Vector3, turns: float, dt: float) -> void:
 	dodging -= dt
 	if state in [CALM, HOME] and move.length() > 0.1: # it walks the way it points
 		move = _ahead() * move.length() * clampf(_ahead().dot(move.normalized()), 0.15, 1.0)
-	var rate := 26.0 if state in [CHARGE, SLAM, BITE, SWIPE] else 8.0
+	var rate := 26.0 if state in [CHARGE, SLAM, BITE, SWIPE] else 5.0 if state == WHEEL else 8.0
 	var v := _ahead() * 0.0 + move
 	if v.length() > 0.2 and state not in [CHARGE, SLAM, BITE, SWIPE]:
 		var found := Solid.way(world, global_position, v.normalized(), 1.7 + v.length() * 0.2, 0.36, 0.8, along, clampf(_to_him().length(), 3.0, 14.0) if angry else 4.0)
@@ -639,11 +685,11 @@ func _step(move: Vector3, face: Vector3, turns: float, dt: float) -> void:
 		slide = Vector3.ZERO
 	speed = slide.length()
 	var p := _off_trunks(global_position + slide * dt)
-	var free := Solid.stop(world, global_position, p, rotation.y, POSTS)
+	var free := Solid.stop(world, global_position, p, rotation.y, posts)
 	if free != p: # and it is not pushed over an edge
 		var aside := (free - global_position) * Vector3(1, 0, 1)
 		p = free if aside.length() < 0.001 or _can_walk(aside.normalized() * 0.6) and _can_walk(aside) else global_position
-	rotation.y = Solid.turned(world, p, faced, rotation.y, POSTS)
+	rotation.y = Solid.turned(world, p, faced, rotation.y, posts)
 	global_position = Vector3(p.x, _soil(p.x, p.z), p.z)
 var slide := Vector3.ZERO
 var along := 0.0 # which side of a building it goes round by (solid.gd)
@@ -943,7 +989,7 @@ func cut_by(power: float, deep: bool) -> void:
 	since_cut += much
 	_bleed(deep)
 	cut.emit(deep)
-	if wound >= TOUGH - 0.01:
+	if wound >= tough - 0.01:
 		_die()
 		return
 	if not angry:
@@ -955,10 +1001,10 @@ func cut_by(power: float, deep: bool) -> void:
 			_go(OUT)
 		return
 	# a blow that is already on its way lands all the same
-	if (deep or since_cut >= 4.0) and state not in [CHARGE, SLAM]:
+	if (deep or since_cut >= 4.0) and state not in [CHARGE, SLAM, BACK, WHEEL]:
 		since_cut = 0.0
 		slip = -_to_him().normalized() * 2.2
-		_say("roar" if wound > TOUGH * 0.5 else "growl")
+		_say("roar" if wound > tough * 0.5 else "growl")
 		missed = false
 		_go(REEL)
 	else:
@@ -983,7 +1029,7 @@ func _die() -> void:
 
 ## It lies where it was killed (a saved game)
 func lie_dead() -> void:
-	wound = TOUGH
+	wound = tough
 	state = DEAD
 	pooled = true
 	beast.fallen = 1.0

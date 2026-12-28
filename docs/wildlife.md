@@ -68,6 +68,8 @@ It warns first, and means it. The numbers are in `survival.md`, "The bear".
 
 **What it looks like:** a big male black bear in autumn, about 1.05 m at the shoulder and 1.9 m long, and 2.2 m when it stands up. Black, with a tan muzzle and a pale mark on the chest. No hump, and the rump is as high as the shoulder. Real ones are 0.6 to 1.05 m at the shoulder and 1.2 to 1.9 m long, so this is as big as they get.
 
+**The old bear** (`docs/exploring.md`, 16; only on Day 5): the same kind of bear, but as big as they have been measured. Grey in the muzzle and along the back, thick in the neck, with old scars, a clouded left eye, a torn right ear and a broken tooth. He sleeps, gnaws at old bones, rubs his back on a dead trunk, and goes from one to the other.
+
 **How it moves:** real bears do not trot, so neither does it. It walks on flat feet, walks faster in the same order of steps, and then canters (Shine and others, 2017, measured on grizzlies). Its shoulders and hips roll, its head hangs low and swings, and its fat follows a moment later. Alone it sniffs the wind, digs for roots, sits, scratches and yawns. Its attacks have its weight behind them. When it dies its front legs give way first.
 
 ### The dens

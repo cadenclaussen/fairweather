@@ -1,7 +1,8 @@
 extends SceneTree
-## Films Wren taking the bear's fur as he sees it, into shots/skin_*.png: tools/open_shots.sh skin [walk|cut|pull|throw] [left] [slope] [old]
+## Films Wren taking the bear's fur as he sees it, into shots/skin_*.png: tools/open_shots.sh skin [walk|cut|pull|throw] [left] [slope] [old] [great]
 ## It runs at a fixed 30 pictures a second, so saving takes no time in the scene. walk: until he kneels. cut: his hand on it, and the knife.
 ## pull: the flap. throw: he puts it on and stands up. left: it lies on its other side. old: with his own knife, not the trapper's.
+## great: the old bear, where he lives.
 ## "rate" prints how long a frame takes. "every 3" takes every third moment.
 const PARTS := {"walk": [0, "Cut the hide"], "cut": [1, "Pull"], "pull": [2, "Put it on"], "throw": [3, ""]}
 var asks := 0
@@ -33,8 +34,9 @@ func _run() -> void:
 	var p: CharacterBody3D = w.player
 	p.cam.make_current()
 	load("res://scripts/skinning.gd").warm(w)
-	var spot := Vector2(125, 150) if args.has("slope") else Vector2(838, 262)
-	var b: Node3D = load("res://scripts/bear.gd").new(w, w.at(spot.x, spot.y))
+	var great := args.has("great")
+	var spot := Vector2(-860, -1441) if great else Vector2(125, 150) if args.has("slope") else Vector2(838, 262)
+	var b: Node3D = load("res://scripts/old_bear.gd" if great else "res://scripts/bear.gd").new(w, w.at(spot.x, spot.y))
 	b.position = b.den
 	w.add_child(b)
 	b.beast.falls = -1.0 if args.has("left") else 1.0

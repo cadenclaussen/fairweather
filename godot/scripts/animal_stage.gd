@@ -57,7 +57,7 @@ func _run() -> void:
 	out.save_jpg("res://shots/animals.jpg", 0.92)
 	quit()
 
-const CELL := Vector2i(400, 300)
+const CELL := Vector2i(480, 360)
 var views: Array[SubViewport] = []
 
 ## Each move in a row: name -> [what it wants, how fast it goes, seconds, how far round the camera stands]

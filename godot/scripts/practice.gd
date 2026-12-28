@@ -1,17 +1,18 @@
 extends "res://scripts/wreck_night.gd"
 ## A place to try the knife, on the open ground by the lookouts' camp (scenes/practice.tscn). It is not part of the story and saves nothing.
 ##   Godot --path godot res://scenes/practice.tscn
-## 1 or 2: how many wolves come. B: the bear. 3: cold hands on or off. R: again. Esc: quit.
+## 1 or 2: how many wolves come. B: the bear. V: the old bear. 3: cold hands on or off. R: again. Esc: quit.
 
 const Knife := preload("res://scripts/knife.gd")
 const Foe := preload("res://scripts/foe.gd")
 const Bear := preload("res://scripts/bear.gd")
 const SPOT := Vector2(343, -850)
-const HELP := "Left click: slash        Right click: roll        1 / 2: how many wolves        B: the bear        3: cold hands        R: again        Esc: quit"
+const HELP := "Left click: slash        Right click: roll        1 / 2: how many wolves        B: the bear        V: the old bear        3: cold hands        R: again        Esc: quit"
 var knife: Knife
 var health := 1.0
 var many := 1
 var bear := false # it comes instead of the wolves
+var older := false # the old one
 var words := Label.new()
 var bar := ColorRect.new()
 var red := ColorRect.new()
@@ -96,12 +97,15 @@ func come(i := 0) -> Node3D:
 
 func come_bear() -> Node3D:
 	var p := player.position - player.global_basis.z * 13.0
-	var b := Bear.new(self, at(p.x, p.z))
+	var b: Bear = (preload("res://scripts/old_bear.gd") if older else Bear).new(self, at(p.x, p.z))
 	b.position = b.den
 	add_child(b)
 	b.rotation.y = player.rotation.y + PI
-	b.says.connect(func(what: String) -> void: sound.bear(what, b.global_position + Vector3.UP * 1.2))
+	b.says.connect(func(what: String) -> void: sound.bear(what, b.global_position + Vector3.UP * 1.2, b.voice if older else 1.0))
 	b.hits.connect(func(harm: float, side: float, how: String) -> void:
+		if how == "throw":
+			_say("Snow in your eyes")
+			return
 		health = maxf(0.0, health - harm)
 		since = 0.0
 		red.color.a = 0.6
@@ -119,8 +123,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			bear = false
 			many = 1 if e.physical_keycode == KEY_1 else 2
 			_again()
-		KEY_B:
+		KEY_B, KEY_V:
 			bear = true
+			older = e.physical_keycode == KEY_V
 			_again()
 		KEY_3:
 			knife.cold = 0.0 if knife.cold > 0.0 else 1.0

@@ -533,7 +533,7 @@ func _take_fur() -> void:
 ## Every fur keeps him warm for as long again as he lasts without any: he loses his warmth 1/2, 1/3 and 1/4 as fast
 func _wear(many: int) -> void:
 	furs = many
-	day.cold.coat = 1.0 / (1.0 + many)
+	day.cold.coat = day.cold.through(many)
 	Pelt.wear(many > 0)
 
 func _hit(harm: float, side: float, how: String) -> void:

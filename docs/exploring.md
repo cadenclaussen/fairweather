@@ -59,6 +59,8 @@ What each one is was agreed by the user. Details in *italics* are Claude's.
 14. **Radio spots.** Tomas lends him the hand radio. Wren only listens and never speaks into it (user). Each call gives one fact about Day 6.
 15. **Three signal fires.** The risk is that the company sees them. Ines says the pass is still closed. If all three burn, another aircraft is heard in the ending.
 16. **The old bear.** The hardest fight in the game: bigger, scarred, grey in the muzzle, with one or two attacks of his own, and fair warnings. His fur is the fourth. The furs can be taken in any order, and all four together mean no cold at all, even when wet.
+
+   *As built (Claude's choices, 2026-12-28): he sleeps in a hollow beside a torn-out tree, under the cliffs at the bottom of the pocket. On the way in are a dead trunk with claw marks higher than Wren can reach, prints twice as long as his hand, and the bones of an elk. How he fights is in `survival.md`, "The old bear". Losing to him leads back to the last place Wren found, with all his things, and the bear is asleep and healed again.*
 17. **Northern lights.** Only if he is still out well after dark, on the coldest night of the game. With all four furs he can watch them safely.
 
 ## Order of work

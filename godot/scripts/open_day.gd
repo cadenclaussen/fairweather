@@ -3,7 +3,7 @@ extends "res://scripts/wreck_night.gd"
 ##   Godot --path godot res://scenes/open_day.tscn
 ## M: the paper map, with every place on it.
 ## For testing only (the user, 2026-12-26): a bear stands near the trapper's cabin, and one cut with the trapper's knife kills it. Every time
-## P or O goes to the cabin there is a new one. Going to the bridge that way gives him the rope.
+## P or O goes to the cabin there is a new one. Going to the bridge that way gives him the rope, and to the old bear the trapper's knife.
 ## P: on to the next place, where a blue post shows what will stand there. O: back to the one before. F: to the fire, where Ines is. N: the next hour. Esc: quit.
 
 const SPOTS := preload("res://scripts/spot_shots.gd").SPOTS
@@ -22,6 +22,9 @@ var words := Label.new()
 var prompt := Label.new() # what E does here
 const BEAR := Vector2(838, 262) # the test bear
 var bear: Node3D
+var old: Node3D # the old bear (old_bear.gd), where he lives
+var last := Vector2.INF # the last place he found: there he comes to if a bear beats him
+var falls := false # he has lost
 var knife: Node3D
 var furs := 0
 var asked := "" # a scene waits for E
@@ -48,15 +51,17 @@ func _open() -> void:
 	places = preload("res://scripts/open_places.gd").new(self)
 	add_child(places)
 	feel_cold()
+	new_old_bear()
 	knife = preload("res://scripts/knife.gd").new(self)
 	player.cam.add_child(knife)
 	knife.click = func() -> void:
-		if built.had.has("knife") and not paper.visible:
-			knife.take_better()
+		if not paper.visible and not falls:
+			if built.had.has("knife"):
+				knife.take_better()
 			knife.cut()
 	knife.struck.connect(func(b: Node3D, _deep: bool) -> void:
 		if b == bear and b.state != b.DEAD: # for testing: one cut
-			b.wound = b.TOUGH
+			b.wound = b.tough
 			b._die())
 	preload("res://scripts/pelt.gd").wear(false)
 	preload("res://scripts/skinning.gd").warm(self)
@@ -78,8 +83,18 @@ func _open() -> void:
 	m.albedo_color = Color("1e6fd0")
 	pole.material = m
 	for s: Array in SPOTS:
-		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman"]: # they stand there already
+		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman", "old_bear"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
+
+## Asleep in his bed, and whole
+func new_old_bear() -> void:
+	if old:
+		old.queue_free()
+	old = preload("res://scripts/old_bear.gd").new(self, built.haunt.bed)
+	old.haunt = built.haunt
+	add_child(old)
+	old.sleep_there()
+	_listen(old, old.voice)
 
 func new_bear() -> void:
 	if bear:
@@ -87,18 +102,68 @@ func new_bear() -> void:
 	bear = preload("res://scripts/bear.gd").new(self, at(BEAR.x, BEAR.y))
 	bear.position = bear.den
 	add_child(bear)
-	bear.says.connect(func(what: String) -> void: sound.bear(what, bear.global_position + Vector3.UP * 1.2))
-	bear.hits.connect(func(harm: float, side: float, how: String) -> void:
-		if skins:
+	_listen(bear, 1.0)
+
+func _listen(b: Node3D, voice: float) -> void:
+	b.says.connect(func(what: String) -> void: sound.bear(what, b.global_position + Vector3.UP * 1.2, voice))
+	b.hits.connect(func(harm: float, side: float, how: String) -> void:
+		if skins or falls or not cold or how == "throw": # the snow in his eyes is old_bear.gd's
 			return
-		cold.health -= harm
+		cold.health = maxf(0.0, cold.health - harm)
 		hud.bitten = 1.0
 		knife.hurt(side)
 		sound.play("bite" if how == "bite" else "tear")
-		sound.play("thud", Vector3.INF, 4.0))
+		sound.play("thud", Vector3.INF, 4.0)
+		if cold.health <= 0.0:
+			_lose(b))
+
+## It has beaten him: he goes down, and comes to at the last place he found, with all he had. It has gone back to where it lives, healed.
+func _lose(b: Node3D) -> void:
+	falls = true
+	player.held = true
+	player.velocity = Vector3.ZERO
+	knife.stow()
+	hud.fade(1.0, 1.5)
+	sound.play("cloth", Vector3.INF, 6.0)
+	sound.later(0.7, "thud")
+	var cam: Camera3D = player.cam
+	var high := cam.position.y
+	player.set_physics_process(false)
+	var down := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	down.tween_property(cam, "position:y", 0.24, 0.75)
+	down.tween_property(cam, "rotation:z", 0.42, 0.75)
+	down.tween_property(cam, "rotation:x", 0.10, 0.75)
+	await get_tree().create_timer(2.6).timeout
+	cam.position.y = high
+	cam.rotation = Vector3.ZERO
+	if b == old:
+		new_old_bear()
+	else:
+		new_bear()
+	if last == Vector2.INF:
+		_to_fire()
+	else:
+		_stand_near(last, last)
+	player.set_physics_process(true)
+	cold.health = 1.0
+	cold.warmth = maxf(cold.warmth, 0.7)
+	await get_tree().create_timer(0.9).timeout
+	hud.fade(0.0, 1.8)
+	player.held = false
+	falls = false
+	cold.say.call("Wren", "I'm alive. How am I alive?" if b != old else "He's too strong. Watch him first. Then move.")
+
+## The dead bear beside him that still has its fur
+func lies_here() -> Node3D:
+	if skins or falls or player.held or player.rolling > 0.0:
+		return null
+	for b: Node3D in [bear, old]:
+		if b and b.state == b.DEAD and b.beast.fallen >= 1.0 and not b.has_meta("skinned") and b.middle().distance_to(player.global_position) < 2.6 * b.big / 1.14:
+			return b
+	return null
 
 func can_skin() -> bool:
-	return bear != null and not skins and not player.held and player.rolling <= 0.0 and bear.state == bear.DEAD and bear.beast.fallen >= 1.0 and not bear.has_meta("skinned") and bear.middle().distance_to(player.global_position) < 2.6
+	return lies_here() != null
 
 func press(what: String) -> void:
 	asked = what
@@ -106,24 +171,25 @@ func press(what: String) -> void:
 		await get_tree().process_frame
 
 func take_fur() -> void:
+	var b := lies_here()
 	skins = true
 	player.held = true
 	hud.cutscene(true)
 	words.hide()
-	var scene: Node3D = preload("res://scripts/skinning.gd").new(self, bear, press, hud.fade, func() -> void:
+	var scene: Node3D = preload("res://scripts/skinning.gd").new(self, b, press, hud.fade, func() -> void:
 		furs += 1
-		cold.coat = 1.0 / (1.0 + furs)
+		cold.coat = cold.through(furs)
 		preload("res://scripts/pelt.gd").wear(true))
 	scene.better = built.had.has("knife")
 	add_child(scene)
 	await scene.run()
 	scene.queue_free()
-	bear.set_meta("skinned", true)
+	b.set_meta("skinned", true)
 	hud.cutscene(false)
 	words.show()
 	player.held = false
 	skins = false
-	cold.say.call("Wren", ["It's heavy. But it's warm.", "Another one. Even warmer.", "Three of them. Let it freeze."][mini(furs, 3) - 1])
+	cold.say.call("Wren", ["It's heavy. But it's warm.", "Another one. Even warmer.", "Three of them. Let it freeze.", "That's four. I can't feel the cold at all."][mini(furs, 4) - 1])
 
 ## The cold of this day is slow: ten minutes for each step of it, about an hour until it kills (the user, 2026-12-26). Wet clothes are
 ## another matter. The day has no story yet, so he does not die here: his health stays above a sixth.
@@ -143,7 +209,12 @@ func _process(dt: float) -> void:
 	super(dt)
 	if cold:
 		cold.paused = paper.visible
-		cold.health = maxf(cold.health, 0.16)
+		if not falls and cold.health > 0.0: # only a bear can beat him here
+			cold.health = maxf(cold.health, 0.16)
+		var here := Vector2(player.position.x, player.position.z)
+		for s: Array in SPOTS:
+			if s[0] != "old_bear" and here.distance_to(s[1]) < 30.0:
+				last = s[1]
 		if said > 0.0:
 			said -= dt
 			if said <= 0.0:
@@ -193,13 +264,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		KEY_O:
 			go(posmod(on - 1, SPOTS.size()))
 		KEY_F: # for testing only: to the fire, to talk to Ines
-			player.velocity = Vector3.ZERO
-			player.position = fireside.talk.to_global(Vector3(0.6, 0, 2.1))
-			player.position.y = height(player.position.x, player.position.z) + 0.1
-			player.rotation.y = fireside.talk.global_rotation.y + 0.2
-			bases.last = Vector2i.MAX
-			bases.update_around(player.position)
-			forest.update_around(player.position)
+			_to_fire()
+			last = Vector2.INF
 			words.text = "The fire"
 		KEY_ESCAPE:
 			get_tree().quit()
@@ -214,10 +280,17 @@ func read_map(open: bool) -> void:
 	if open:
 		paper.unfold(places)
 
-## Puts him a little way off, looking at the post
-func go(i: int) -> void:
-	on = i
-	var p: Vector2 = SPOTS[i][1]
+func _to_fire() -> void:
+	player.velocity = Vector3.ZERO
+	player.position = fireside.talk.to_global(Vector3(0.6, 0, 2.1))
+	player.position.y = height(player.position.x, player.position.z) + 0.1
+	player.rotation.y = fireside.talk.global_rotation.y + 0.2
+	bases.last = Vector2i.MAX
+	bases.update_around(player.position)
+	forest.update_around(player.position)
+
+## Where he stands to look at a place: a little way off, where the ground is flattest
+func _off(p: Vector2) -> Vector2:
 	var eye := p
 	var least := INF
 	for k in 24:
@@ -226,15 +299,32 @@ func go(i: int) -> void:
 		if steep < least:
 			least = steep
 			eye = q
-	if SPOTS[i][0] == "crewman": # on the last part of the path, below the ridge
+	if p.distance_to(built.crewman.AT) < 30.0: # on the last part of the path, below the ridge
 		eye = Vector2(-20.0, -1269.4)
-		p = Vector2(-24.7, -1269.6)
+	return eye
+
+func _stand_near(p: Vector2, look: Vector2) -> void:
+	var eye := _off(p)
+	if p.distance_to(built.crewman.AT) < 30.0:
+		look = Vector2(-24.7, -1269.6)
+	_put(eye, look)
+
+func _put(eye: Vector2, p: Vector2) -> void:
 	player.velocity = Vector3.ZERO
 	player.position = at(eye.x, eye.y, 0.1)
 	player.rotation.y = atan2(eye.x - p.x, eye.y - p.y)
 	bases.last = Vector2i.MAX
 	bases.update_around(player.position)
 	forest.update_around(player.position)
+
+func go(i: int) -> void:
+	on = i
+	var p: Vector2 = SPOTS[i][1]
+	if SPOTS[i][0] == "old_bear": # at the way in, where his marks begin
+		_put(built.haunt.WAY_IN, built.haunt.GATE)
+		built.had["knife"] = true # for testing only: or he would have to go by the cabin first
+	else:
+		_stand_near(p, p)
 	if SPOTS[i][0] == "bridge" and not built.bridge.whole: # for testing only: or he would have to climb the waterfall first
 		built.had["rope"] = true
 	if SPOTS[i][0] == "grove" and not built.had.has("sample") and not built.had.has("proof"): # the same: Ines gives it to him at the fire
