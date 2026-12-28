@@ -120,7 +120,9 @@ func _process(dt: float) -> void:
 		var on: bool = world.tomas.gaze == Vector3.ZERO
 		next_look = randf_range(2.5, 5.0) if on else randf_range(5.0, 12.0)
 		world.tomas.gaze = ines.eyes_at() if on else Vector3.ZERO
-	if world.tomas.gaze != Vector3.ZERO:
+	if talk.state == "tells": # he knows whose doing it was, and does not look up
+		world.tomas.gaze = world.tomas.to_global(Vector3(0.25, 0.10, 1.1))
+	elif world.tomas.gaze != Vector3.ZERO:
 		world.tomas.gaze = ines.eyes_at()
 	breaths[0].global_transform = ines.mouth_at()
 	breaths[1].global_transform = world.tomas.global_transform * world.tomas.mouth_at()

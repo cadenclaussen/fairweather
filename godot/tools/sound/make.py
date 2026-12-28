@@ -288,3 +288,13 @@ def bottle_cap(i):
     return x
 def bottle_tap(i): y = band(pitch(cut('Dipswitch', [.17, 2.34, .17][i], .16, .1), [1.0, .9, 1.25][i]), 500, 7000); return y
 takes('bottle_fill', 1, bottle_fill, peak=.6); takes('bottle_cap', 3, bottle_cap, peak=.45); takes('bottle_tap', 3, bottle_tap, peak=.5)
+# ---------- the graves (scripts/names.gd): a glove wipes caked snow off a board, and it falls into the snow below
+def snow_wipe(i): # packed snow that gives way under the hand, over the rub of leather on wood
+    a = [2.2, 8.4, 12.6, 16.0][i]; t = 1.05; x = band(pitch(even(rec(SNOW)[n(a):n(a + 1.5)], .9), 1.15), 350, 5200)[:n(t)]; x = x / np.abs(x).max()
+    r = band(noise(t, .35), 500, 3800, .5) * slow(t, 16, .35, 1); g = grains(t, 30, lambda u: 1 - .5 * u, 700, 6000, (.6, 1.2), 0)[:n(t)]
+    y = x[:n(t)] * slow(t, 9, .5, 1)[:len(x)] + .30 * (r / np.abs(r).max())[:len(x)] + .22 * (g / np.abs(g).max())[:len(x)]; u = np.linspace(0, 1, len(y)); return y * np.sin(np.pi * u ** .75) ** 1.1
+def snow_drop(i): # lumps that land one after another, dull and soft
+    y = np.zeros(n(.7))
+    for k in range(6 + i): g = band(pitch(cut(SNOW, rng.uniform(2, 17), rng.uniform(.03, .07), .03), rng.uniform(.7, 1.1)), 160, 2300); put(y, g / (np.abs(g).max() + 1e-9), rng.uniform(0, .5) ** 1.3, rng.uniform(.2, 1))
+    return y
+takes('snow_wipe', 4, snow_wipe, peak=.55); takes('snow_drop', 4, snow_drop, peak=.5)

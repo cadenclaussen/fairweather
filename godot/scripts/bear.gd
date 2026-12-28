@@ -510,7 +510,7 @@ func _fight(_dt: float, far: float) -> void:
 		can.swipe = 1.5 # round with a paw
 	if gap < 2.6 and off < 0.6:
 		can.slam = 0.55 + 0.5 * hurt
-	if far > 5.0 and far < 17.0 and off < 0.5:
+	if far > 5.0 and far < 17.0 and off < 0.5 and Solid.fits(world, global_position, player.global_position, 0.55): # or it gallops on the spot at a corner
 		can.charge = 1.2
 	if can.is_empty() or Solid.between(world, global_position, player):
 		return

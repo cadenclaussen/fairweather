@@ -1,6 +1,7 @@
 extends Node3D
-## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower and the rope bridge.
+## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower, the rope bridge and the graves.
 
+const Graves := preload("res://scripts/graves.gd")
 const CABIN := Vector2(856, 268) # on a point of the land's grid, so that the ground round it can be made level
 const CABIN_Y := 76.9 # the top of the snow there
 const TOWER := Vector2(-820, -552)
@@ -8,8 +9,9 @@ const CLEAR := [Vector3(856, 268, 7.5), Vector3(853, 256, 6.0), Vector3(-820, -5
 var cabin: Node3D
 var tower: Node3D
 var bridge: Node3D
+var graves: Node3D
 var world: Node3D
-var had := {} # what he has taken: "pick", "knife", "peaches", "rope"
+var had := {} # what he has taken: "pick", "knife", "peaches", "rope"; and the "names" he has read at the graves
 var soft := -1.0 # how soft the sun's shadows were before he came near the cabin
 
 func _init(w: Node3D) -> void:
@@ -21,10 +23,12 @@ func _init(w: Node3D) -> void:
 	add_child(tower)
 	bridge = preload("res://scripts/bridge.gd").new(w)
 	add_child(bridge)
+	graves = Graves.new(w)
+	add_child(graves)
 
 ## What E would use here, or null. Each has ready_for(), words() and use().
 func near(p: CharacterBody3D) -> Node3D:
-	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
+	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work, graves.names] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
 		if n.ready_for(p):
 			return n
 	return null

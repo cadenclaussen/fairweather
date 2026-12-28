@@ -158,6 +158,12 @@ static func _hits(world: Node3D, at: Vector3, dir: Vector3, far: float, wide: fl
 			q.from = on
 	return false
 
+## Whether a body this wide (to each side) has a free way from here to there
+static func fits(world: Node3D, from: Vector3, to: Vector3, wide: float) -> bool:
+	var way_there := (to - from) * Vector3(1, 0, 1)
+	near(world, from.lerp(to, 0.5) + Vector3.UP, way_there.length() * 0.5 + wide) # what is ground here
+	return not _hits(world, from, way_there.normalized(), maxf(way_there.length() - 0.6, 0.1), wide, 0.8)
+
 ## Whether something solid stands on this place
 static func full(world: Node3D, at: Vector3, wide: float, high := 0.5) -> bool:
 	return near(world, at + Vector3.UP * (high + wide), wide)

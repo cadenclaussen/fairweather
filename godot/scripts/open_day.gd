@@ -4,7 +4,7 @@ extends "res://scripts/wreck_night.gd"
 ## M: the paper map, with every place on it.
 ## For testing only (the user, 2026-12-26): a bear stands near the trapper's cabin, and one cut with the trapper's knife kills it. Every time
 ## P or O goes to the cabin there is a new one. Going to the bridge that way gives him the rope.
-## P: on to the next place, where a blue post shows what will stand there. O: back to the one before. N: the next hour. Esc: quit.
+## P: on to the next place, where a blue post shows what will stand there. O: back to the one before. F: to the fire, where Ines is. N: the next hour. Esc: quit.
 
 const SPOTS := preload("res://scripts/spot_shots.gd").SPOTS
 const Settings := preload("res://scripts/settings.gd")
@@ -36,7 +36,7 @@ func _open() -> void:
 	player.position = at(8.4, 12.8, 0.05)
 	var screen := CanvasLayer.new()
 	add_child(screen)
-	words.text = "M: map        P: next place        O: the one before        N: the next hour        Esc: quit"
+	words.text = "M: map        P: next place        O: the one before        F: the fire        N: the next hour        Esc: quit"
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_theme_font_size_override("font_size", 22)
 	words.add_theme_constant_override("outline_size", 6)
@@ -78,7 +78,7 @@ func _open() -> void:
 	m.albedo_color = Color("1e6fd0")
 	pole.material = m
 	for s: Array in SPOTS:
-		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove"]: # they stand there already
+		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
 
 func new_bear() -> void:
@@ -192,6 +192,15 @@ func _unhandled_input(e: InputEvent) -> void:
 			go(posmod(on + 1, SPOTS.size()))
 		KEY_O:
 			go(posmod(on - 1, SPOTS.size()))
+		KEY_F: # for testing only: to the fire, to talk to Ines
+			player.velocity = Vector3.ZERO
+			player.position = fireside.talk.to_global(Vector3(0.6, 0, 2.1))
+			player.position.y = height(player.position.x, player.position.z) + 0.1
+			player.rotation.y = fireside.talk.global_rotation.y + 0.2
+			bases.last = Vector2i.MAX
+			bases.update_around(player.position)
+			forest.update_around(player.position)
+			words.text = "The fire"
 		KEY_ESCAPE:
 			get_tree().quit()
 

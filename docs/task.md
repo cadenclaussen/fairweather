@@ -703,7 +703,7 @@
   - [x] 50 ideas that fit the story and the map
   - [x] The user picks, and the picks are recorded in `story.md`
   - [x] The questions are answered, and each of the 17 has its own plan (`exploring.md`)
-  - [ ] Each is shown to the user in pictures before it is animated
+  - [ ] Each is shown to the user: until the graves in pictures before it was animated, from the missing crewman on when it is finished, animations included (user, 2026-12-28)
   - [ ] All 17 are built, checked and played
 - **Picked** (2026-12-26): 1, 2, 4, 5, 9, 11, 17, 18, 26, 29, 30, 32, 40, 42, 43, 46 ("whos fur grants full immunity to cold as the 4th fur") and 49. "I want to implement all of these, so plan them all out seperately, and then work through all of them. I want you to do quality work on par with the best stuff in the rest of the game. I want perfect animations with no hiccups and no problems like before, well thought out placmenets for where these things are". "ask me questions about all of it before you begin"
 
@@ -735,3 +735,38 @@
   - [x] It is silent there, and he takes the sample with his own hands
   - [x] The user has played it: "it seems fine" (2026-12-28)
 - **Solution**: `scripts/grove.gd`, `scripts/dead_tree.gd`, `tools/grove/make.py`, `shaders/grove_water.gdshader`, `shaders/dead_wood.gdshader` and the `GROVE` part of `shaders/ground.gdshader`. Checked with `scripts/grove_check.gd`, and the snow, bridge, tower and cabin, hot spring and walking checks still pass. Then: two fallen trees have their roots with earth in them and two a splintered break and a stump; small waves and a soft blur break the reflection up. The bottle is `scripts/bottle.gd`, the case `scripts/kit.gd`, the scenes `scripts/handover.gd` and `scripts/sample.gd`, checked with `scripts/bottle_check.gd` (`fire`, `pool`, `furs`). The line in the ending waits until the ending is built
+
+### 90. The graves
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "yeah go ahead" to committing the grove and starting on the graves (user, 2026-12-28). Three graves; Ines dug them and has never told him; he finds out here and can talk to her about it (`docs/exploring.md`, 7)
+- **Acceptance Criteria**:
+  - [x] It is clear without words who made them and how: stones, boards from the station, her shovel
+  - [x] The user has seen it and says yes ("looks good", after playing it, 2026-12-28), also to this scene:
+  - [x] Snow covers each name until he kneels and wipes it off with his glove, whichever side he comes from. No jumps, the glove sinks into nothing, no sleeve ends in the air
+  - [x] After the third name he sees her shovel and understands that she did it alone
+  - [x] At the fire he can tell Ines. She says something about each of them, and that she never found the fourth
+  - [x] It has sound, a check script, and works with the bear's fur on
+  - [x] The user has played it ("everything is good", 2026-12-28). The key F, for testing only, comes out with the other testing helps at the end
+- **Solution**: `scripts/graves.gd`, and `tools/graves/boards.py` for the boards. The snow on them is `scripts/board_snow.gd`, pressed down to exactly where the glove is, and what he does there `scripts/names.gd`. The talk is `_tell()` in `scripts/handover.gd`, and Ines's mouth now moves when she speaks, there and with the bottle. New sounds: `snow_wipe` and `snow_drop`. Checked with `scripts/graves_check.gd` (`names`, `furs`, `ways`, `fire`)
+
+### 91. The bear gallops on the spot at the corner of the cabin
+- **Status**: COMPLETED
+- **Type**: Bug
+- **Requested**: Found by `solid_check.gd -- bear` (2026-12-28), which already failed in the last commit (5 of 8 ways round). The user asked for animals that get round the cabin (2026-12-27)
+- **Acceptance Criteria**:
+  - [x] It only charges when its whole body has a free way to him
+  - [x] It comes round the cabin from every side
+- **Solution**: `fits()` in `scripts/solid.gd`, asked in `_fight()` in `bear.gd`. `solid_check`, `bear_check`, `bear_day_check` and `wild_check -- bear` pass
+
+### 92. The missing crewman
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "begin on the missing crewman, do the animations, and then show me, no need to stop every time" (user, 2026-12-28). Frozen sitting up, facing the sunrise. Sad, not gory. He has a note for Ines (`docs/exploring.md`, 8)
+- **Acceptance Criteria**:
+  - [ ] He sits on the knoll at 104, -1384, facing where the sun comes up, and is clearly long dead without anything gory
+  - [ ] He looks like a real person up close, not like Tomas or Ines
+  - [ ] Wren takes the note from him and reads it. No clipping hands, nothing floats, no jumps, no sleeve ends in the air
+  - [ ] He brings the note to Ines at the fire and she reads it
+  - [ ] It works with the bear's fur on, has sound and a check script
+  - [ ] The user has played it

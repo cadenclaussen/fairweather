@@ -18,6 +18,7 @@ func _init(w: Node3D, seed_: int) -> void:
 	wood("log", "rough_wood", Color(0.80, 0.70, 0.60))
 	wood("pole", "rough_wood", Color(0.95, 0.86, 0.74))
 	wood("board", "rough_wood", Color(0.72, 0.62, 0.52))
+	wood("pale", "rough_wood", Color(0.92, 0.94, 0.92))
 	wood("dark", "rough_wood", Color(0.45, 0.37, 0.30))
 	wood("bark", "pine_bark", Color(0.75, 0.70, 0.66))
 	wood("iron", "rusty_metal_02", Color(0.30, 0.26, 0.24))

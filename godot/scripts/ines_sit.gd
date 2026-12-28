@@ -46,6 +46,8 @@ var next_blink := 2.0
 var blink := 1.0 # from 0 to 1 through one blink
 var mood: Dictionary = preload("res://scripts/ines.gd").CALM
 var face := {}
+var speaks := 0.0 # seconds that she goes on speaking: her jaw moves, unevenly (the same as Tomas's)
+var mouth := 0.0
 var rng := RandomNumberGenerator.new()
 var chains := [] # the braid and the end of her scarf
 # in a scene her right hand does something else than lie on her knee: where its wrist is, the way its fingers and its back point,
@@ -400,6 +402,9 @@ func _face(dt: float) -> void:
 	for n: String in mood:
 		face[n] = lerpf(face.get(n, 0.0), mood[n], 1.0 - exp(-dt * 3.0))
 	her.express(face)
+	speaks = maxf(0.0, speaks - dt)
+	mouth = lerpf(mouth, absf(sin(clock * 9.0) * sin(clock * 5.3 + 1.0)) * 0.26 if speaks > 0.0 else 0.0, 1.0 - exp(-dt * 16.0))
+	her.express({"jawOpen": mouth})
 	# the lids go down with the eyes
 	var low := clampf(-eyes.y * 0.75, 0.0, 0.34)
 	her.express({"eyeBlinkLeft": maxf(shut, low), "eyeBlinkRight": maxf(shut, low)})

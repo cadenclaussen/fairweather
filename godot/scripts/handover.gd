@@ -1,7 +1,8 @@
 extends "res://scripts/scene_hands.gd"
 ## Ines gives Wren a bottle out of the case, and he brings it back full (docs/exploring.md, 5). This node has her space: she sits at zero and looks
 ## along +Z, with Tomas to her left (+X). He crouches before her. `t` is the time in the scene, and all he and she do comes from it.
-## In built.had: "bottle" is the empty one, "sample" the full one, and "proof" says that she has it.
+## After the graves he tells her that he found them (names.gd), and lays his hand on her arm.
+## In built.had: "bottle" is the empty one, "sample" the full one, and "proof" says that she has it. "names" are the names he has read, "told" that they talked about it.
 
 const Sit := preload("res://scripts/ines_sit.gd")
 const Her := preload("res://scripts/ines.gd")
@@ -14,11 +15,14 @@ const HERE := Vector3(0.31, 1.06, 1.13) # his eyes when he crouches before her
 const LOW := 0.058 # how high on the bottle his hand is
 const GIVEN := 26.0 # how long it takes
 const BROUGHT := 28.0
+const TOLD := 50.0
+const ARM := 0.047 # how thick her sleeve is where he holds it, from the middle
+const ALONG := 0.38 # where that is, from her wrist to her elbow
 var ines: Node3D
 var kit: Node3D
 var bottle: Node3D
 var slot: Transform3D
-var state := "" # "", "gives", "takes"
+var state := "" # "", "gives", "takes", "tells"
 var t := 0.0
 var said := {}
 var hers_then := Transform3D.IDENTITY # where the bottle was when he had let it go
@@ -28,6 +32,7 @@ func _init(w: Node3D, her: Node3D) -> void:
 	world = w
 	ines = her
 	ways["bottle"] = [0, func(h: Node3D) -> Transform3D: return h.wrap(Bottle.WIDE, 0.10)]
+	ways["arm"] = [0, func(h: Node3D) -> Transform3D: return h.wrap(ARM, 0.0)]
 
 func _ready() -> void:
 	super()
@@ -54,26 +59,38 @@ func _ready() -> void:
 func ready_for(p: CharacterBody3D) -> bool:
 	if state or p.held or p.rolling > 0.0 or p.crouched or grips[0].is_empty():
 		return false
-	var had: Dictionary = world.built.had
-	if had.has("proof") or had.has("bottle"):
+	if not _about():
 		return false
 	var at := to_local(p.global_position)
 	if Vector2(at.x, at.z).length() > 2.3 or at.z < 0.35:
 		return false
 	return (-p.cam.global_basis.z).dot((ines.eyes_at() - p.cam.global_position).normalized()) > 0.86
 
+## What there is to talk about, the most important first
+func _about() -> String:
+	var had: Dictionary = world.built.had
+	if had.get("names", {}).size() == 3 and not had.has("told"):
+		return "tells"
+	if had.has("sample"):
+		return "takes"
+	return "" if had.has("proof") or had.has("bottle") else "gives"
+
 func words(_p: CharacterBody3D) -> String:
-	return "Give Ines the water" if world.built.had.has("sample") else "Talk to Ines"
+	return {"tells": "Tell Ines about the graves", "takes": "Give Ines the water", "gives": "Talk to Ines", "": ""}[_about()]
 
 func use(p: CharacterBody3D) -> void:
+	var about := _about()
 	take_over(p)
 	from[2] = clampf(from[2], -1.2, 1.2)
 	cutscene(true)
-	state = "takes" if world.built.had.has("sample") else "gives"
+	state = about
 	t = 0.0
 	said = {}
-	bottle.show()
-	bottle.full = FILLED if state == "takes" else 0.0
+	if state != "tells":
+		bottle.show()
+		bottle.full = FILLED if state == "takes" else 0.0
+	elif world.sound:
+		world.sound.hush = 0.6
 	ines.warm_to = 0.0
 	ines.next_warm = 99.0
 	ines.next_shift = 99.0
@@ -86,12 +103,16 @@ func _process(dt: float) -> void:
 		return
 	t += dt
 	pose(dt)
-	if t >= (GIVEN if state == "gives" else BROUGHT):
+	if t >= {"gives": GIVEN, "takes": BROUGHT, "tells": TOLD}[state]:
 		_end()
 
 func _end() -> void:
 	var had: Dictionary = world.built.had
-	if state == "gives":
+	if state == "tells":
+		had["told"] = true
+		if world.sound:
+			world.sound.hush = 0.0
+	elif state == "gives":
 		had["bottle"] = true
 	else:
 		had.erase("sample")
@@ -113,6 +134,8 @@ func _once(what: String, when: float) -> bool:
 func _line(when: float, who: String, what: String) -> void:
 	if _once(what, when):
 		say(who, what)
+		if who == "Ines":
+			ines.speaks = 0.35 + what.length() * 0.055
 
 func _sound(when: float, n: String, louder := 0.0, at := Vector3.INF) -> void:
 	if _once("%s %.2f" % [n, when], when):
@@ -148,6 +171,11 @@ func pose(dt: float) -> void:
 		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.10], [19.0, HERE, 0.16, -0.10], [20.0, HERE + Vector3(0.0, 0.0, 0.03), 0.15, -0.16], [21.7, HERE + Vector3(0.0, 0.0, 0.03), 0.15, -0.16], [22.5, HERE, 0.16, -0.02], [GIVEN - 1.3, HERE, 0.16, -0.02], [GIVEN, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
 		low = part(t, 0.2, 1.5) * (1.0 - part(t, GIVEN - 1.3, GIVEN))
 		_give(dt)
+	elif state == "tells":
+		var near := HERE + Vector3(-0.10, -0.03, -0.17) # he leans over to her
+		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.10], [8.6, HERE, 0.16, -0.10], [10.2, HERE, 0.20, -0.20], [14.4, HERE, 0.20, -0.20], [15.8, HERE, 0.16, -0.09], [35.6, HERE, 0.16, -0.08], [37.2, near, 0.20, -0.30], [39.4, near, 0.20, -0.30], [40.8, near, 0.21, -0.03], [44.2, near, 0.21, -0.03], [45.8, HERE, 0.16, -0.05], [TOLD - 1.3, HERE, 0.16, -0.02], [TOLD, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
+		low = part(t, 0.2, 1.5) * (1.0 - part(t, TOLD - 1.3, TOLD))
+		_tell(dt)
 	else:
 		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.12], [4.6, HERE, 0.16, -0.12], [6.2, HERE, 0.17, 0.0], [21.0, HERE, 0.17, -0.02], [22.5, HERE, 0.24, -0.16], [24.6, HERE, 0.16, -0.02], [BROUGHT - 1.3, HERE, 0.16, -0.02], [BROUGHT, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
 		low = part(t, 0.2, 1.5) * (1.0 - part(t, BROUGHT - 1.3, BROUGHT))
@@ -155,7 +183,8 @@ func pose(dt: float) -> void:
 	if t < 1.5: # his steps
 		eye.y += 0.02 * sin(t * 8.0) * sin(PI * t / 1.5)
 	show_eyes(_ground(eye.z) - 0.05 * low)
-	bottle.live(dt)
+	if state != "tells":
+		bottle.live(dt)
 
 func _ground(z: float) -> float:
 	var p := to_global(Vector3(eye.x, 0, z))
@@ -261,6 +290,66 @@ func _take(dt: float) -> void:
 	_sound(5.0, "cloth", -5.0)
 	_sound(23.3, "bottle_tap", -4.0, slot.origin)
 	_sound(BROUGHT - 1.2, "cloth")
+
+## He found the graves. She looks into the fire, at her hands, up to the mountain, and at him
+func _tell(dt: float) -> void:
+	var fire: Vector3 = Vector3(world.FIRE.x, world.height(world.FIRE.x, world.FIRE.y) + 0.25, world.FIRE.y)
+	var sad: Dictionary = Her.GRIEF
+	var plain: Dictionary = Her.PLAIN
+	# she turns her right hand up and looks at what the shovel did to it
+	var up := part(t, 13.0, 14.6) * (1.0 - part(t, 18.4, 20.0))
+	ines.reach = up
+	ines.clasp = 0.0
+	ines.wrist_to = Vector3(-0.115, 0.640, 0.330) + Vector3(0, 0.05, 0.02) * sin(PI * up)
+	ines.fingers_to = Vector3(0.42, 0.02, 0.90).normalized()
+	ines.back_to = Vector3(-0.42, -0.80, 0.18).normalized()
+	ines.lean_to = 0.06 * part(t, 5.0, 7.0) * (1.0 - part(t, 40.0, 42.0)) + 0.03 * up
+	if t < 4.4 or t > 9.4 and t < 11.6 or t > 40.2:
+		ines.gaze = _his_eyes()
+	elif t < 9.4: # down
+		_look_at(Vector3(0.10, 0.22, 0.95))
+	elif t < 18.4:
+		_look_at(ines.wrist_to + Vector3(0.05, 0.02, 0.10))
+	elif t < 24.4:
+		ines.gaze = fire
+	elif t < 27.4:
+		ines.gaze = _his_eyes()
+	elif t < 30.0:
+		ines.gaze = fire
+	elif t < 36.4: # towards the mountain
+		_look_at(Vector3(-3.2, 2.0, 6.0))
+	else: # his hand on her arm
+		_look_at(_arm_at().origin)
+	ines.mood = Her.CALM.merged(plain) if t < 4.2 else (sad if t < 24.6 or t > 29.4 and t < 41.0 else (Her.KIND.merged(plain) if t > 41.0 else Her.KIND.merged(plain).merged({"browInnerUp": 0.45}, true)))
+	ines.live(dt)
+	if t > 35.7 and t < 45.9:
+		var u := clampf((t - 35.7) / 2.25, 0.0, 1.0) * (1.0 - clampf((t - 43.6) / 2.25, 0.0, 1.0))
+		take(0, "arm", _arm_at(), seen(Transform3D(lies(Vector3(-0.75, 0.15, 0.35), Vector3(0.40, -0.35, 0.80)), Vector3(0.30, -0.74, -0.22))), u)
+	else:
+		away(0)
+	_line(0.6, "Wren", "I found the graves, Ines.")
+	_line(5.6, "Ines", "I should have told you.")
+	_line(9.6, "Wren", "You did all that by yourself?")
+	_line(13.4, "Ines", "The ground was frozen. I couldn't dig deep, so I carried stones.")
+	_line(19.6, "Ines", "Marta always left that lantern lit, so we'd find our way home.")
+	_line(24.8, "Ines", "Elias made terrible coffee. And Jonas was blind without his glasses.")
+	_line(30.4, "Ines", "There were four of them. I never found Viktor.")
+	_line(34.4, "Ines", "He climbed up to watch the sunrise every morning. Even in the snow.")
+	_line(40.0, "Wren", "I'll look for him.")
+	_line(43.4, "Ines", "Thank you.")
+	_sound(0.7, "cloth", -2.0)
+	_sound(13.1, "cloth", -7.0)
+	_sound(18.8, "cloth", -8.0)
+	_sound(36.1, "cloth", -5.0)
+	_sound(37.4, "cloth", -9.0)
+	_sound(44.0, "cloth", -7.0)
+	_sound(TOLD - 1.2, "cloth")
+
+## Her left forearm where he lays his hand: Y runs along it to her wrist
+func _arm_at() -> Transform3D:
+	var w: Vector3 = ines.wrists[0]
+	var e: Vector3 = ines.elbows[0]
+	return Transform3D(lies(w - e, Vector3(0.80, 0.62, 0.30)), w.lerp(e, ALONG))
 
 func _his_eyes() -> Vector3:
 	return man.cam.global_position

@@ -4,8 +4,10 @@ extends Node3D
 ## braid. She looks along +Z, and her zero is between her feet.
 
 const DIR := "res://assets/characters/ines/"
+const PLAIN := {"browDownLeft": 0.0, "browDownRight": 0.0, "mouthFrownLeft": 0.0, "mouthFrownRight": 0.0, "mouthPressLeft": 0.0, "mouthPressRight": 0.0} # what only GRIEF changes
 const CALM := {"browInnerUp": 0.12, "eyeSquintLeft": 0.10, "eyeSquintRight": 0.10, "mouthSmileLeft": 0.10, "mouthSmileRight": 0.08}
 const KIND := {"browInnerUp": 0.16, "eyeSquintLeft": 0.22, "eyeSquintRight": 0.22, "mouthSmileLeft": 0.34, "mouthSmileRight": 0.29, "cheekSquintLeft": 0.18, "cheekSquintRight": 0.18}
+const GRIEF := {"browInnerUp": 0.62, "browDownLeft": 0.10, "browDownRight": 0.10, "eyeSquintLeft": 0.30, "eyeSquintRight": 0.30, "mouthSmileLeft": 0.0, "mouthSmileRight": 0.0, "mouthFrownLeft": 0.34, "mouthFrownRight": 0.30, "mouthPressLeft": 0.22, "mouthPressRight": 0.22, "cheekSquintLeft": 0.0, "cheekSquintRight": 0.0}
 const SMILE := {"browInnerUp": 0.05, "eyeSquintLeft": 0.55, "eyeSquintRight": 0.55, "cheekSquintLeft": 0.7, "cheekSquintRight": 0.7, "mouthSmileLeft": 0.95, "mouthSmileRight": 0.88, "mouthUpperUpLeft": 0.22, "mouthUpperUpRight": 0.22, "mouthLowerDownLeft": 0.10, "mouthLowerDownRight": 0.10}
 var skel: Skeleton3D
 var parts := {}

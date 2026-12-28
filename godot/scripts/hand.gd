@@ -364,6 +364,53 @@ func crown(thick: float) -> Transform3D:
 	found[key] = [out, range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i))]
 	return out
 
+## Lays the hand flat on something flat, the fingers side by side. Returns the middle of the hand on that thing: X points back towards the wrist,
+## Y past the thumb and Z into the thing. `under` then holds how far the glove's skin is from it, place by place (x, y, how far).
+var under := []
+func flat() -> Transform3D:
+	var key := "%s flat" % side
+	if found.has(key):
+		for i in skel.get_bone_count():
+			skel.set_bone_pose_rotation(i, found[key][1][i])
+		under = found[key][2]
+		return found[key][0]
+	if skin.is_empty():
+		_skins()
+	_measure()
+	# how far the palm stands out, in the space of the skeleton
+	var out := -INF
+	var hand_bones: Array = skin.keys().filter(func(i: int) -> bool: return skel.get_bone_name(i).begins_with("wrist") or skel.get_bone_name(i).begins_with("metacarpal"))
+	for bone: int in hand_bones:
+		for p: Vector3 in skin[bone]:
+			out = maxf(out, (skel.get_bone_global_pose(bone) * p).dot(palm))
+	# `into`: Y is up off the thing, which lies at zero
+	var turn := Basis(Vector3.BACK.cross(-palm), -palm, Vector3.BACK).transposed()
+	rest_on(func(_q: Vector3) -> float: return 0.0, Transform3D(turn, Vector3(0, out - 0.001, 0)), 0.85)
+	var all: Array[Vector3] = []
+	for bone: int in skin:
+		if not skel.get_bone_name(bone).contains("arm"):
+			for p: Vector3 in skin[bone]:
+				all.append(skel.get_bone_global_pose(bone) * p)
+	var most := -INF
+	for p in all:
+		most = maxf(most, p.dot(palm))
+	var mid := (_at_joint(3, 1) + _at_joint(4, 1)) * 0.5 + Vector3.FORWARD * 0.015
+	mid += palm * (most - PRESS - mid.dot(palm))
+	var on := Transform3D(Basis(Vector3.BACK, Vector3.BACK.cross(-palm) if s < 0.0 else Vector3.UP, palm), mid)
+	on.basis.y = on.basis.z.cross(on.basis.x)
+	var cells := {}
+	for p in all:
+		var q := on.affine_inverse() * p
+		for i in range(-1, 2):
+			for j in range(-1, 2):
+				var c := Vector2i(roundi(q.x / 0.004) + i, roundi(q.y / 0.004) + j)
+				cells[c] = maxf(cells.get(c, -INF), q.z)
+	for c: Vector2i in cells:
+		if cells[c] > -0.035:
+			under.append(Vector3(c.x * 0.004, c.y * 0.004, maxf(0.0, -cells[c])))
+	found[key] = [on, range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i)), under]
+	return on
+
 ## Every point of the glove's skin, in the space of the hand (for the checks)
 func points() -> PackedVector3Array:
 	if skin.is_empty():
