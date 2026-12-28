@@ -152,13 +152,101 @@ func _arm_of(i: int, which: String, s: float, m: Transform3D) -> void:
 		hand = hand.lerp(wrist_to, reach)
 		fingers = fingers.slerp(fingers_to, reach)
 		back = back.lerp(back_to, reach)
-	aims._arm(which, -s, shoulder, hand, fingers, back, Vector3(s * 0.85, -0.55, -0.35))
+	if i == 0 and left > 0.0:
+		hand = hand.lerp(left_to, left)
+		fingers = fingers.slerp(left_fingers, left)
+		back = back.lerp(left_back, left)
+	var pole := Vector3(s * 0.85, -0.55, -0.35)
+	if by_leaf: # her elbow hangs down when she holds paper before her
+		pole = pole.lerp(Vector3(s * 0.42, -1.0, -0.20), left if i == 0 else reach)
+	aims._arm(which, -s, shoulder, hand, fingers, back, pole)
 	elbows[i] = skel.get_bone_global_pose(skel.find_bone("lowerarm01" + which)).origin
 	wrists[i] = skel.get_bone_global_pose(skel.find_bone("wrist" + which)).origin
 	_fingers(which, fingers, -back, k)
-	if i == 1 and reach > 0.0 and closed:
+	if leafs.has(i) and (i == 0 or by_leaf) and (left if i == 0 else reach) > 0.0:
+		var how: Dictionary = leafs[i]
+		for b: int in how.closed:
+			skel.set_bone_pose_rotation(b, skel.get_bone_pose_rotation(b).slerp((how.open[b] as Quaternion).slerp(how.closed[b], left_clasp if i == 0 else clasp), left if i == 0 else reach))
+	elif i == 1 and reach > 0.0 and closed:
 		for b: int in closed:
 			skel.set_bone_pose_rotation(b, skel.get_bone_pose_rotation(b).slerp((ready_[b] as Quaternion).slerp(closed[b], clasp), reach))
+
+# ---------- a sheet of paper in her hands (note.gd): the thumb on one side of it and the fingers on the other
+
+var left := 0.0 # the same as `reach`, `wrist_to`, `fingers_to`, `back_to` and `clasp`, for her left hand, which only ever holds paper
+var left_to := Vector3.ZERO
+var left_fingers := Vector3.FORWARD
+var left_back := Vector3.UP
+var left_clasp := 0.0
+var by_leaf := false # her right hand holds paper now, and no bottle
+var leafs := {} # for each hand: how its fingers are, and where the sheet is in it
+
+## Works out once how a hand holds a sheet. With `two` only the first finger is behind it, and the others are bent into the palm.
+func learn_leaf(i: int, two: bool) -> void:
+	var which: String = [".L", ".R"][i]
+	var s := 1.0 - 2.0 * i
+	var fingers := Vector3(-s * 0.80, 0.25, 0.45).normalized()
+	var back := Vector3(s * 0.2, -0.2, 1.0)
+	back = (back - fingers * back.dot(fingers)).normalized()
+	aims._arm(which, -s, backs["spine01"] * aims._at("upperarm01" + which), Vector3(s * 0.12, 0.80, 0.40), fingers, back, Vector3(s * 0.85, -0.55, -0.35))
+	var w := skel.get_bone_global_pose(skel.find_bone("wrist" + which)) * (bind["wrist" + which] as Transform3D).affine_inverse()
+	var bone := func(f: int, j: int) -> int: return skel.find_bone("finger%d-%d%s" % [f, j, which])
+	var at := func(f: int, j: int) -> Vector3: return skel.get_bone_global_pose(bone.call(f, j)).origin
+	var tips := {}
+	for f in range(1, 6):
+		var last := skel.get_bone_global_pose(bone.call(f, 3))
+		tips[f] = last.affine_inverse() * (last.origin + (last.origin - (at.call(f, 2) as Vector3)) * 0.85)
+	var end := func(f: int, j: int) -> Vector3: return at.call(f, j + 1) if j < 3 else skel.get_bone_global_pose(bone.call(f, 3)) * (tips[f] as Vector3)
+	var spin := func(f: int, j: int, axis: Vector3, angle: float) -> void:
+		var q := skel.get_bone_global_pose(bone.call(f, j))
+		q.basis = Basis(axis.normalized(), angle) * q.basis
+		skel.set_bone_global_pose(bone.call(f, j), q)
+	var palm := -back
+	var axis := fingers.cross(palm)
+	for f in range(2, 6):
+		var d := ((at.call(f, 2) as Vector3) - (at.call(f, 1) as Vector3)).normalized()
+		var flat := (fingers + (d - fingers * d.dot(fingers)) * 0.12 - palm * 0.0).normalized()
+		spin.call(f, 1, d.cross(flat), d.angle_to(flat))
+		for j in range(1, 4):
+			spin.call(f, j, axis, ([0.40, 0.22, 0.08] if f == 2 or not two else [1.15, 1.25, 0.60])[j - 1])
+	var way := ((end.call(2, 3) as Vector3) - (at.call(2, 2) as Vector3)).normalized()
+	var across := ((at.call(2, 1) as Vector3) - (at.call(5, 1) as Vector3)).normalized()
+	var n := way.cross(across).normalized()
+	if n.dot(palm - fingers) < 0.0:
+		n = -n
+	var most := -INF
+	for f in ([2] if two else [2, 3, 4, 5]):
+		for p: Vector3 in [at.call(f, 3), end.call(f, 3)]:
+			most = maxf(most, p.dot(n))
+	var on := (at.call(2, 3) as Vector3).lerp(end.call(2, 3), 0.45)
+	on += n * (most + FLESH - on.dot(n)) - across * (0.0 if two else 0.005)
+	var to := on + n * (FLESH + 0.0006)
+	for go in 60:
+		for j: int in [3, 2, 1]:
+			var from: Vector3 = at.call(1, j)
+			var now := ((end.call(1, 3) as Vector3) - from).normalized()
+			var want := (to - from).normalized()
+			if now.angle_to(want) > 0.002:
+				spin.call(1, j, now.cross(want), minf(now.angle_to(want) * [0.5, 0.35, 0.2][j - 1], 0.08))
+	var how := {"closed": {}, "open": {}, "held": w.affine_inverse() * Transform3D(Basis(way.cross(n), way, n), on), "fingers": w.basis.inverse() * fingers, "back": w.basis.inverse() * back, "wrist": aims._at("wrist" + which)}
+	for f in range(1, 6):
+		for j in range(1, 4):
+			var b: int = bone.call(f, j)
+			how.closed[b] = skel.get_bone_pose_rotation(b)
+			var rest := (skel.get_bone_global_rest(skel.get_bone_parent(b)).basis.get_rotation_quaternion().inverse() * skel.get_bone_global_rest(b).basis.get_rotation_quaternion())
+			how.open[b] = rest.slerp(how.closed[b], 0.45)
+	leafs[i] = how
+	pose()
+
+## Where her wrist, her fingers and the back of her hand must be to hold a sheet there: `g` as held() of note.gd gives it, in this node's space
+func for_leaf(i: int, g: Transform3D) -> Array:
+	var w: Transform3D = g * (leafs[i].held as Transform3D).affine_inverse()
+	return [w * (leafs[i].wrist as Vector3), w.basis * (leafs[i].fingers as Vector3), w.basis * (leafs[i].back as Vector3)]
+
+## And where a sheet in that hand is now
+func leaf_in(i: int) -> Transform3D:
+	var which: String = [".L", ".R"][i]
+	return skel.get_bone_global_pose(skel.find_bone("wrist" + which)) * (bind["wrist" + which] as Transform3D).affine_inverse() * (leafs[i].held as Transform3D)
 
 # ---------- a bottle in her right hand (bottle.gd). It is held by its neck, upright when her thumb is up
 

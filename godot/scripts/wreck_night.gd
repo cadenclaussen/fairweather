@@ -378,6 +378,10 @@ func _snow_over() -> void:
 				low[j * VAL_W + i] -= 3.0
 	bare.append(low)
 	Places.level(far)
+	for i in [1, 2]: # and the ground under that snow
+		var under: PackedFloat32Array = bare[i]
+		Places.level_crest(under, DEEP)
+		bare[i] = under
 	near_h = near
 	val_h = far
 
@@ -476,9 +480,11 @@ func _clear(x: float, z: float) -> bool:
 ## Trees in it are left out one by one, after all the random numbers are drawn, so the rest of the forest does not move.
 func _torn(p: Vector3, tall: float) -> bool:
 	if white: # nor where something stands on the open day
-		for q: Vector3 in Places.CLEAR + Places.Graves.CLEAR + spring.CLEAR + grove.CLEAR:
+		for q: Vector3 in Places.CLEAR + Places.Graves.CLEAR + Places.Crewman.CLEAR + spring.CLEAR + grove.CLEAR:
 			if Vector2(p.x - q.x, p.z - q.y).length() < q.z:
 				return true
+		if Places.Crewman.path(p.x, p.z).x < 3.4:
+			return true
 		# nor before the steam of the hot spring, seen from the tower over the ridge between them
 		var eye := Places.TOWER
 		var there: Vector2 = spring.POOL - eye

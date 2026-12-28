@@ -2,7 +2,8 @@ extends "res://scripts/scene_hands.gd"
 ## Ines gives Wren a bottle out of the case, and he brings it back full (docs/exploring.md, 5). This node has her space: she sits at zero and looks
 ## along +Z, with Tomas to her left (+X). He crouches before her. `t` is the time in the scene, and all he and she do comes from it.
 ## After the graves he tells her that he found them (names.gd), and lays his hand on her arm.
-## In built.had: "bottle" is the empty one, "sample" the full one, and "proof" says that she has it. "names" are the names he has read, "told" that they talked about it.
+## And he brings her Viktor's note (bench.gd), which she reads, and stands in the case.
+## In built.had: "note" is Viktor's note while he carries it, and "letter" says that she has it. "bottle" is the empty one, "sample" the full one, and "proof" says that she has it. "names" are the names he has read, "told" that they talked about it.
 
 const Sit := preload("res://scripts/ines_sit.gd")
 const Her := preload("res://scripts/ines.gd")
@@ -16,6 +17,10 @@ const LOW := 0.058 # how high on the bottle his hand is
 const GIVEN := 26.0 # how long it takes
 const BROUGHT := 28.0
 const TOLD := 50.0
+const READ := 57.0
+const Note := preload("res://scripts/note.gd")
+const STRIP := Vector2(0.043, 0.094) # where she holds the note, on the part that stands out over the flap
+const CORNER := Vector2(-0.052, -0.066) # and where her left hand holds the flap
 const ARM := 0.047 # how thick her sleeve is where he holds it, from the middle
 const ALONG := 0.38 # where that is, from her wrist to her elbow
 var ines: Node3D
@@ -27,11 +32,14 @@ var t := 0.0
 var said := {}
 var hers_then := Transform3D.IDENTITY # where the bottle was when he had let it go
 var in_hand := Transform3D.IDENTITY
+var page: MeshInstance3D # Viktor's note
+var kept: Transform3D # where it stands in the case
 
 func _init(w: Node3D, her: Node3D) -> void:
 	world = w
 	ines = her
 	ways["bottle"] = [0, func(h: Node3D) -> Transform3D: return h.wrap(Bottle.WIDE, 0.10)]
+	ways["page"] = [0, func(h: Node3D) -> Transform3D: return h.leaf()]
 	ways["arm"] = [0, func(h: Node3D) -> Transform3D: return h.wrap(ARM, 0.0)]
 
 func _ready() -> void:
@@ -53,6 +61,17 @@ func _ready() -> void:
 	add_child(body)
 	Timber.solid(body, Vector3(BLOCK.x, y + 0.28, BLOCK.z), Vector3(0.36, 0.56, 0.42), kit.basis)
 	ines.learn_clasp()
+	ines.learn_leaf(0, true)
+	ines.learn_leaf(1, false)
+	page = Note.new()
+	add_child(page)
+	page.hide()
+	# in the foam, leaning back on two of the bottles
+	var lean := INF
+	for k in 12:
+		var up := 0.006 + k * 0.008
+		lean = minf(lean, atan2(0.122 - Kit.SLOTS[1].y - Bottle.wide(Kit.FOAM - Kit.LOW + up) - 0.0015, up))
+	kept = kit.transform * Transform3D(Basis(Vector3.RIGHT, -lean), Vector3(-0.040, Kit.FOAM + 0.001, 0.122))
 
 # ---------- what E does here
 
@@ -71,12 +90,14 @@ func _about() -> String:
 	var had: Dictionary = world.built.had
 	if had.get("names", {}).size() == 3 and not had.has("told"):
 		return "tells"
+	if had.has("note"):
+		return "reads"
 	if had.has("sample"):
 		return "takes"
 	return "" if had.has("proof") or had.has("bottle") else "gives"
 
 func words(_p: CharacterBody3D) -> String:
-	return {"tells": "Tell Ines about the graves", "takes": "Give Ines the water", "gives": "Talk to Ines", "": ""}[_about()]
+	return {"tells": "Tell Ines about the graves", "reads": "Give Ines the note", "takes": "Give Ines the water", "gives": "Talk to Ines", "": ""}[_about()]
 
 func use(p: CharacterBody3D) -> void:
 	var about := _about()
@@ -86,7 +107,11 @@ func use(p: CharacterBody3D) -> void:
 	state = about
 	t = 0.0
 	said = {}
-	if state != "tells":
+	ines.by_leaf = state == "reads"
+	if state == "reads":
+		if world.sound:
+			world.sound.hush = 0.6
+	elif state != "tells":
 		bottle.show()
 		bottle.full = FILLED if state == "takes" else 0.0
 	elif world.sound:
@@ -103,13 +128,20 @@ func _process(dt: float) -> void:
 		return
 	t += dt
 	pose(dt)
-	if t >= {"gives": GIVEN, "takes": BROUGHT, "tells": TOLD}[state]:
+	if t >= {"gives": GIVEN, "takes": BROUGHT, "tells": TOLD, "reads": READ}[state]:
 		_end()
 
 func _end() -> void:
 	var had: Dictionary = world.built.had
 	if state == "tells":
 		had["told"] = true
+		if world.sound:
+			world.sound.hush = 0.0
+	elif state == "reads":
+		had.erase("note")
+		had["letter"] = true
+		ines.left = 0.0
+		ines.by_leaf = false
 		if world.sound:
 			world.sound.hush = 0.0
 	elif state == "gives":
@@ -176,6 +208,10 @@ func pose(dt: float) -> void:
 		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.10], [8.6, HERE, 0.16, -0.10], [10.2, HERE, 0.20, -0.20], [14.4, HERE, 0.20, -0.20], [15.8, HERE, 0.16, -0.09], [35.6, HERE, 0.16, -0.08], [37.2, near, 0.20, -0.30], [39.4, near, 0.20, -0.30], [40.8, near, 0.21, -0.03], [44.2, near, 0.21, -0.03], [45.8, HERE, 0.16, -0.05], [TOLD - 1.3, HERE, 0.16, -0.02], [TOLD, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
 		low = part(t, 0.2, 1.5) * (1.0 - part(t, TOLD - 1.3, TOLD))
 		_tell(dt)
+	elif state == "reads":
+		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.06], [5.4, HERE, 0.16, -0.06], [6.6, HERE, 0.17, -0.17], [9.0, HERE, 0.17, -0.17], [10.6, HERE, 0.17, -0.08], [44.0, HERE, 0.17, -0.06], [45.6, HERE, 0.26, -0.20], [48.6, HERE, 0.26, -0.20], [50.2, HERE, 0.16, -0.04], [READ - 1.3, HERE, 0.16, -0.04], [READ, Vector3(HERE.x, _ground(1.25) + 1.66, 1.25), 0.16, -0.06]], t)
+		low = part(t, 0.2, 1.5) * (1.0 - part(t, READ - 1.3, READ))
+		_letter(dt)
 	else:
 		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.12], [4.6, HERE, 0.16, -0.12], [6.2, HERE, 0.17, 0.0], [21.0, HERE, 0.17, -0.02], [22.5, HERE, 0.24, -0.16], [24.6, HERE, 0.16, -0.02], [BROUGHT - 1.3, HERE, 0.16, -0.02], [BROUGHT, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
 		low = part(t, 0.2, 1.5) * (1.0 - part(t, BROUGHT - 1.3, BROUGHT))
@@ -183,7 +219,7 @@ func pose(dt: float) -> void:
 	if t < 1.5: # his steps
 		eye.y += 0.02 * sin(t * 8.0) * sin(PI * t / 1.5)
 	show_eyes(_ground(eye.z) - 0.05 * low)
-	if state != "tells":
+	if state in ["gives", "takes"]:
 		bottle.live(dt)
 
 func _ground(z: float) -> float:
@@ -344,6 +380,122 @@ func _tell(dt: float) -> void:
 	_sound(37.4, "cloth", -9.0)
 	_sound(44.0, "cloth", -7.0)
 	_sound(TOLD - 1.2, "cloth")
+
+## Viktor's note. He holds it out to her, she looks at her name on it, brings the flap down with her other hand, reads, and stands it in the case
+func _letter(dt: float) -> void:
+	var fire: Vector3 = Vector3(world.FIRE.x, world.height(world.FIRE.x, world.FIRE.y) + 0.25, world.FIRE.y)
+	# the note: X to her right, so towards -X, and Z to her eyes
+	var facing := func(at: Vector3, back: float, turn: float, roll: float) -> Transform3D:
+		return Transform3D(Basis(Vector3.UP, PI + turn) * Basis(Vector3.RIGHT, -back) * Basis(Vector3.BACK, roll), at)
+	var gone := seen(Transform3D(Basis(Vector3.UP, PI) * Basis.from_euler(Vector3(-0.5, 0.2, 0.5)), Vector3(0.22, -0.78, -0.20)))
+	var offer: Transform3D = facing.call(Vector3(0.020, 0.715, 0.600), 0.85, -0.10, 0.05)
+	var name_: Transform3D = facing.call(Vector3(0.000, 0.775, 0.500), 0.62, 0.0, -0.03)
+	var read: Transform3D = facing.call(Vector3(0.000, 0.815 + 0.002 * sin(breath * 1.6), 0.500), 0.52, 0.0, -0.02 + 0.008 * sin(breath * 0.8))
+	var lowered: Transform3D = facing.call(Vector3(-0.010, 0.735, 0.455), 0.95, 0.0, -0.05)
+	var over := Transform3D(kept.basis, kept.origin + Vector3(0.035, 0.150, 0.0))
+	var keys := [[7.3, offer], [8.1, offer], [9.9, name_], [11.4, name_], [13.6, read], [24.0, read], [25.6, lowered], [44.2, lowered], [46.0, over], [47.0, kept], [47.5, kept]]
+	var g := along(keys, t)
+	# the flap
+	var fold := lerpf(PI, Note.REST, part(t, 1.0, 2.0))
+	fold = lerpf(fold, 1.05, part(t, 12.75, 13.95))
+	if t > 13.95:
+		fold = Note.FLAT + (1.05 - Note.FLAT) * exp(-(t - 13.95) * 5.5) * cos((t - 13.95) * 8.0)
+	fold = lerpf(fold, PI - 0.06, part(t, 41.7, 43.0))
+	fold = lerpf(fold, Note.REST + 0.06, part(t, 43.6, 44.6))
+	page.fold = fold
+	page.sag = 2.4 * (sin(PI * part(t, 12.75, 14.1)) - sin(PI * part(t, 41.7, 43.1)))
+	page.curl = 0.4
+	page.visible = t > 3.9
+	# her right hand: open beside it, then round it, and it stays there until the note stands in the case
+	var strip: Transform3D = page.held(STRIP, Vector2(-1, 0))
+	var hand := g * strip
+	var aside := part(t, 6.0, 7.3)
+	hand = hand.translated_local(Vector3(0, -0.060 * (1.0 - aside), 0.010 * (1.0 - aside)))
+	hand = hand.translated_local(Vector3(0, -0.065 * part(t, 47.45, 48.3), 0.006 * part(t, 47.45, 48.0)))
+	var a: Array = ines.for_leaf(1, hand)
+	ines.reach = part(t, 4.9, 6.6) * (1.0 - part(t, 48.1, 49.6))
+	ines.wrist_to = a[0] + Vector3(0, 0.05, 0.03) * sin(PI * ines.reach)
+	ines.fingers_to = a[1]
+	ines.back_to = a[2]
+	ines.clasp = part(t, 7.2, 7.7) * (1.0 - part(t, 47.15, 47.6))
+	# her left hand
+	var down := part(t, 11.2, 12.7) * (1.0 - part(t, 14.0, 15.4))
+	var up := part(t, 40.0, 41.6) * (1.0 - part(t, 43.2, 44.6))
+	var flap: Transform3D = page.held(CORNER, Vector2(1, 0), true)
+	var off := 1.0 - part(t, 12.0, 12.6) + part(t, 13.95, 14.4) if t < 30.0 else 1.0 - part(t, 40.9, 41.5) + part(t, 43.1, 43.6)
+	if t > 13.95 and t < 30.0 or t > 43.05:
+		pass # it stays where she let go
+	else:
+		flap_at = g * flap
+	var b: Array = ines.for_leaf(0, flap_at.translated_local(Vector3(0, -0.060 * off, 0.008 * off)))
+	ines.left = down + up
+	ines.left_to = b[0] + Vector3(0, 0.03, 0.03) * sin(PI * ines.left)
+	ines.left_fingers = b[1]
+	ines.left_back = b[2]
+	ines.left_clasp = 1.0 - clampf(off, 0.0, 1.0)
+	ines.lean_to = 0.07 * part(t, 5.0, 6.4) * (1.0 - part(t, 8.2, 9.4)) + 0.04 * part(t, 13.0, 15.0) * (1.0 - part(t, 24.0, 26.0)) + 0.09 * part(t, 44.4, 45.8) * (1.0 - part(t, 48.2, 49.6))
+	# where she looks
+	var lines: Vector3 = g * Vector3(0.05 * sin(t * 2.3), lerpf(0.075, -0.070, clampf((t - 14.6) / 8.6, 0.0, 1.0)), 0)
+	if t < 5.6:
+		ines.gaze = _his_eyes()
+	elif t < 14.4:
+		_look_at(g * Vector3(0, 0.045, 0))
+	elif t < 25.0:
+		_look_at(lines)
+	elif t < 27.6 or t > 32.4 and t < 38.6 or t > 49.8:
+		ines.gaze = _his_eyes()
+	elif t < 32.4:
+		ines.gaze = fire
+	elif t < 40.4: # up to where he sat
+		_look_at(Vector3(-3.2, 2.2, 6.0))
+	elif t < 44.2:
+		_look_at(g * Vector3(0, 0.02, 0))
+	else:
+		_look_at(kept * Vector3(0, 0.06, 0))
+	var plain: Dictionary = Her.PLAIN
+	ines.mood = Her.CALM.merged(plain) if t < 2.4 else (Her.GRIEF if t < 22.5 or t > 27.0 and t < 33.0 else Her.KIND.merged(plain).merged({"browInnerUp": 0.45}, true))
+	ines.live(dt)
+	# it goes exactly with the hand that holds it
+	if t < 7.7:
+		page.transform = mix(gone, offer, part(t, 3.9, 5.5))
+		in_hand = page.transform
+	elif t < 47.0:
+		var hers: Transform3D = ines.leaf_in(1) * strip.affine_inverse()
+		page.transform = mix(in_hand, hers, part(t, 7.7, 8.1))
+	else:
+		page.transform = mix(ines.leaf_in(1) * strip.affine_inverse() if t < 47.2 else page.transform, kept, part(t, 47.0, 47.2))
+	page.show_so()
+	# his hand
+	if t > 3.9 and t < 9.6:
+		var side: Transform3D = page.held(Vector2(-0.047, 0.046), Vector2(1, 0), true)
+		if t < 8.15:
+			hers_then = page.transform * side
+		var let := part(t, 8.15, 8.6)
+		var goes := part(t, 8.35, 9.6)
+		var h := hers_then.translated_local(Vector3(0, -0.060 * let, 0.008 * let))
+		h = mix(h, gone * side, goes)
+		hold(0, "page", h, 1.0 - 0.5 * let)
+	else:
+		away(0)
+	_line(0.6, "Wren", "I found Viktor.")
+	_line(2.8, "Wren", "He's up on the ridge, where he watched the sun come up.")
+	_line(6.2, "Wren", "He left you this.")
+	_line(24.6, "Ines", "He was looking for me.")
+	_line(28.0, "Ines", "I never lit a fire. I was afraid they'd see it.")
+	_line(32.6, "Wren", "He knew you got away. He wasn't afraid for you.")
+	_line(36.4, "Ines", "He always said that ridge had the best view in the valley.")
+	_line(40.6, "Wren", "It does. He built a bench up there. For two.")
+	_line(50.4, "Ines", "When this is over, I'm going to go and sit on it.")
+	_sound(0.7, "cloth", -2.0)
+	_sound(4.2, "cloth", -5.0)
+	_sound(7.6, "paper", -6.0, offer.origin)
+	_sound(8.7, "cloth", -7.0)
+	_sound(12.9, "paper", 0.0, read.origin)
+	_sound(42.0, "paper", -2.0, lowered.origin)
+	_sound(47.1, "paper", -8.0, kept.origin)
+	_sound(READ - 1.2, "cloth")
+
+var flap_at := Transform3D.IDENTITY
 
 ## Her left forearm where he lays his hand: Y runs along it to her wrist
 func _arm_at() -> Transform3D:

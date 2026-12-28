@@ -760,13 +760,19 @@
 - **Solution**: `fits()` in `scripts/solid.gd`, asked in `_fight()` in `bear.gd`. `solid_check`, `bear_check`, `bear_day_check` and `wild_check -- bear` pass
 
 ### 92. The missing crewman
-- **Status**: IN_PROGRESS
+- **Status**: COMPLETED
 - **Type**: Feature
 - **Requested**: "begin on the missing crewman, do the animations, and then show me, no need to stop every time" (user, 2026-12-28). Frozen sitting up, facing the sunrise. Sad, not gory. He has a note for Ines (`docs/exploring.md`, 8)
 - **Acceptance Criteria**:
-  - [ ] He sits on the knoll at 104, -1384, facing where the sun comes up, and is clearly long dead without anything gory
-  - [ ] He looks like a real person up close, not like Tomas or Ines
-  - [ ] Wren takes the note from him and reads it. No clipping hands, nothing floats, no jumps, no sleeve ends in the air
-  - [ ] He brings the note to Ines at the fire and she reads it
-  - [ ] It works with the bear's fur on, has sound and a check script
-  - [ ] The user has played it
+  - [x] He sits on the crest at -15, -1278 (moved from 104, -1384, which never sees the sunrise), facing where the sun comes up, and is clearly long dead without anything gory
+  - [x] He looks like a real person up close, not like Tomas or Ines
+  - [x] Wren takes the note from him and reads it. No clipping hands, nothing floats, no jumps, no sleeve ends in the air
+  - [x] He brings the note to Ines at the fire and she reads it
+  - [x] It works with the bear's fur on, has sound and a check script
+  - [x] The user has played it (2026-12-28, agreed)
+- **Failures**:
+  - The first spot lay in a dip without a sunrise. The crest above the shore has one, but every way up was steeper than 50 degrees, so nobody could get there. Found by walking it in a check, not by looking.
+  - Ways up that a search found by average slope still had banks that turned him off the path. It works when each triangle of the ground is measured.
+  - The note first slid under Viktor's hand to the far side, Wren's fingers went into the trouser leg under it, and his arm went through his own knee. Pictures from afar did not show it, the check did.
+  - The user played it (2026-12-28): his arm went through his leg, and his left arm came over in a strange way. He reached across himself with the far hand, and the check only looked at the left arm. The whole movement was planned again: the near hand takes the note by its side, palm up, brings it round, and the left one takes it over in front of him. The check now measures both arms against both legs, his sleeve against Viktor, and how far each wrist bends (before: up to about 90 degrees).
+- **Solution**: `scripts/crewman.gd` (place, path, bench, snow), `scripts/bench.gd` (the scene), `scripts/note.gd` (the page), `_letter()` in `scripts/handover.gd` with a paper grip for both of Ines's hands in `scripts/ines_sit.gd`, and `tools/viktor/`. `scripts/crewman_check.gd` plays all of it (bench, furs, ways, fire), and the older checks of the fire, the graves, the bottle, the buildings and Days 1 and 2 still pass.

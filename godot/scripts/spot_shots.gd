@@ -2,7 +2,7 @@ extends SceneTree
 ## Pictures of the places of the open day (docs/exploring.md), each with a post where it will stand: tools/open_shots.sh spots
 ## The eye stands where the forest and the land leave the view free.
 const SPOTS := [["cabin", Vector2(856, 268), 26.0], ["tower", Vector2(-820, -552), 46.0], ["spring", Vector2(-672, -388), 22.0], ["waterfall", Vector2(-795, -306), 26.0],
-	["bridge", Vector2(-596, -509), 26.0], ["grove", Vector2(-600, -612), 24.0], ["graves", Vector2(-330, -1254), 20.0], ["crewman", Vector2(104, -1384), 18.0],
+	["bridge", Vector2(-596, -509), 26.0], ["grove", Vector2(-600, -612), 24.0], ["graves", Vector2(-330, -1254), 20.0], ["crewman", Vector2(-15, -1278.4), 12.0],
 	["old_bear", Vector2(-864, -1444), 30.0], ["fire_1", Vector2(-600, 180), 26.0], ["fire_2", Vector2(-584, -1020), 26.0], ["fire_3", Vector2(448, -996), 26.0]]
 
 func _initialize() -> void:

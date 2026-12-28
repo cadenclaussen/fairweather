@@ -78,7 +78,7 @@ func _open() -> void:
 	m.albedo_color = Color("1e6fd0")
 	pole.material = m
 	for s: Array in SPOTS:
-		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves"]: # they stand there already
+		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
 
 func new_bear() -> void:
@@ -226,6 +226,9 @@ func go(i: int) -> void:
 		if steep < least:
 			least = steep
 			eye = q
+	if SPOTS[i][0] == "crewman": # on the last part of the path, below the ridge
+		eye = Vector2(-20.0, -1269.4)
+		p = Vector2(-24.7, -1269.6)
 	player.velocity = Vector3.ZERO
 	player.position = at(eye.x, eye.y, 0.1)
 	player.rotation.y = atan2(eye.x - p.x, eye.y - p.y)

@@ -1,7 +1,8 @@
 extends Node3D
-## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower, the rope bridge and the graves.
+## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower, the rope bridge, the graves and the crewman.
 
 const Graves := preload("res://scripts/graves.gd")
+const Crewman := preload("res://scripts/crewman.gd")
 const CABIN := Vector2(856, 268) # on a point of the land's grid, so that the ground round it can be made level
 const CABIN_Y := 76.9 # the top of the snow there
 const TOWER := Vector2(-820, -552)
@@ -10,6 +11,7 @@ var cabin: Node3D
 var tower: Node3D
 var bridge: Node3D
 var graves: Node3D
+var crewman: Node3D
 var world: Node3D
 var had := {} # what he has taken: "pick", "knife", "peaches", "rope"; and the "names" he has read at the graves
 var soft := -1.0 # how soft the sun's shadows were before he came near the cabin
@@ -25,10 +27,12 @@ func _init(w: Node3D) -> void:
 	add_child(bridge)
 	graves = Graves.new(w)
 	add_child(graves)
+	crewman = Crewman.new(w)
+	add_child(crewman)
 
 ## What E would use here, or null. Each has ready_for(), words() and use().
 func near(p: CharacterBody3D) -> Node3D:
-	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work, graves.names] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
+	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work, graves.names, crewman.bench] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
 		if n.ready_for(p):
 			return n
 	return null
@@ -57,8 +61,20 @@ func _process(_dt: float) -> void:
 		world.moon.light_angular_distance = soft
 		soft = -1.0
 
-## Levels the ground the cabin stands on
+## Levels the ground the cabin stands on, and the top of the crest where the crewman sits
 static func level(h: PackedFloat32Array) -> void:
 	for j in range(-1, 2):
 		for i in range(-1, 2):
 			h[(int((CABIN.y + 1640.0) / 4.0) + j) * 601 + int((CABIN.x + 1200.0) / 4.0) + i] = CABIN_Y
+	level_crest(h)
+
+## The crest where the crewman sits, and the path up to it
+static func level_crest(h: PackedFloat32Array, under := 0.0) -> void:
+	for z in range(-1288, -1211, 4):
+		for x in range(-72, -5, 4):
+			var p := Crewman.path(x, z)
+			var n := int((z + 1640) / 4) * 601 + int((x + 1200) / 4)
+			if p.x < Crewman.PATH_WIDE + 1.6:
+				h[n] = lerpf(h[n], minf(h[n], p.y - under) if under else p.y, 1.0 - smoothstep(Crewman.PATH_WIDE, Crewman.PATH_WIDE + 1.6, p.x))
+	for p: Vector3 in Crewman.TOP:
+		h[int((p.z + 1640.0) / 4.0) * 601 + int((p.x + 1200.0) / 4.0)] = p.y - under

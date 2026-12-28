@@ -25,6 +25,8 @@ Everything here is free. Add a line before adding a file.
 | `characters/ines/`: boots, "Shoes Biker Boots female" by Mindfront (http://www.makehumancommunity.org), tops cut off | MakeHuman community pack Shoes 03 | CC-BY 4.0: **credit them in the game** |
 | `characters/ines/`: the neck of her jumper, "Knitted Sweater 01" by Mindfront (http://www.makehumancommunity.org), recoloured and cut | MakeHuman community pack Shirts 02 | CC-BY 4.0: **credit them in the game** |
 | `characters/ines/`: hair, brows, braid, scarf, skin detail | Made for this project in code (`tools/ines/`) | Our own |
+| `characters/viktor/`, `made/viktor.res`: body, skin, eyes, trousers from the MakeHuman community asset packs (CC0), jacket and boots the same as Tomas's, by Elvaerwyn, punkduck and Mindfront (listed above) | MakeHuman community packs | CC0, and CC-BY 4.0 for jacket and boots: **credit them in the game** |
+| `characters/viktor/`: beard, hat, frost and snow; `made/note.png`, `note_back.png` (with the font Caveat, listed here) | Made for this project in code (`tools/viktor/`) | Our own |
 | `characters/tomas/`: beard, hat, splint, fleece, skin detail | Made for this project in code (`tools/tomas/`) | Our own |
 | `fonts/Cinzel.ttf`, the lettering of the name and the menus: Cinzel by The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel) | Google Fonts | SIL Open Font License 1.1 (`fonts/Cinzel-OFL.txt`) |
 | `fonts/Caveat.ttf`, the handwriting on the paper map: Caveat by The Caveat Project Authors (https://github.com/googlefonts/caveat) | Google Fonts | SIL Open Font License 1.1 (`fonts/Caveat-OFL.txt`) |

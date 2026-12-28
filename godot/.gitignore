@@ -2,3 +2,7 @@
 build/
 .DS_Store
 shots/
+# Only the tools need these (tools/viktor/README.md)
+assets/characters/viktor/viktor.glb
+assets/characters/viktor/viktor.glb.import
+assets/characters/viktor/*.res

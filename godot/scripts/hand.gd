@@ -330,6 +330,62 @@ func pinch(thick: float) -> Transform3D:
 	found[key] = [out, kept]
 	return out
 
+## Holds a sheet of paper: the thumb on one side and the fingers on the other. With `two` only the first finger is behind it, and the others are
+## bent back into the palm. Returns where the thumb presses: Y goes on into the sheet, away from the hand, and Z out of it on the thumb's side.
+func leaf(two := false) -> Transform3D:
+	var key := "%s leaf %s" % [side, two]
+	if found.has(key):
+		for i in skel.get_bone_count():
+			skel.set_bone_pose_rotation(i, found[key][1][i])
+		return found[key][0]
+	if skin.is_empty():
+		_skins()
+	_measure()
+	var across := (_at_joint(2, 1) - _at_joint(5, 1)).normalized()
+	for f in range(2, 6):
+		var d := (_at_joint(f, 2) - _at_joint(f, 1)).normalized()
+		var flat := (d - across * d.dot(across) * 0.9).normalized()
+		_spin(f, 1, d.cross(flat), d.angle_to(flat))
+		for j in range(1, 4):
+			_spin(f, j, across * s, ([0.24, 0.10, -0.02] if f == 2 or not two else [[1.05, 1.15, 0.55], [1.20, 1.25, 0.60], [1.28, 1.30, 0.60]][f - 3])[j - 1])
+	# the sheet lies against the end of the first finger
+	var way := (_tip(2) - _at_joint(2, 2)).normalized()
+	var n := way.cross(across).normalized()
+	if n.dot(palm + Vector3.BACK) < 0.0:
+		n = -n
+	var most := -INF
+	for f in ([2] if two else [2, 3, 4, 5]):
+		for j in [2, 3]:
+			for p: Vector3 in skin.get(_bone(f, j), []):
+				most = maxf(most, (skel.get_bone_global_pose(_bone(f, j)) * p).dot(n))
+	if not two: # the others come up to it too
+		for f in range(2, 6):
+			for go in 24:
+				var high := -INF
+				for p: Vector3 in skin.get(_bone(f, 3), []):
+					high = maxf(high, (skel.get_bone_global_pose(_bone(f, 3)) * p).dot(n))
+				if high > most - 0.0008:
+					break
+				_spin(f, 1, across * s, 0.006)
+	for f in ([2] if two else [2, 3, 4, 5]):
+		for p: Vector3 in skin.get(_bone(f, 3), []):
+			most = maxf(most, (skel.get_bone_global_pose(_bone(f, 3)) * p).dot(n))
+	var on := _at_joint(2, 3).lerp(_tip(2), 0.35)
+	on += n * (most + 0.0003 - on.dot(n)) # paper does not give, as leather does - across * (0.001 if two else 0.006)
+	var lift := FAT
+	_reach(1, on + n * lift, 60)
+	for i in 40: # until the thumb only presses on it
+		var low := INF
+		for p: Vector3 in skin.get(_bone(1, 3), []):
+			low = minf(low, (skel.get_bone_global_pose(_bone(1, 3)) * p - on).dot(n))
+		if low > 0.0002 and low < 0.0008:
+			break
+		lift += 0.0005 - low
+		_reach(1, on + n * lift, 14)
+	var out := Transform3D(Basis(way.cross(n), way, n), on)
+	found[key] = [out, range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i))]
+	return out
+
 ## Holds a cap from above with the ends of all five fingers, as one does to unscrew it. Returns the middle of the cap: Y points out of the hand,
 ## to what the cap sits on, and X back towards the wrist.
 func crown(thick: float) -> Transform3D:

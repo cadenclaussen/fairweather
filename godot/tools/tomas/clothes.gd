@@ -4,7 +4,7 @@ extends SceneTree
 ## Bandages: they were wound round the boot tops too, and are drawn in to the trousers.
 ## Jacket: it comes as big flat faces with sharp corners. They are split and rounded, and each point follows
 ## the same bones as the cloth round it, or it tears when he sits.
-## godot --headless --path . -s tools/tomas/clothes.gd            and the same with -- ines for hers
+## godot --headless --path . -s tools/tomas/clothes.gd            and the same with -- ines for hers, or -- viktor
 
 var DIR := "res://assets/characters/tomas/"
 const BOOT := 0.135 # what is higher than this on a boot is inside the trousers
@@ -21,7 +21,10 @@ func _initialize() -> void:
 	if ines:
 		DIR = "res://assets/characters/ines/"
 		collar = 1.375
-	var body: Node3D = (load(DIR + ("ines.glb" if ines else "tomas.glb")) as PackedScene).instantiate()
+	var viktor := OS.get_cmdline_user_args().has("viktor")
+	if viktor:
+		DIR = "res://assets/characters/viktor/"
+	var body: Node3D = (load(DIR + ("ines.glb" if ines else ("viktor.glb" if viktor else "tomas.glb"))) as PackedScene).instantiate()
 	var trousers: PackedVector3Array = body.find_children("pants", "MeshInstance3D", true, false)[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		if m.name == "boots":
@@ -30,7 +33,7 @@ func _initialize() -> void:
 			_save(m, _wrap(m.mesh.surface_get_arrays(0), trousers))
 		elif m.name == "jacket":
 			_save(m, _jacket(m.mesh.surface_get_arrays(0)))
-	if not ines:
+	if not ines and not viktor:
 		_clean("jacket_color")
 	_plain("jacket_color")
 	_plain("jacket_normal")

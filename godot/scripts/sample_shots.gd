@@ -1,6 +1,6 @@
 extends SceneTree
 ## Films the scenes with Ines's bottle as he sees them into shots/bottle_*.png:
-##   tools/open_shots.sh bottle give|fill|bring|tell [from] [to] [step]      seconds; "side" from beside him, "near" close to the bottle, "fur": with the bear's fur on
+##   tools/open_shots.sh bottle give|fill|bring|tell|note [from] [to] [step]      seconds; "side" from beside him, "over" from over his shoulder, "near" close to the bottle, "fur": with the bear's fur on
 func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)
 	_run()
@@ -40,19 +40,19 @@ func _run() -> void:
 		p.global_position = c.to_global(Vector3(0.7, 0, 1.9))
 		p.global_position.y = w.height(p.global_position.x, p.global_position.z)
 		p.rotation.y = c.rotation.y + 0.3
-	w.built.had = {"bottle": true} if fills else ({"names": {0: 1, 1: 1, 2: 1}} if args.has("tell") else {"sample": true} if args.has("bring") else {})
+	w.built.had = {"bottle": true} if fills else ({"names": {0: 1, 1: 1, 2: 1}} if args.has("tell") else {"sample": true} if args.has("bring") else {"note": true} if args.has("note") else {})
 	for i in 40:
 		await process_frame
 	preload("res://scripts/pelt.gd").wear(args.has("fur"))
 	c.use(p)
 	c.set_process(false)
 	w.fireside.set_process(false)
-	if args.has("side"):
+	if args.has("side") or args.has("over"):
 		var eye := Camera3D.new()
 		eye.fov = 50
 		eye.near = 0.03
 		root.add_child(eye)
-		eye.global_position = c.to_global(Vector3(-1.1, 0.75, -0.7) if fills else Vector3(-0.75, 1.25, 1.55))
+		eye.global_position = c.to_global(Vector3(0.50, 1.15, 1.25) if args.has("over") else Vector3(-1.1, 0.75, -0.7) if fills else Vector3(-0.75, 1.25, 1.55))
 		eye.look_at(c.to_global(Vector3(0, 0.35, -0.2) if fills else Vector3(-0.1, 0.75, 0.4)))
 		eye.make_current()
 	var near: Camera3D = null
@@ -64,7 +64,7 @@ func _run() -> void:
 		near.make_current()
 	var i := 0
 	var last: float = n[1] if n.size() > 1 else 99.0
-	var ends: float = c.ENDS if fills else c.TOLD if args.has("tell") else (c.BROUGHT if args.has("bring") else c.GIVEN)
+	var ends: float = c.ENDS if fills else c.TOLD if args.has("tell") else c.READ if args.has("note") else (c.BROUGHT if args.has("bring") else c.GIVEN)
 	var next: float = n[0] if n.size() else 0.5
 	var step: float = n[2] if n.size() > 2 else 1.0
 	while c.t < minf(last, ends) - 0.02:
