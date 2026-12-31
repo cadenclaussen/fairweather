@@ -1,9 +1,10 @@
 extends Node3D
-## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower, the rope bridge, the graves, the crewman, and where the old bear lives.
+## What stands in the valley on the open day (docs/exploring.md): the trapper's cabin, the lookout tower, the rope bridge, the graves, the crewman, where the old bear lives, and the signal fires.
 
 const Graves := preload("res://scripts/graves.gd")
 const Crewman := preload("res://scripts/crewman.gd")
 const OldLair := preload("res://scripts/old_lair.gd")
+const Signals := preload("res://scripts/signal_fires.gd")
 const CABIN := Vector2(856, 268) # on a point of the land's grid, so that the ground round it can be made level
 const CABIN_Y := 76.9 # the top of the snow there
 const TOWER := Vector2(-820, -552)
@@ -14,6 +15,7 @@ var bridge: Node3D
 var graves: Node3D
 var crewman: Node3D
 var haunt: Node3D
+var signals: Node3D
 var world: Node3D
 var had := {} # what he has taken: "pick", "knife", "peaches", "rope"; and the "names" he has read at the graves
 var soft := -1.0 # how soft the sun's shadows were before he came near the cabin
@@ -33,10 +35,12 @@ func _init(w: Node3D) -> void:
 	add_child(crewman)
 	haunt = OldLair.new(w)
 	add_child(haunt)
+	signals = Signals.new(w)
+	add_child(signals)
 
 ## What E would use here, or null. Each has ready_for(), words() and use().
 func near(p: CharacterBody3D) -> Node3D:
-	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work, graves.names, crewman.bench] + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
+	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work, graves.names, crewman.bench] + signals.scenes + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
 		if n.ready_for(p):
 			return n
 	return null
@@ -72,8 +76,9 @@ static func level(h: PackedFloat32Array) -> void:
 			h[(int((CABIN.y + 1640.0) / 4.0) + j) * 601 + int((CABIN.x + 1200.0) / 4.0) + i] = CABIN_Y
 	level_crest(h)
 
-## The crest where the crewman sits, and the path up to it
+## The crest where the crewman sits, the path up to it, and the ground under the signal fires
 static func level_crest(h: PackedFloat32Array, under := 0.0) -> void:
+	Signals.level(h, under)
 	for z in range(-1288, -1211, 4):
 		for x in range(-72, -5, 4):
 			var p := Crewman.path(x, z)

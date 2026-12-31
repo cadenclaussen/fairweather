@@ -93,6 +93,14 @@ const VIEWS := {
 	"graves_side": [Vector2(-334.2, -1252.6), 1.5, Vector2(-329.5, -1254.2), 0.3, 66.0],
 	"graves_back": [Vector2(-326.2, -1258.6), 1.7, Vector2(-330, -1253.0), 0.5, 66.0],
 	"graves_shovel": [Vector2(-325.9, -1252.4), 1.45, Vector2(-327.0, -1254.4), 0.55, 60.0],
+	"signal1": [Vector2(-603.5, 180.0), 1.66, Vector2(-596.0, 176.0), 1.2, 62.0],
+	"signal1_far": [Vector2(-560.0, 164.0), 1.66, Vector2(-596.0, 176.0), 2.0, 50.0],
+	"signal2": [Vector2(-583.0, -1018.5), 1.66, Vector2(-576.0, -1020.0), 1.2, 62.0],
+	"signal2_far": [Vector2(-562.0, -996.0), 1.66, Vector2(-576.0, -1020.0), 2.0, 55.0],
+	"signal3": [Vector2(433.5, -999.0), 1.66, Vector2(432.0, -992.0), 1.0, 62.0],
+	"signal3_far": [Vector2(414.0, -1008.0), 1.66, Vector2(432.0, -992.0), 1.5, 55.0],
+	"signal_in": [Vector2(-598.2, 176.3), 1.0, Vector2(-596.7, 176.1), 0.15, 60.0],
+	"signal_board": [Vector2(-598.0, 180.6), 1.55, Vector2(-597.3, 178.6), 1.25, 50.0],
 	"above": [Vector2(60, 130), 110.0, Vector2(-90, -130), 0.0, 60.0]}
 
 func _initialize() -> void:
@@ -130,6 +138,9 @@ func _run() -> void:
 		w.evening.show_at(w.evening.DUSK)
 	else:
 		w.evening.dawn()
+	if args.has("lit"): # the signal fires burn
+		for k in 3:
+			w.built.signals.resume(k, 150.0)
 	if args.has("later"): # a minute goes by, so that steam has risen
 		Engine.time_scale = 12.0
 		await create_timer(60.0).timeout

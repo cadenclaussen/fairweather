@@ -79,17 +79,18 @@ func wood(key: String, picture: String, tint: Color) -> void:
 	mats[key] = m
 
 ## The end of a sawn log: rings, cracks and a dark rim
-func _rings() -> ImageTexture:
+## The end of a log: its rings, and where it has cracked as it dried
+func _rings(cracks := [0.4, 2.3, -1.7], deep := 0.75, from := 0.0) -> ImageTexture:
 	var im := Image.create(128, 128, true, Image.FORMAT_RGB8)
 	for j in 128:
 		for i in 128:
 			var p := Vector2(i - 63.5, j - 63.5) / 63.5
-			var r := p.length() + noise.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.12
+			var r := p.length() + noise.get_noise_2d(p.x * 2.0 + from, p.y * 2.0) * 0.12
 			var c := Color(0.50, 0.40, 0.29).lerp(Color(0.33, 0.25, 0.17), 0.5 + 0.5 * sin(r * 62.0 + noise.get_noise_1d(r * 9.0) * 5.0))
 			c = c.lerp(Color(0.40, 0.38, 0.35), 0.45) # weathered grey
 			var a := p.angle()
-			for q: float in [0.4, 2.3, -1.7]:
-				c = c.darkened(0.75 * smoothstep(0.05, 0.0, absf(angle_difference(a, q + r * 0.3)) * r) * smoothstep(0.95, 0.2, r))
+			for q: float in cracks:
+				c = c.darkened(deep * smoothstep(0.05, 0.0, absf(angle_difference(a, q + r * 0.3)) * r) * smoothstep(0.95, 0.2, r))
 			im.set_pixel(i, j, c.darkened(0.5 * smoothstep(0.86, 1.0, r)))
 	im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)

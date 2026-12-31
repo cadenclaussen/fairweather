@@ -83,7 +83,7 @@ func _open() -> void:
 	m.albedo_color = Color("1e6fd0")
 	pole.material = m
 	for s: Array in SPOTS:
-		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman", "old_bear"]: # they stand there already
+		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman", "old_bear", "fire_1", "fire_2", "fire_3"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
 
 ## Asleep in his bed, and whole

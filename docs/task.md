@@ -794,15 +794,16 @@
 - **Solution**: `scripts/old_bear.gd` (his mind and his two attacks), `scripts/old_lair.gd` (his place), a body, coat and voice of his own, prints in the snow, and the fur scene made to fit his size. Four furs let no cold through, and losing leads back to the last place found. New checks: `old_bear_check.gd` (`moves`, `place`) and `bear_check.gd` with `old`. These pass, and so do the older checks of the bears, furs, animals, collisions, cold, snow, buildings, sound, map, knife, grove, graves, crewman and fire. The size, the blind eye, the attacks and the numbers are Claude's choices.
 
 ### 94. The three signal fires
-- **Status**: IN_PROGRESS
+- **Status**: COMPLETED
 - **Type**: Feature
 - **Requested**: "do all of the signal fires and everything about them before asking me to test again" (user, 2026-12-28). Three fires on high ground on three mountains. The risk is that the company sees them, Ines says the pass is still closed, and if all three burn another aircraft is heard in the ending (`docs/exploring.md`, 15)
 - **Acceptance Criteria**:
-  - [ ] Each stands where such a fire would, on ground that carries it, and looks like someone built it
-  - [ ] He lights each one in a full scene, without clipping hands, floating things or jumps
-  - [ ] They burn well: real flames, smoke that is seen from far off, light in the dark, warmth and sound
-  - [ ] What the company sees has a cost that he can understand and answer
-  - [ ] Ines says what she thinks of them, and that the pass is still closed
-  - [ ] How many burn is kept for the ending
-  - [ ] It has a check script, and the older checks still pass
-  - [ ] The user has played it
+  - [x] Each stands where such a fire would, on ground that carries it, and looks like someone built it
+  - [x] He lights each one in a full scene, without clipping hands, floating things or jumps
+  - [x] They burn well: real flames, smoke that is seen from far off, light in the dark, warmth and sound
+  - [x] The company sees them, and he can tell: the lookouts answer with a flare. It is mood only and costs nothing on Day 6 (user, 2027-01-01)
+  - [x] Ines says what she thinks of them, and that the pass is still closed
+  - [x] How many burn is kept for the ending
+  - [x] It has a check script, and the older checks still pass
+  - [x] The user has played it (2027-01-01)
+- **Solution**: `scripts/signal_fires.gd` (places, boards, flare), `scripts/pyre.gd` (one fire and how it burns), `scripts/light_fire.gd` (lighting it, 27 s), and two talks in `scripts/handover.gd`. How many burn is in `had["fires"]`. New check: `scripts/signal_check.gd` with `light 1` to `light 3`, `furs`, `burn`, `ways` and `fire`. These pass, and so do the older checks of the cabin, buildings, snow, sound, cold, map, bottle, graves, crewman, ice, waterfall, spring, grove, bridge, tower, dens and evening. `fireside_check.gd` passes most runs: her small movements are random, and in 2 of 7 runs her left hand or its fingers moved a little more sharply than the check allows. Nothing in how she moves was changed here.

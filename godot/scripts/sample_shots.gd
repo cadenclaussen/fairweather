@@ -40,7 +40,7 @@ func _run() -> void:
 		p.global_position = c.to_global(Vector3(0.7, 0, 1.9))
 		p.global_position.y = w.height(p.global_position.x, p.global_position.z)
 		p.rotation.y = c.rotation.y + 0.3
-	w.built.had = {"bottle": true} if fills else ({"names": {0: 1, 1: 1, 2: 1}} if args.has("tell") else {"sample": true} if args.has("bring") else {"note": true} if args.has("note") else {})
+	w.built.had = {"bottle": true} if fills else ({"names": {0: 1, 1: 1, 2: 1}} if args.has("tell") else {"sample": true} if args.has("bring") else {"note": true} if args.has("note") else {"fires": {0: 90.0}} if args.has("smoke") else {"fires": {0: 90.0, 1: 90.0, 2: 90.0}} if args.has("three") else {})
 	for i in 40:
 		await process_frame
 	preload("res://scripts/pelt.gd").wear(args.has("fur"))
@@ -64,7 +64,7 @@ func _run() -> void:
 		near.make_current()
 	var i := 0
 	var last: float = n[1] if n.size() > 1 else 99.0
-	var ends: float = c.ENDS if fills else c.TOLD if args.has("tell") else c.READ if args.has("note") else (c.BROUGHT if args.has("bring") else c.GIVEN)
+	var ends: float = c.ENDS if fills else c.TOLD if args.has("tell") else c.READ if args.has("note") else c.SMOKE if args.has("smoke") else c.THREE if args.has("three") else (c.BROUGHT if args.has("bring") else c.GIVEN)
 	var next: float = n[0] if n.size() else 0.5
 	var step: float = n[2] if n.size() > 2 else 1.0
 	while c.t < minf(last, ends) - 0.02:

@@ -122,6 +122,8 @@ func _process(dt: float) -> void:
 		world.tomas.gaze = ines.eyes_at() if on else Vector3.ZERO
 	if talk.state == "tells": # he knows whose doing it was, and does not look up
 		world.tomas.gaze = world.tomas.to_global(Vector3(0.25, 0.10, 1.1))
+	elif talk.state == "three":
+		pass # handover.gd moves his eyes
 	elif world.tomas.gaze != Vector3.ZERO:
 		world.tomas.gaze = ines.eyes_at()
 	breaths[0].global_transform = ines.mouth_at()

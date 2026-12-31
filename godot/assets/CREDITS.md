@@ -48,9 +48,12 @@ Everything here is free. Add a line before adding a file.
 | `sound/under_*`, `climb_*`, `wade_*`, `splash_*`, `soak_*`, `drip_*` and the water in `ice_break_*`: "Bathtub water splashes" by gradha (Wikimedia Commons, by name) | Wikimedia Commons | Public domain |
 | `sound/bottle_*`: the filling from "Bathtub water splashes" and bubbles made in code, the cap from "Lace cord rope" and "Dipswitch on off" (all listed here) | Wikimedia Commons | Public domain |
 | `textures/grave_*.png` | Made in code (`tools/graves/boards.py`) on the wood of `weathered_brown_planks` (listed here) | Our own |
+| `textures/signal_*.png` | Made in code (`tools/signal/board.py`) on the wood of `weathered_brown_planks` (listed here) | Our own |
 | `textures/bottle_label.png`, `kit_label.png` | Made in code | Our own |
 | `sound/yelp_*`: from the same "Wolf howls", made higher and cut | Wikimedia Commons | Public domain |
 | `sound/shot_1.ogg`: "Gunshots 8" by aradlaw (https://commons.wikimedia.org/wiki/File:Gunshots_8.ogg), with an echo | Wikimedia Commons | Public domain |
+| `sound/flare_shot_1.ogg`: from the same "Gunshots 8", made dull and far off | Wikimedia Commons | Public domain |
+| `sound/match_scrape_1.ogg` | Made in code by `tools/sound/make.py` | Our own |
 | `sound/bear_huff_*`, `bear_clack_*`, `bear_roar_*`: "Yellowstone sound library, Grizzly Bear vocalizations 001" and "Grizzly Bears Roar 001" by NPS & MSU Acoustic Atlas / Jennifer Jerrett (Wikimedia Commons, by name), cut and made lower by `tools/sound/wild.py`. `bear_growl_*`, and the growl under the roars: the dog growls of `growl_*` below, made lower | Wikimedia Commons, PLoS ONE | Public domain; the growls CC-BY 2.5: **credit them in the game** |
 | `sound/chickadee_*`: "Black-capped Chickadee 201947598" by ngoomie (Wikimedia Commons, by name) | Wikimedia Commons | CC0 |
 | `sound/goose_*`: "Low flyover by five Canadian Geese" by Extemporalist (Wikimedia Commons, by name) | Wikimedia Commons | CC0 |

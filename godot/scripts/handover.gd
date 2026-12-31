@@ -2,8 +2,9 @@ extends "res://scripts/scene_hands.gd"
 ## Ines gives Wren a bottle out of the case, and he brings it back full (docs/exploring.md, 5). This node has her space: she sits at zero and looks
 ## along +Z, with Tomas to her left (+X). He crouches before her. `t` is the time in the scene, and all he and she do comes from it.
 ## After the graves he tells her that he found them (names.gd), and lays his hand on her arm.
+## They talk about the signal fires (signal_fires.gd): once after the first, and once when all three burn. Tomas has something to say then too.
 ## And he brings her Viktor's note (bench.gd), which she reads, and stands in the case.
-## In built.had: "note" is Viktor's note while he carries it, and "letter" says that she has it. "bottle" is the empty one, "sample" the full one, and "proof" says that she has it. "names" are the names he has read, "told" that they talked about it.
+## In built.had: "note" is Viktor's note while he carries it, and "letter" says that she has it. "bottle" is the empty one, "sample" the full one, and "proof" says that she has it. "names" are the names he has read, "told" that they talked about it. "smoke" says that they talked about the first fire, and "three" about all of them.
 
 const Sit := preload("res://scripts/ines_sit.gd")
 const Her := preload("res://scripts/ines.gd")
@@ -18,6 +19,8 @@ const GIVEN := 26.0 # how long it takes
 const BROUGHT := 28.0
 const TOLD := 50.0
 const READ := 57.0
+const SMOKE := 41.0
+const THREE := 35.0
 const Note := preload("res://scripts/note.gd")
 const STRIP := Vector2(0.043, 0.094) # where she holds the note, on the part that stands out over the flap
 const CORNER := Vector2(-0.052, -0.066) # and where her left hand holds the flap
@@ -88,16 +91,21 @@ func ready_for(p: CharacterBody3D) -> bool:
 ## What there is to talk about, the most important first
 func _about() -> String:
 	var had: Dictionary = world.built.had
+	var burn: int = had.get("fires", {}).size()
 	if had.get("names", {}).size() == 3 and not had.has("told"):
 		return "tells"
+	if burn == 3 and not had.has("three"):
+		return "three"
 	if had.has("note"):
 		return "reads"
+	if burn and not had.has("smoke") and not had.has("three"):
+		return "smoke"
 	if had.has("sample"):
 		return "takes"
 	return "" if had.has("proof") or had.has("bottle") else "gives"
 
 func words(_p: CharacterBody3D) -> String:
-	return {"tells": "Tell Ines about the graves", "reads": "Give Ines the note", "takes": "Give Ines the water", "gives": "Talk to Ines", "": ""}[_about()]
+	return {"tells": "Tell Ines about the graves", "reads": "Give Ines the note", "takes": "Give Ines the water", "gives": "Talk to Ines", "smoke": "Talk about the smoke", "three": "Tell them all three burn", "": ""}[_about()]
 
 func use(p: CharacterBody3D) -> void:
 	var about := _about()
@@ -111,10 +119,10 @@ func use(p: CharacterBody3D) -> void:
 	if state == "reads":
 		if world.sound:
 			world.sound.hush = 0.6
-	elif state != "tells":
+	elif state in ["gives", "takes"]:
 		bottle.show()
 		bottle.full = FILLED if state == "takes" else 0.0
-	elif world.sound:
+	elif state == "tells" and world.sound:
 		world.sound.hush = 0.6
 	ines.warm_to = 0.0
 	ines.next_warm = 99.0
@@ -128,7 +136,7 @@ func _process(dt: float) -> void:
 		return
 	t += dt
 	pose(dt)
-	if t >= {"gives": GIVEN, "takes": BROUGHT, "tells": TOLD, "reads": READ}[state]:
+	if t >= {"gives": GIVEN, "takes": BROUGHT, "tells": TOLD, "reads": READ, "smoke": SMOKE, "three": THREE}[state]:
 		_end()
 
 func _end() -> void:
@@ -144,6 +152,12 @@ func _end() -> void:
 		ines.by_leaf = false
 		if world.sound:
 			world.sound.hush = 0.0
+	elif state in ["smoke", "three"]:
+		had[state] = true
+		tomas_until = 0.0
+		if state == "three":
+			world.tomas.talking = false
+			world.tomas.gaze = Vector3.ZERO
 	elif state == "gives":
 		had["bottle"] = true
 	else:
@@ -168,6 +182,8 @@ func _line(when: float, who: String, what: String) -> void:
 		say(who, what)
 		if who == "Ines":
 			ines.speaks = 0.35 + what.length() * 0.055
+		elif who == "Tomas":
+			tomas_until = t + 0.35 + what.length() * 0.055
 
 func _sound(when: float, n: String, louder := 0.0, at := Vector3.INF) -> void:
 	if _once("%s %.2f" % [n, when], when):
@@ -212,6 +228,19 @@ func pose(dt: float) -> void:
 		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.06], [5.4, HERE, 0.16, -0.06], [6.6, HERE, 0.17, -0.17], [9.0, HERE, 0.17, -0.17], [10.6, HERE, 0.17, -0.08], [44.0, HERE, 0.17, -0.06], [45.6, HERE, 0.26, -0.20], [48.6, HERE, 0.26, -0.20], [50.2, HERE, 0.16, -0.04], [READ - 1.3, HERE, 0.16, -0.04], [READ, Vector3(HERE.x, _ground(1.25) + 1.66, 1.25), 0.16, -0.06]], t)
 		low = part(t, 0.2, 1.5) * (1.0 - part(t, READ - 1.3, READ))
 		_letter(dt)
+	elif state in ["smoke", "three"]:
+		var ends := SMOKE if state == "smoke" else THREE
+		var smoke := _to_smoke() # he looks round at it when she does
+		var tomas := _to_tomas()
+		if state == "smoke":
+			eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.08], [ends - 1.3, HERE, 0.16, -0.03], [ends, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
+		else:
+			eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.08], [2.8, HERE, 0.16, -0.06], [4.7, HERE, tomas.x, tomas.y], [8.3, HERE, tomas.x, tomas.y], [10.2, HERE, 0.16, -0.04], [12.0, HERE, 0.16, -0.04], [13.9, HERE, tomas.x, tomas.y], [17.9, HERE, tomas.x, tomas.y], [19.8, HERE, 0.16, -0.04], [ends - 1.3, HERE, 0.16, -0.03], [ends, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
+		low = part(t, 0.2, 1.5) * (1.0 - part(t, ends - 1.3, ends))
+		if state == "smoke":
+			_smoke(dt, smoke)
+		else:
+			_three(dt, smoke)
 	else:
 		eyes([[0.0, from[0], from[1], from[2]], [1.5, HERE, 0.16, -0.12], [4.6, HERE, 0.16, -0.12], [6.2, HERE, 0.17, 0.0], [21.0, HERE, 0.17, -0.02], [22.5, HERE, 0.24, -0.16], [24.6, HERE, 0.16, -0.02], [BROUGHT - 1.3, HERE, 0.16, -0.02], [BROUGHT, Vector3(HERE.x + 0.06, 1.66 + _ground(1.35), 1.35), 0.16, -0.05]], t)
 		low = part(t, 0.2, 1.5) * (1.0 - part(t, BROUGHT - 1.3, BROUGHT))
@@ -496,6 +525,88 @@ func _letter(dt: float) -> void:
 	_sound(READ - 1.2, "cloth")
 
 var flap_at := Transform3D.IDENTITY
+var tomas_until := 0.0 # he speaks until then
+
+## The first signal fire: she has seen the smoke. `smoke` is where it stands in the sky, in her space
+func _smoke(dt: float, smoke: Vector3) -> void:
+	var fire: Vector3 = Vector3(world.FIRE.x, world.height(world.FIRE.x, world.FIRE.y) + 0.25, world.FIRE.y)
+	var plain: Dictionary = Her.PLAIN
+	ines.reach = 0.0
+	ines.warm_to = 1.0 if t > 12.6 and t < 27.0 else 0.0
+	ines.lean_to = 0.06 * part(t, 12.6, 14.6) * (1.0 - part(t, 26.0, 28.0))
+	if t > 1.4 and t < 4.0:
+		_look_at(smoke)
+	elif t > 13.0 and t < 18.6 or t > 27.6 and t < 30.0:
+		ines.gaze = fire
+	elif t > 31.4 and t < 34.0: # to the pass
+		_look_at(Vector3(-3.0, 2.2, 6.0))
+	else:
+		ines.gaze = _his_eyes()
+	ines.mood = Her.CALM.merged(plain) if t < 5.0 or t > 23.0 and t < 35.0 else (Her.GRIEF if t > 12.6 and t < 19.0 else Her.KIND.merged(plain).merged({"browInnerUp": 0.35}, true))
+	ines.live(dt)
+	away(0)
+	_line(0.6, "Ines", "That smoke. That was you.")
+	_line(4.0, "Wren", "There are three stacks of wood up there. I lit one.")
+	_line(8.2, "Ines", "We built those the first summer, for the day the radio died.")
+	_line(13.2, "Ines", "I never dared. I was afraid of who would see it first.")
+	_line(18.6, "Wren", "They saw it. They sent up a flare." if world.built.signals.answered.size() else "Let them see it.")
+	_line(22.6, "Ines", "Then they know we're here. But so could someone else.")
+	_line(27.8, "Ines", "The pass is still full of snow. They can't come before tomorrow.")
+	_line(32.8, "Wren", "And nobody can come for us.")
+	_line(35.8, "Ines", "No. But one fire is only a camp. Three is a call for help.")
+	_sound(0.7, "cloth", -2.0)
+	_sound(12.7, "cloth", -7.0)
+	_sound(27.1, "cloth", -8.0)
+	_sound(SMOKE - 1.2, "cloth")
+
+## All three burn
+func _three(dt: float, smoke: Vector3) -> void:
+	var plain: Dictionary = Her.PLAIN
+	var tomas: Node3D = world.tomas
+	ines.reach = 0.0
+	ines.lean_to = 0.0
+	if t > 3.2 and t < 8.4 or t > 12.4 and t < 17.6:
+		ines.gaze = _tomas_eyes()
+	elif t > 9.6 and t < 11.8:
+		_look_at(smoke)
+	else:
+		ines.gaze = _his_eyes()
+	ines.mood = Her.CALM.merged(plain) if t > 8.4 and t < 22.0 else Her.KIND.merged(plain)
+	ines.live(dt)
+	tomas.gaze = to_global(smoke) if t > 13.0 and t < 15.4 else (ines.eyes_at() if t > 9.2 and t < 12.0 else _his_eyes())
+	tomas.talking = t < tomas_until
+	away(0)
+	_line(0.6, "Wren", "All three are burning.")
+	_line(3.4, "Tomas", "Three fires. Every pilot alive knows what that means.")
+	_line(8.8, "Ines", "If anyone flies over.")
+	_line(12.4, "Tomas", "They're missing a helicopter. Sooner or later someone flies over to look.")
+	_line(18.2, "Ines", "The company can see them too.")
+	_line(21.6, "Wren", "Good. They can't hide three fires.")
+	_line(25.8, "Ines", "The others stacked that wood. I wish they could see it.")
+	_sound(0.7, "cloth", -2.0)
+	_sound(THREE - 1.2, "cloth")
+
+## The smoke of the last fire he lit, as she sees it: she can only turn her head so far
+func _to_smoke() -> Vector3:
+	var all: Node3D = world.built.signals
+	var at := Vector3(0, 120, 0)
+	var young := INF
+	for p: Node3D in all.pyres:
+		if p.age >= 0.0 and p.age < young:
+			young = p.age
+			at = p.global_position + Vector3.UP * 90.0
+	var q := to_local(at)
+	var side := clampf(atan2(q.x, q.z), -1.0, 1.0)
+	return Vector3(sin(side), 0.0, cos(side)) * 6.0 + Vector3.UP * 2.6
+
+func _tomas_eyes() -> Vector3:
+	var h: Node3D = world.tomas
+	return h.skel.global_transform * h.skel.get_bone_global_pose(h.rest["head"][0]).origin + Vector3.UP * 0.05
+
+## Which way Wren turns to look at Tomas: round, and up or down
+func _to_tomas() -> Vector2:
+	var d := to_local(_tomas_eyes()) - HERE
+	return Vector2(wrapf(atan2(-d.x, -d.z), -PI, PI), atan2(d.y, Vector2(d.x, d.z).length()))
 
 ## Her left forearm where he lays his hand: Y runs along it to her wrist
 func _arm_at() -> Transform3D:

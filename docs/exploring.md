@@ -30,7 +30,7 @@ Metres from the wreck: x is east, y is south. Picked by Claude from a search of 
 | Graves | -330, -1254 | 1400 m | The flattest ground at the foot of the slope below the station, on the side away from the way in (moved 15 m when it was built) |
 | Missing crewman | -15, -1278 | 1280 m in a straight line, and up a path (the walk is not measured) | The crest above the northern shore: it sees the sunrise, the lake and nearly the whole valley (moved when it was built: the first spot, 104, -1384, lay in a dip and never saw the sun come up) |
 | Old bear | -864, -1444 | 1810 m | The bottom of the north-western pocket, the remotest forest there is |
-| Signal fires | -600, 180 · -584, -1020 · 448, -996 | 680, 1260, 1190 m | High, open ground on three different mountains. The third is above the lookouts' camp |
+| Signal fires | -596, 176 · -576, -1020 · 432, -992 | 680, 1260, 1190 m | High, open ground on three different mountains. The third is above the lookouts' camp |
 | Radio spots | 124, 244 · the tower · -1028, -1292 | 300, 1090, 1900 m | High ground. The first is close to the camp, so that he learns how it works |
 
 **How they lead to each other:** the tower shows him the rest. The cabin has the ice pick (user, 2026-12-26: first an axe, and it was with the crewman, over the lake, which meant too much walking), the pick climbs the waterfall, the rope behind it mends the bridge, and the bridge makes the way to the dead grove and the old bear short.
@@ -58,6 +58,10 @@ What each one is was agreed by the user. Details in *italics* are Claude's.
 13. **Gifts.** Ines and Tomas each have a few short lines about every important find.
 14. **Radio spots.** Tomas lends him the hand radio. Wren only listens and never speaks into it (user). Each call gives one fact about Day 6.
 15. **Three signal fires.** The risk is that the company sees them. Ines says the pass is still closed. If all three burn, another aircraft is heard in the ending.
+
+   *As built (Claude's choices, 2026-12-31): the station's crew stacked them in their first summer, for the day their radio would fail. Each is a square stack of logs on a bed of stones, two of them with poles on top. The third is lower, because the lookouts took wood from it. A painted board says "One fire is a camp. Three call for help. Light all three." The matches lie dry inside, behind a lid, so nothing has to be fetched first. Each burns high for about eight minutes, then sinks and smokes for the rest of the day. The smoke stands over the valley, and in the dark the fire is a point of light. About 38 seconds after each one is lit, the lookouts answer with an amber flare from behind the eastern mountain, and Wren says that they have seen it. At the camp there are two talks: after the first fire Ines says that the pass is still full of snow and nobody can come before tomorrow, and when all three burn Tomas says that every pilot knows what three fires mean.*
+
+   The flares are mood only: they warn him that he has been seen, and cost nothing on Day 6 (user, 2027-01-01).
 16. **The old bear.** The hardest fight in the game: bigger, scarred, grey in the muzzle, with one or two attacks of his own, and fair warnings. His fur is the fourth. The furs can be taken in any order, and all four together mean no cold at all, even when wet.
 
    *As built (Claude's choices, 2026-12-28): he sleeps in a hollow beside a torn-out tree, under the cliffs at the bottom of the pocket. On the way in are a dead trunk with claw marks higher than Wren can reach, prints twice as long as his hand, and the bones of an elk. How he fights is in `survival.md`, "The old bear". Losing to him leads back to the last place Wren found, with all his things, and the bear is asleep and healed again.*

@@ -270,6 +270,12 @@ takes('bite', 2, bite)
 # one rifle shot out on the lake, and the mountains sending it back
 def shot(i): x = band(rec('Gunshots 8')[n(.13):n(.50)], 40, 5000); y = valley(x, 40, 2600, .40, 4.); put(y, valley(x, 60, 900, .5, 2.5), .85, .22); put(y, valley(x, 60, 600, .5, 2.), 1.6, .12); return y
 takes('shot', 1, shot)
+# the lookouts' flare, a kilometre off: a flat pop, the mountains answering, and the hiss of it burning
+def flare_shot(i): x = band(rec('Gunshots 8')[n(.13):n(.42)], 60, 1500); y = valley(x, 60, 900, .55, 3.4); h = band(noise(3.4), 900, 3200) * env(3.4, .5, 2.2, 1.5); return put(y, h / np.abs(h).max(), .15, .035)
+takes('flare_shot', 1, flare_shot, peak=.6)
+# a match along the side of its box that does not catch
+def match_scrape(i): t = .30; x = band(noise(t), 1500, 9500) * slow(t, 60, .35, 1) * env(t, .03, .10, 1.4); return x + .3 * band(noise(t), 500, 1800) * env(t, .02, .12, 1.5)
+takes('match_scrape', 1, match_scrape, peak=.5)
 print(len(glob.glob(OUT + '*.ogg')), 'sounds,', sum(os.path.getsize(f) for f in glob.glob(OUT + '*.ogg')) // 1024, 'KB')
 
 # ---------- the sample bottle (scripts/sample.gd): bubbles ring as they rise, higher the less air is left in the bottle

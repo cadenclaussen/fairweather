@@ -83,6 +83,7 @@ func by_fire() -> float:
 	var near: float = world.fire.heat * (1.0 - smoothstep(CLOSE, AWAY, world.player.global_position.distance_to(world.fire.global_position)))
 	if world.built: # the stove in the trapper's cabin
 		near = maxf(near, world.built.cabin.stove.warmth(world.player.global_position))
+		near = maxf(near, world.built.signals.warmth(world.player.global_position))
 	return near if ashes == Vector3.INF else maxf(near, EMBERS * (1.0 - smoothstep(1.4, 3.2, world.player.global_position.distance_to(ashes))))
 
 ## He has been in the water

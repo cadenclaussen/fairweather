@@ -12,9 +12,10 @@ const Fire := preload("res://scripts/fire.gd")
 const HOLE := Vector2(0.135, 0.145) # half the opening
 const BAR := 0.009
 const LOG := 0.047
-const MATCH := 0.0013
+const Matches := preload("res://scripts/matches.gd")
+const MATCH := Matches.MATCH
 const BLOCK := Vector3(0.83, 0.44, 0.92) # the middle of the top of the chopping block, where the trapper left his matches
-const HEAD := 0.050 # from his fingers to the head of the match
+const HEAD := Matches.HEAD # from his fingers to the head of the match
 const WIDE_OPEN := 1.55
 const LETS_GO := 0.80 # how far it has swung when he lets go
 const NEAR := 0.095 # how far from the end of a log he holds it
@@ -25,17 +26,15 @@ const KNEELS := 1.0 # how high his eyes are
 const WARM := 3.2 # metres from it that are as warm as a camp fire
 enum {OUT, LIGHTS, BURNS}
 
-const HEAD_ROWS := [[HEAD - 0.005, 0.0012, 0.0012], [HEAD - 0.003, 0.0021, 0.0021], [HEAD, 0.0023, 0.0023], [HEAD + 0.0018, 0.0014, 0.0014], [HEAD + 0.0022, 0.0001, 0.0001]]
 
-var box := Node3D.new() # the matchbox: Z is the way the matches lie
+var box: Node3D # the matchbox: Z is the way the matches lie
 var room: Node3D
 var front: Vector3 # the middle of the opening
 var door := Node3D.new() # its hinge
 var angle := 0.0
 var logs: Array[Node3D] = []
 var lie := [] # where each log lies on the pile, and in the fire
-var stick := Node3D.new() # the match
-var spark: OmniLight3D
+var stick := Matches.stick()
 var fire: Node3D
 var glow := OmniLight3D.new()
 var slots := StandardMaterial3D.new()
@@ -188,86 +187,19 @@ func _logs() -> void:
 	for k in 2:
 		for m: Node in logs[k].find_children("*", "MeshInstance3D", true, false):
 			m.material_overlay = char_
-	# the match: Y along it past his thumb
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.72, 0.58, 0.38)
-	Finds.turned(stick, wood, [[-0.012, 0.0001, 0.0001], [-0.012, MATCH, MATCH], [HEAD, MATCH, MATCH], [HEAD, 0.0001, 0.0001]], 6)
-	var red := StandardMaterial3D.new()
-	red.albedo_color = Color(0.42, 0.06, 0.04)
-	red.roughness = 0.9
-	Finds.turned(stick, red, HEAD_ROWS, 8)
-	var tip := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.024, 0.046)
-	q.center_offset = Vector3(0, 0.017, 0)
-	tip.mesh = q
-	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/flame.gdshader")
-	m.set_shader_parameter("sheet", load("res://assets/effects/flame.webp"))
-	m.set_shader_parameter("speed", 1.6)
-	m.set_shader_parameter("heat", 0.8)
-	tip.material_override = m
-	tip.name = "flame"
-	tip.position = Vector3(0, HEAD - 0.002, 0)
-	tip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	stick.add_child(tip)
-	spark = OmniLight3D.new()
-	spark.position = Vector3(0, HEAD + 0.03, 0)
-	spark.light_color = Color("ffb060")
-	spark.omni_range = 2.2
-	spark.light_volumetric_fog_energy = 0.0
-	stick.add_child(spark)
 	add_child(stick)
-	spark.light_energy = 0.0
-	tip.hide()
-	_box(red, wood)
+	_box()
 	stick.transform = _lies()
 
 ## A chopping block, and on it the box, half open, with one match lying on the lid
-func _box(red: Material, wood: Material) -> void:
+func _box() -> void:
 	var t := Timber.new(room.w, 75)
 	t.mask = func(_p: Vector3) -> float: return 0.0
 	t.rod("bark", Vector3(BLOCK.x, room.FLOOR - 0.01, BLOCK.z), BLOCK, 0.128, 0.120, 18, 0.3)
 	t.finish(self)
+	box = Matches.box()
 	box.transform = Transform3D(Basis(Vector3.UP, atan2(0.5, 0.87)), BLOCK + Vector3(0.01, 0.0005, -0.01))
 	add_child(box)
-	var card := StandardMaterial3D.new()
-	card.albedo_color = Color(0.36, 0.27, 0.17)
-	card.roughness = 1.0
-	var slab := func(size: Vector3, at: Vector3, m: Material) -> void:
-		var i := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = size
-		i.mesh = b
-		i.material_override = m
-		i.position = at
-		box.add_child(i)
-	const LID := Vector3(0.058, 0.020, 0.070)
-	slab.call(Vector3(LID.x, 0.001, LID.z), Vector3(0, LID.y - 0.0005, 0), card)
-	slab.call(Vector3(LID.x, 0.001, LID.z), Vector3(0, 0.0005, 0), card)
-	for s: float in [-1.0, 1.0]:
-		slab.call(Vector3(0.001, LID.y, LID.z), Vector3(s * (LID.x - 0.001) * 0.5, LID.y * 0.5, 0), card)
-		slab.call(Vector3(0.001, 0.015, 0.066), Vector3(s * 0.0265, 0.009, 0.030), card) # the tray, pushed out
-	slab.call(Vector3(0.053, 0.001, 0.066), Vector3(0, 0.0018, 0.030), card)
-	slab.call(Vector3(0.053, 0.015, 0.001), Vector3(0, 0.009, 0.0625), card)
-	var paper := StandardMaterial3D.new()
-	paper.albedo_texture = load("res://assets/textures/match_label.png")
-	paper.roughness = 0.9
-	var l := MeshInstance3D.new()
-	var flat := PlaneMesh.new()
-	flat.size = Vector2(LID.x, LID.z)
-	l.mesh = flat
-	l.material_override = paper
-	l.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, LID.y + 0.0003, 0)) # he reads it from the front
-	box.add_child(l)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4
-	for k in 30:
-		var one := Node3D.new()
-		one.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(-0.05, 0.05)) * Basis(Vector3.RIGHT, PI / 2.0), Vector3(-0.0225 + (k % 10) * 0.005 + rng.randf_range(-0.0006, 0.0006), 0.0045 + floori(k / 10.0) * 0.0036, 0.006 + rng.randf_range(-0.002, 0.002)))
-		Finds.turned(one, wood, [[-0.012, MATCH, MATCH], [HEAD, MATCH, MATCH]], 6)
-		Finds.turned(one, red, HEAD_ROWS, 8)
-		box.add_child(one)
 
 ## Where the loose match lies: its end sticks out over the edge of the lid, towards him
 func _lies() -> Transform3D:
@@ -538,13 +470,7 @@ func _act() -> void:
 		stick.transform = h * (holds[MATCH][0] as Transform3D)
 		var lit := smoothstep(t + 1.12, t + 1.24, clock) * (1.0 - smoothstep(t + 3.0, t + 3.25, clock))
 		var flash := 1.0 + 1.2 * exp(-pow((clock - t - 1.26) / 0.10, 2.0))
-		var flame := stick.get_node("flame") as MeshInstance3D
-		flame.visible = lit > 0.02
-		flame.scale = Vector3.ONE * lit * lerpf(1.0, flash, 0.5)
-		flame.global_basis = Basis.from_scale(flame.scale) # it always burns upwards
-		(flame.material_override as ShaderMaterial).set_shader_parameter("clock", clock)
-		(flame.material_override as ShaderMaterial).set_shader_parameter("power", 0.95 / room.w.env.tonemap_exposure)
-		spark.light_energy = 0.7 * lit * flash
+		Matches.burn(stick, lit, flash, clock, room.w.env.tonemap_exposure)
 	if _once("hinge", 1.55):
 		_sound("creak", 5.0, front)
 		_sound("metal", 0.0, front)
