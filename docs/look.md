@@ -19,7 +19,7 @@ Picked from the options on the map page, `map/index.html#menus`:
 - **Esc screen:** out of focus (E2). It blurs whatever is on the screen at that moment, not a separate picture.
 - **Settings:** three tabs (S2), over the same screen as before, without the blur.
 - **Lettering:** Carved, which is the free font Cinzel.
-- **What can be set:** mouse speed, brightness, sound, music, subtitle size, picture quality, less head movement, and the keys.
+- **What can be set:** mouse speed, brightness, sound, music, subtitle size, showing where sounds come from, picture quality, less head movement, and the keys.
 
 ## The map (user, 2026-12-24)
 
@@ -33,9 +33,21 @@ Picked from the options on the map page, `map/index.html#maps`:
 - **Redrawn (2026-12-26)** after "the map doesn't look very good" (user). The user likes it: slopes in short pen strokes instead of soft grey, the land filling a drawn frame, a compass rose, worn edges, and a small ink picture for each place instead of a dot (none on the summits).
 - **Claude's choices, free to change:** M opens it, not in the middle of a scene. The light Wren sees on the first night is written on it as "The light" until he finds the cave. A place is found by walking up to it.
 
-## Showing sounds (OPEN)
+## Showing sounds
 
-The user asked about a ring like "Visualize Sound Effects" in Fortnite, which shows where a sound comes from, and for about 20 designs of it (2027-01-01). They are listed in `designs.md` and drawn on the map page, `map/index.html#sounds` (V1 to V20, source in `map/sounds/`). The user will come back to it later (2027-01-01). OPEN: whether it is built, which design, whether it starts on or off, and which sounds it shows.
+The user asked about a ring like "Visualize Sound Effects" in Fortnite, which shows where a sound comes from, and for about 20 designs of it (2027-01-01). They are in `designs.md`, drawn in `map/index.html#sounds`.
+
+Picked (user, 2027-01-01): **V1, the soft arc**, coloured by kind, for animals, lookouts, cracking ice and falling stones. Off at the start, without small pictures, and shown always, not only in danger. And "a lot more classy and a lot better, AAA quality".
+
+How that was built (Claude's choices, free to change):
+
+- **The stroke:** full in the middle and drawn out to a fine point at both ends, like one stroke of a pen. Nearly white in its heart when the sound has just been heard, its own colour towards the points. A soft shade and a fine dark edge under it, so that it can be read in bright fog and on snow.
+- **How it moves:** it opens from its middle in about a tenth of a second, settles outwards, and drifts on as it fades, in a good second. When he turns, it moves with him. The same sound again from the same side lights up the same mark, so steps do not flicker. A near sound sends one hair-thin line outwards.
+- **Near and far:** short, full and bright is near. Wide, thin and faint is far.
+- **Colours:** ivory for animals, amber for lookouts, pale blue for ice, sand for stones.
+- **Right under him:** ice that cracks under his feet has no direction, so a thin ring goes all the way round.
+- **The lookouts' voices** in the fog have a mark too, although nobody has recorded them yet.
+- It hides in cutscenes, like the strip. The setting is "Show where sounds come from", under Sound.
 
 ## The pictures
 

@@ -22,6 +22,7 @@ var bitten := 0.0
 var health := Control.new()
 var left := ColorRect.new() # what is left of it
 var strip: Control = preload("res://scripts/strip.gd").new() # which way things are
+var marks: ColorRect = preload("res://scripts/sound_marks.gd").new() # where sounds come from, if he wants to see it
 var bars: Array[ColorRect] = [] # black strips above and below, which show that this is a cutscene
 
 func _ready() -> void:
@@ -75,6 +76,7 @@ func _ready() -> void:
 	add_child(health)
 	_place(strip, [0.22, 0.012, 0.78, 0.115])
 	add_child(strip)
+	add_child(marks)
 	for i in 2:
 		var bar := ColorRect.new()
 		bar.color = Color.BLACK
@@ -161,6 +163,7 @@ func cutscene(on: bool) -> void:
 	t.tween_property(bars[1], "anchor_top", 0.91 if on else 1.0, 0.8)
 	t.tween_property(health, "modulate:a", 0.0 if on else 1.0, 0.4)
 	t.tween_property(strip, "modulate:a", 0.0 if on else 1.0, 0.4)
+	t.tween_property(marks, "modulate:a", 0.0 if on else 1.0, 0.4)
 	t.tween_property(dot, "modulate:a", 0.0 if on else 0.5, 0.4)
 
 func fade(to: float, seconds: float) -> void:

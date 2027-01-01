@@ -70,6 +70,11 @@ func _run() -> void:
 	m._settings()
 	await _wait(20)
 	_expect(not m.blur.visible and m.pages[m.SETTINGS].visible and paused, "settings take the blur away, and the game still waits")
+	m._show_tab("Sound")
+	var row: Array = m.rows.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Off")
+	_expect(row.size() == 1 and not Settings.marks, "the marks for sounds are off at the start")
+	row[0].pressed.emit()
+	_expect(Settings.marks and row[0].text == "On", "and can be turned on")
 	m._show_tab("Controls")
 	m.waiting = "use"
 	await _press(KEY_F)
@@ -92,8 +97,9 @@ func _run() -> void:
 	_expect(m.now == m.ESC and m.blur.visible, "Esc goes back, and the blur returns")
 	Settings.subtitles = "Medium"
 	Settings.brightness = 0.5
+	Settings.marks = false
 	Settings.read()
-	_expect(Settings.subtitles == "Large" and is_equal_approx(Settings.brightness, 0.7) and Settings.keys == Settings.KEYS, "the settings are remembered")
+	_expect(Settings.marks and Settings.subtitles == "Large" and is_equal_approx(Settings.brightness, 0.7) and Settings.keys == Settings.KEYS, "the settings are remembered")
 	await _press(KEY_ESCAPE)
 	_expect(m.now == m.NONE and not paused and Engine.time_scale == 1.0, "Esc again goes on")
 	var n := 0
@@ -101,6 +107,11 @@ func _run() -> void:
 		await process_frame
 		n += 1
 	_expect(n > 20 and n < 900 and absf(w.player.cam.fov - 62.0) < 0.1, "and the cutscene plays to its end")
+	await _wait(20)
+	var marks: ColorRect = w.day_one.hud.marks
+	w.sound.play("growl", w.player.global_position + Vector3(4, 1, 0))
+	await _wait(6)
+	_expect(marks.visible and marks.modulate.a > 0.9 and marks.marks.size() >= 1, "a growl in the story now has a mark")
 	await _press(KEY_ESCAPE)
 	m._again(true)
 	await _wait(6)

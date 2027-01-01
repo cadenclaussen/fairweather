@@ -35,6 +35,7 @@ var stage := 0 # 1 they come, 2 they talk, 3 they part, 4 one of them waits ahea
 var sure := 0.0 # how sure they are that somebody is there
 var who := 0 # which of them noticed
 var wait := 0.0
+var voiced: Array = [] # the line whose voice has been shown
 var stop_at := Vector2.ZERO
 var shot := false
 var startled := false
@@ -177,12 +178,18 @@ func _side(s: float, i: int) -> Vector2:
 
 func _boot(at: Vector3, m: Node3D) -> void:
 	w.sound.play("step_snow", at, 7.0 if m.speed > 0.3 else 2.0)
+	w.sound.mark("men", at)
 
 func _tread() -> void:
 	var out: bool = stage in [1, 2] and not d.player.crouched
 	d.hint = "Hold %s   Get down" % d.Settings.key_name("crouch") if out else ""
 
 func _moves(dt: float) -> void:
+	if d.speaking and not is_same(d.saying, voiced): # where the voice comes from, for the marks on the screen
+		voiced = d.saying
+		var speaker := ["Lookout", "Lookout 2"].find(voiced[0])
+		if speaker >= 0 and speaker < men.size() and is_instance_valid(men[speaker]):
+			w.sound.mark("men", men[speaker].position + Vector3.UP * 1.6)
 	var s: float = flags.near(d.player.position)[1]
 	if stage == 1:
 		wait += dt

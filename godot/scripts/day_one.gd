@@ -79,6 +79,7 @@ func _init(w: Node3D) -> void:
 func _ready() -> void:
 	hud = preload("res://scripts/hud.gd").new()
 	add_child(hud)
+	hud.marks.listen(world)
 	player = world.player
 	tomas = world.tomas
 	kit = world.kit

@@ -956,3 +956,24 @@
   - [x] It is clear on the screen how Wren knows of the cave and where it is
 - **Failures**: The first station was a hut for one person, built without reading what Day 5 says of the crew. The first grips on the page and the knob bent his wrist up to 156 degrees and put his hand 7 cm into the desk. They looked right in most pictures: only measuring every frame showed it. The first view of the lake was hidden by two pines, and the morning's fog lay over the glow
 - **Solution**: Built again after the user saw it: two rooms for five people, painted walls, fifteen different papers and the map (`tools/station/papers.py`), a fourth page in the pad that tells of Viktor's cave, and the blue of the lake as a lasting part of `ice.gdshader` that shows only from high up. Loading a saved game here stopped with an error for a while: `saves` found it. `station.gd`, `station_day.gd`, `read_pad.gd`, `hear_voice.gd`, `pad.gd`, `company_radio.gd`. Both grips and the place of the view were found by a search over many, and measured. Checked with `station_check.gd` (`climb` 32, `play` 21, `hands` 10, `saves` 26), and the older checks of Days 1 to 3 and the open day. Also fixed: since the morning of Day 3 was committed (563f945), the snow on roofs and graves, the ground at the hot spring and the ground in the dead grove had failed to draw on the open day, because `ground.gdshader` named a file with its folder and the code that copies the shader adds the folder again
+
+### 105. The sound designs on an artifact again
+- **Status**: COMPLETED (the user picks)
+- **Type**: Design
+- **Requested**: "can you make that vsfx ideas that you were talking about again on a claude artifact, and provide me with the link once you are done" (user, 2027-01-01)
+- **Acceptance Criteria**:
+  - [x] V1 to V20 are on an artifact, unchanged, with the buttons to pick and copy
+  - [x] The user has the link
+- **Solution**: https://claude.ai/artifact/KGbrcDZWft62qTnEvY5NLd holds only the sounds section of `map/index.html`, with the files of `map/sounds/`. Looked at in Chrome at 1400 and 700 px. Whether it is built is still OPEN (`look.md`)
+
+### 107. Show where sounds come from
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: V1 Soft arc, by kind, for animals, lookouts, cracking ice and falling stones, off at the start, without small pictures, always. "I like the option that I have chosen, but can you still just make it a lot more classy and a lot better, AAA quality" (user, 2027-01-01)
+- **Acceptance Criteria**:
+  - [x] It is in the game, with a setting that is off at the start
+  - [x] It points the right way however he looks, and can be read in fog, at night and on the ice
+  - [x] Only the four kinds he chose
+  - [x] The user likes how it looks ("Its pretty good, add it to the real game", 2027-01-01, after trying it in the practice place)
+  - [x] It works in the story and on the open day
+- **Solution**: `sound_marks.gd` and `shaders/sound_marks.gdshader`. The open day now reads the saved settings, which it did not before. `marks_check.gd` and `menu_check.gd` (through the real menu) pass, and it was looked at in pictures

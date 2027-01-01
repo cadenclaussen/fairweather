@@ -16,6 +16,7 @@ static var sound := 1.0
 static var music := 1.0
 static var subtitles := "Medium"
 static var quality := "Balanced"
+static var marks := false # marks on the screen for what is heard (sound_marks.gd)
 static var calm := false # less head movement
 static var keys := KEYS.duplicate() # a mouse button is its number below zero
 
@@ -28,6 +29,7 @@ static func read() -> void:
 	sound = clampf(float(f.get_value("set", "sound", sound)), 0.0, 1.0)
 	music = clampf(float(f.get_value("set", "music", music)), 0.0, 1.0)
 	calm = bool(f.get_value("set", "calm", calm))
+	marks = bool(f.get_value("set", "marks", marks))
 	var size: String = str(f.get_value("set", "subtitles", subtitles))
 	subtitles = size if SIZES.has(size) else subtitles
 	var look: String = str(f.get_value("set", "quality", quality))
@@ -37,8 +39,8 @@ static func read() -> void:
 
 static func write() -> void:
 	var f := ConfigFile.new()
-	for n: String in ["mouse", "brightness", "sound", "music", "calm", "subtitles", "quality"]:
-		f.set_value("set", n, {"mouse": mouse, "brightness": brightness, "sound": sound, "music": music, "calm": calm, "subtitles": subtitles, "quality": quality}[n])
+	for n: String in ["mouse", "brightness", "sound", "music", "calm", "marks", "subtitles", "quality"]:
+		f.set_value("set", n, {"mouse": mouse, "brightness": brightness, "sound": sound, "music": music, "calm": calm, "marks": marks, "subtitles": subtitles, "quality": quality}[n])
 	for what: String in keys:
 		f.set_value("keys", what, keys[what])
 	f.save(FILE)

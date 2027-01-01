@@ -259,6 +259,7 @@ func _show_tab(t: String) -> void:
 			_slider("Sound", Settings.sound, func(v: float) -> void: Settings.sound = v)
 			_slider("Music", Settings.music, func(v: float) -> void: Settings.music = v)
 			_next("Subtitle size", Settings.SIZES.keys(), Settings.subtitles, func(v: String) -> void: Settings.subtitles = v)
+			_next("Show where sounds come from", ["Off", "On"], "On" if Settings.marks else "Off", func(v: String) -> void: Settings.marks = v == "On")
 		"Controls":
 			_slider("Mouse speed", Settings.mouse, func(v: float) -> void: Settings.mouse = v)
 			for what: String in NAMES:

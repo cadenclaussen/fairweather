@@ -22,8 +22,14 @@ const TAKES := {
 	"elk_breath": [4, -17.0, 0.04], "elk_snort": [2, -7.0, 0.04], "elk_step": [5, -8.0, 0.07], "elk_last": [1, -14.0, 0.0], "stone": [2, -9.0, 0.06], "far_ice": [2, -8.0, 0.04],
 	"elk": [1, -20.0, 0.03], "marmot": [3, -17.0, 0.03], "squirrel": [3, -19.0, 0.06], "chipmunk": [2, -21.0, 0.05], "grouse": [2, -6.0, 0.06]}
 const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide", "spring", "seep", "hollow"]
+# what the marks on the screen show (sound_marks.gd), and as what. Birds, the wind and his own steps are left out (the user, 2027-01-01)
+const KINDS := {"bear_huff": "animal", "bear_growl": "animal", "bear_roar": "animal", "bear_clack": "animal", "snow_throw": "animal", "growl": "animal", "yelp": "animal", "wolf": "animal",
+	"elk": "animal", "elk_breath": "animal", "elk_snort": "animal", "elk_step": "animal", "elk_last": "animal", "marmot": "animal", "squirrel": "animal", "chipmunk": "animal",
+	"groan": "ice", "ice_crack": "ice", "far_ice": "ice", "flare_shot": "men", "stone": "stone"}
 const STILL := 60.0 # as quiet as nothing, in decibels
 const FAR_WOLF := Vector3(-160, 60, -260)
+
+signal marked(kind: String, at: Vector3, far_off: bool) # something was heard that has a place
 
 var world: Node3D
 var clock := 0.0
@@ -116,8 +122,15 @@ func play(n: String, at := Vector3.INF, louder := 0.0, in_menu := false, pitch :
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
 	p.finished.connect(p.queue_free)
 	p.play()
+	if at != Vector3.INF and KINDS.has(n):
+		mark(KINDS[n], at)
 	if edge > 0.05 and not in_menu:
 		_come_back(takes[n][i], p.volume_db, p.pitch_scale)
+
+## Something is heard there: for the marks on the screen. What is too far away to be heard gets none
+func mark(kind: String, at: Vector3, far_off := false) -> void:
+	if far_off or at.distance_to(world.player.global_position) < 60.0:
+		marked.emit(kind, at, far_off)
 
 ## The bus of what comes back from over the edge: three times, duller each time, and never the sound itself
 func _edge_bus() -> void:
@@ -170,6 +183,8 @@ func _far(n: String, way: Vector3, louder := 0.0) -> void:
 	p.attenuation_filter_cutoff_hz = 3500.0
 	world.add_child(p)
 	p.global_position = world.player.global_position + way
+	if KINDS.has(n):
+		mark(KINDS[n], p.global_position, true)
 	p.finished.connect(p.queue_free)
 	p.play()
 	heard[n] = heard.get(n, 0) + 1
@@ -312,6 +327,7 @@ func _hare() -> void:
 	var now: bool = h != null and h.is_visible_in_tree() and h.alive and h.dying < 0.0 and h.fight > 0.5
 	if now and not fight and world.player.position.distance_to(h.global_position) < 18.0:
 		play("rustle", h.global_position, -2.0 - 5.0 * h.held)
+		mark("animal", h.global_position)
 	fight = now
 
 ## The voice of the bear (scripts/bear.gd). The old one's is deeper: `voice` is below 1
@@ -319,6 +335,7 @@ func bear(what: String, where: Vector3, voice := 1.0) -> void:
 	match what:
 		"slap":
 			play("thud", where, 2.0, false, voice)
+			mark("animal", where)
 		"snore":
 			play("bear_huff", where, -9.0, false, voice)
 		_:

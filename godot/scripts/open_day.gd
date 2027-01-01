@@ -46,6 +46,8 @@ func _open() -> void:
 	add_child(evening.after_dark)
 	if not player.play:
 		return
+	if get_tree().current_scene == self: # really played, and not a check: what he has set in the menu holds here too
+		Settings.read()
 	player.position = at(8.4, 12.8, 0.05)
 	var screen := CanvasLayer.new()
 	add_child(screen)
@@ -271,6 +273,7 @@ func take_fur() -> void:
 func feel_cold() -> void:
 	hud = preload("res://scripts/hud.gd").new()
 	add_child(hud)
+	hud.marks.listen(self)
 	hud.dot.hide()
 	cold = preload("res://scripts/cold.gd").new(self, hud)
 	cold.mild = 3300.0

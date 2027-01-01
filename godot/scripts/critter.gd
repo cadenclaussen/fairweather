@@ -180,8 +180,10 @@ func _bolt() -> void:
 		tree = wild.trunk(global_position, player.global_position, 13.0, kind == "squirrel")
 	if kind in ["hare", "ermine"]:
 		world.sound.play("rustle", global_position, -4.0)
+		world.sound.mark("animal", global_position)
 	if kind in ["doe", "buck", "cow", "elk"]:
 		world.sound.play("rustle", global_position, 2.0)
+		world.sound.mark("animal", global_position)
 
 func _away(far: float) -> Vector3:
 	var from := away_from if away_from != Vector3.INF else player.global_position

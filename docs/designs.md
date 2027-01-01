@@ -1,12 +1,14 @@
 # Designs to choose from
 
-**Status:** the sounds are OPEN. The goal icon, the map and the menus are picked and in the game; the rest is kept in case the user changes their mind.
+**Status:** the sound marks, the goal icon, the map and the menus are picked and in the game; the rest is kept in case the user changes their mind.
 
 Every design drawn so far, in words. To see them, double-click `map/index.html`: it works offline (only the lettering needs the internet), and has buttons to pick and copy. That page was also an artifact on claude.ai until the user asked for it to be deleted and the important parts kept here (2027-01-01). All designs are Claude's ideas. What was decided is in `look.md`.
 
-## Showing sounds (OPEN)
+## Showing sounds
 
-For a setting like "Visualize Sound Effects" in Fortnite. Claude would choose V1. Source: `map/sounds/`.
+Picked: V1, by kind, off at the start, without small pictures, always. Built finer than it is drawn here (`look.md`, "Showing sounds").
+
+For a setting like "Visualize Sound Effects" in Fortnite. Claude would choose V1. Source: `map/sounds/`. They are also on an artifact of their own, at the user's request (2027-01-01): https://claude.ai/artifact/KGbrcDZWft62qTnEvY5NLd
 
 | Id | Name | What it is | Good and bad |
 |----|------|------------|--------------|

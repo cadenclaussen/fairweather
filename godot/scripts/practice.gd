@@ -16,6 +16,7 @@ var older := false # the old one
 var words := Label.new()
 var bar := ColorRect.new()
 var red := ColorRect.new()
+var marks: ColorRect = preload("res://scripts/sound_marks.gd").new()
 var since := 0.0 # seconds since he was bitten
 var told := 0.0
 
@@ -37,6 +38,9 @@ func _open() -> void:
 	for r: ColorRect in [red, bar]:
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE # clicks are for the knife
 	screen.add_child(red)
+	screen.add_child(marks)
+	marks.always = true # here they are always on, to try them
+	marks.listen(self)
 	red.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var help := Label.new()
 	help.text = HELP
