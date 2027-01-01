@@ -31,7 +31,7 @@ Metres from the wreck: x is east, y is south. Picked by Claude from a search of 
 | Missing crewman | -15, -1278 | 1280 m in a straight line, and up a path (the walk is not measured) | The crest above the northern shore: it sees the sunrise, the lake and nearly the whole valley (moved when it was built: the first spot, 104, -1384, lay in a dip and never saw the sun come up) |
 | Old bear | -864, -1444 | 1810 m | The bottom of the north-western pocket, the remotest forest there is |
 | Signal fires | -596, 176 · -576, -1020 · 432, -992 | 680, 1260, 1190 m | High, open ground on three different mountains. The third is above the lookouts' camp |
-| Radio spots | 124, 244 · the tower · -1028, -1292 | 300, 1090, 1900 m | High ground. The first is close to the camp, so that he learns how it works |
+| Radio spots | 126, 242 · the tower · 631, -313 | 310, 1090, 1680 m | High ground. The first is close to the camp, so that he learns how it works |
 
 **How they lead to each other:** the tower shows him the rest. The cabin has the ice pick (user, 2026-12-26: first an axe, and it was with the crewman, over the lake, which meant too much walking), the pick climbs the waterfall, the rope behind it mends the bridge, and the bridge makes the way to the dead grove and the old bear short.
 
@@ -57,6 +57,12 @@ What each one is was agreed by the user. Details in *italics* are Claude's.
 12. **Tinned peaches.** The three share them at the fire in a full scene, as with the ration bar. They heal him.
 13. **Gifts.** Ines and Tomas each have a few short lines about every important find.
 14. **Radio spots.** Tomas lends him the hand radio. Wren only listens and never speaks into it (user). Each call gives one fact about Day 6.
+   *As built (Claude's choices, 2027-01-01, not yet confirmed by the user):*
+   - *Tomas lends it at the fire (E while looking at him). It stands on a block beside him. He says that it only hisses down there, that Wren should take it up high and out of the trees, and that he must never press the button, or they will hear his voice.*
+   - *In Wren's coat it begins to hiss about 100 m from a place, and breaks up more and more the nearer he comes. The places: a shelf above the camp with an old heap of stones, the walk round the lookout tower, and the lookouts' own relay mast on the crest above the gorge. The third place was moved there from -1028, -1292, which lies under a cliff and hears nothing.*
+   - *He draws the aerial out, turns the knob until the hiss clears, holds it to his ear and looks at what they talk about. The hill: they land at sunrise, on the same meadow, in the clearest weather of the year. The tower: the lookouts cross the lake when they hear the helicopter, and stay on their flags. If a signal fire burns, they speak of the smoke too. The mast: the pilot did not sign up for this, stays with the helicopter, and leaves if it goes wrong.*
+   - *What he heard is kept. At the fire he tells the others, and each adds what they know: Ines about the fog, Tomas about the men and the pilot.*
+   - *The mast belongs to the company. Wren says that they would know if he broke it, and he leaves it alone. OPEN: whether what he heard changes anything he can do on Day 6.*
 15. **Three signal fires.** The risk is that the company sees them. Ines says the pass is still closed. If all three burn, another aircraft is heard in the ending.
 
    *As built (Claude's choices, 2026-12-31): the station's crew stacked them in their first summer, for the day their radio would fail. Each is a square stack of logs on a bed of stones, two of them with poles on top. The third is lower, because the lookouts took wood from it. A painted board says "One fire is a camp. Three call for help. Light all three." The matches lie dry inside, behind a lid, so nothing has to be fetched first. Each burns high for about eight minutes, then sinks and smokes for the rest of the day. The smoke stands over the valley, and in the dark the fire is a point of light. About 38 seconds after each one is lit, the lookouts answer with an amber flare from behind the eastern mountain, and Wren says that they have seen it. At the camp there are two talks: after the first fire Ines says that the pass is still full of snow and nobody can come before tomorrow, and when all three burn Tomas says that every pilot knows what three fires mean.*

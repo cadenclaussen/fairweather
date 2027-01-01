@@ -16,6 +16,7 @@ const TAKES := {
 	"raven": [3, -20.0, 0.05], "owl": [2, -22.0, 0.03], "wolf": [2, -21.0, 0.02], "creak": [3, -20.0, 0.08],
 	"groan": [4, -11.0, 0.05], "ice_crack": [4, -7.0, 0.05], "ice_break": [1, -2.0, 0.0], "under": [1, -4.0, 0.0], "ice_pick": [5, -9.0, 0.05], "ice_kick": [4, -13.0, 0.06], "climb": [1, -5.0, 0.0], "rope": [5, -11.0, 0.07], "ropes": [2, -13.0, 0.05], "canvas": [4, -13.0, 0.06], "growl": [3, -7.0, 0.05], "wade": [6, -10.0, 0.07], "splash": [4, -11.0, 0.08], "soak": [1, -9.0, 0.03], "drip": [4, -20.0, 0.12], "bottle_fill": [1, -8.0, 0.02], "bottle_cap": [3, -13.0, 0.05], "bottle_tap": [3, -12.0, 0.06], "snow_wipe": [4, -9.0, 0.06], "snow_drop": [4, -14.0, 0.10],
 	"yelp": [3, -9.0, 0.06], "push": [4, -11.0, 0.06], "bite": [2, -5.0, 0.05], "shot": [1, 0.0, 0.0], "flare_shot": [1, -8.0, 0.0], "match_scrape": [1, -13.0, 0.04],
+	"squelch": [3, -20.0, 0.05], "aerial": [2, -15.0, 0.05], "dial": [3, -19.0, 0.06],
 	# the wild animals (tools/sound/wild.py)
 	"bear_huff": [3, -8.0, 0.06], "bear_growl": [3, -5.0, 0.06], "bear_roar": [3, -1.0, 0.05], "bear_clack": [2, -10.0, 0.05], "snow_throw": [3, -5.0, 0.06], "chickadee": [3, -20.0, 0.04], "goose": [3, -22.0, 0.04],
 	"elk": [1, -20.0, 0.03], "marmot": [3, -17.0, 0.03], "squirrel": [3, -19.0, 0.06], "chipmunk": [2, -21.0, 0.05], "grouse": [2, -6.0, 0.06]}
@@ -164,7 +165,12 @@ func _process(dt: float) -> void:
 	var on: bool = d != null and is_instance_valid(d.radio) and d.step == d.RADIO
 	if on:
 		loops.static.position = d.radio.position + Vector3.UP * 0.1
-	_level("static", (0.34 if d.radio.voice else 0.13) if on else 0.0, dt, 14.0)
+	var loud := (0.34 if d.radio.voice else 0.13) if on else 0.0
+	if world.built and world.built.listen and world.built.listen.is_inside_tree(): # the one Tomas lent him (listen.gd)
+		var hiss: Array = world.built.listen.hiss()
+		loops.static.position = hiss[1]
+		loud = hiss[0]
+	_level("static", loud, dt, 14.0)
 
 ## The flames roar and crackle as strongly as they burn
 func _burn(dt: float) -> void:

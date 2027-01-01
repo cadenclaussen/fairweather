@@ -5,6 +5,7 @@ const Graves := preload("res://scripts/graves.gd")
 const Crewman := preload("res://scripts/crewman.gd")
 const OldLair := preload("res://scripts/old_lair.gd")
 const Signals := preload("res://scripts/signal_fires.gd")
+const RadioSpots := preload("res://scripts/radio_spots.gd")
 const CABIN := Vector2(856, 268) # on a point of the land's grid, so that the ground round it can be made level
 const CABIN_Y := 76.9 # the top of the snow there
 const TOWER := Vector2(-820, -552)
@@ -16,6 +17,8 @@ var graves: Node3D
 var crewman: Node3D
 var haunt: Node3D
 var signals: Node3D
+var relay: Node3D # the lookouts' mast, and the heap of stones above the camp
+var listen: Node3D # he hears the company on the radio
 var world: Node3D
 var had := {} # what he has taken: "pick", "knife", "peaches", "rope"; and the "names" he has read at the graves
 var soft := -1.0 # how soft the sun's shadows were before he came near the cabin
@@ -37,10 +40,14 @@ func _init(w: Node3D) -> void:
 	add_child(haunt)
 	signals = Signals.new(w)
 	add_child(signals)
+	relay = RadioSpots.new(w)
+	add_child(relay)
+	listen = preload("res://scripts/listen.gd").new(w)
+	(func() -> void: add_child(listen)).call_deferred() # once all the land is there
 
 ## What E would use here, or null. Each has ready_for(), words() and use().
 func near(p: CharacterBody3D) -> Node3D:
-	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work, graves.names, crewman.bench] + signals.scenes + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk] if world.get("fireside") else []):
+	for n: Node3D in [cabin.door, cabin.stove, tower.climb, bridge.work, graves.names, crewman.bench, listen] + signals.scenes + cabin.takes + ([world.fall.climb, world.fall.take] if world.fall and world.fall.climb else []) + ([world.grove.sample] if world.grove and world.grove.sample else []) + ([world.fireside.talk, world.fireside.lend] if world.get("fireside") else []):
 		if n.ready_for(p):
 			return n
 	return null

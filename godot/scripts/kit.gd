@@ -117,7 +117,7 @@ func _disc(m: Material, at: Vector3, r: float) -> void:
 	add_child(mi)
 
 ## Rounded rectangles over each other, closed at the end: each row is [height, how much smaller than w x d on every side, how round its corners are]
-func _loft(on: Node3D, m: Material, rows: Array, w: float, d: float, at := Vector3.ZERO, inside := false) -> void:
+static func _loft(on: Node3D, m: Material, rows: Array, w: float, d: float, at := Vector3.ZERO, inside := false) -> void:
 	const CORNER := 6
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)

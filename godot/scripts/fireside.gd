@@ -14,6 +14,7 @@ var ines: Node3D
 var breaths := [Breath.new(), Breath.new()]
 var next_look := 5.0 # when Tomas looks at her, or stops
 var talk: Node3D # she gives him the bottle, and takes it back (handover.gd)
+var lend: Node3D # Tomas lends him his radio, and hears what he heard (lend.gd)
 var seen := false # Wren has come: she looks up at him once, whatever she was looking at
 
 func _init(w: Node3D) -> void:
@@ -33,6 +34,9 @@ func _ready() -> void:
 	talk = preload("res://scripts/handover.gd").new(world, ines)
 	talk.transform = ines.transform
 	add_child(talk)
+	lend = preload("res://scripts/lend.gd").new(world, ines)
+	lend.transform = world.tomas.transform
+	(func() -> void: add_child(lend)).call_deferred()
 	_log()
 	_trodden()
 	world.tomas.reach = 1.30 # she sits well to his side
@@ -116,13 +120,15 @@ func _process(dt: float) -> void:
 			ines.next_look = 3.2
 	ines.mood = [Her.CALM, Her.KIND, Her.KIND][ines.looks_at]
 	next_look -= dt
-	if next_look < 0.0: # Tomas looks at her for a while, and longer when she looks at him
+	if lend.state: # lend.gd moves his eyes
+		next_look = 3.0
+	elif next_look < 0.0: # Tomas looks at her for a while, and longer when she looks at him
 		var on: bool = world.tomas.gaze == Vector3.ZERO
 		next_look = randf_range(2.5, 5.0) if on else randf_range(5.0, 12.0)
 		world.tomas.gaze = ines.eyes_at() if on else Vector3.ZERO
 	if talk.state == "tells": # he knows whose doing it was, and does not look up
 		world.tomas.gaze = world.tomas.to_global(Vector3(0.25, 0.10, 1.1))
-	elif talk.state == "three":
+	elif talk.state == "three" or lend.state:
 		pass # handover.gd moves his eyes
 	elif world.tomas.gaze != Vector3.ZERO:
 		world.tomas.gaze = ines.eyes_at()

@@ -58,5 +58,6 @@ Everything here is free. Add a line before adding a file.
 | `sound/chickadee_*`: "Black-capped Chickadee 201947598" by ngoomie (Wikimedia Commons, by name) | Wikimedia Commons | CC0 |
 | `sound/goose_*`: "Low flyover by five Canadian Geese" by Extemporalist (Wikimedia Commons, by name) | Wikimedia Commons | CC0 |
 | `sound/elk_1.ogg`: "American Elk Bugling" (Wikimedia Commons, by name) | Wikimedia Commons | Public domain |
+| `sound/squelch_*`, `aerial_*`, `dial_*` | Made in code by `tools/sound/radio.py` | Our own |
 | `sound/marmot_*`, `squirrel_*`, `chipmunk_*`, `grouse_*` | Made in code by `tools/sound/wild.py` | Our own |
 | `sound/growl_*`, `bite_*`: dog growls, sounds S5 and S7 of "Dogs' Expectation about Signalers' Body Size by Virtue of Their Growls", PLoS ONE 5(12): e15175 (https://doi.org/10.1371/journal.pone.0015175), made lower and cut | PLoS ONE, through Wikimedia Commons | CC-BY 2.5: **credit them in the game** |

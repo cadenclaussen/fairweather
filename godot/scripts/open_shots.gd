@@ -101,6 +101,13 @@ const VIEWS := {
 	"signal3_far": [Vector2(414.0, -1008.0), 1.66, Vector2(432.0, -992.0), 1.5, 55.0],
 	"signal_in": [Vector2(-598.2, 176.3), 1.0, Vector2(-596.7, 176.1), 0.15, 60.0],
 	"signal_board": [Vector2(-598.0, 180.6), 1.55, Vector2(-597.3, 178.6), 1.25, 50.0],
+	"radio_hill": [Vector2(131.5, 250.0), 1.9, Vector2(122.0, 236.0), 0.6, 66.0],
+	"radio_cairn": [Vector2(125.8, 243.2), 1.66, Vector2(126.8, 240.0), 0.7, 60.0],
+	"radio_view": [Vector2(126.0, 242.0), 1.66, Vector2(-130, -126), 0.0, 66.0],
+	"radio_mast": [Vector2(626.0, -306.5), 1.66, Vector2(632.0, -316.0), 3.0, 74.0],
+	"radio_box": [Vector2(631.0, -313.6), 1.6, Vector2(631.9, -315.9), 0.6, 66.0],
+	"radio_crest": [Vector2(631.4, -313.2), 1.66, Vector2(-130, -126), 0.0, 66.0],
+	"radio_far": [Vector2(604.0, -340.0), 1.66, Vector2(632.0, -316.0), 4.0, 50.0],
 	"above": [Vector2(60, 130), 110.0, Vector2(-90, -130), 0.0, 60.0]}
 
 func _initialize() -> void:

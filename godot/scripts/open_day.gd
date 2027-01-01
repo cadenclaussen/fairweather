@@ -9,7 +9,7 @@ extends "res://scripts/wreck_night.gd"
 const SPOTS := preload("res://scripts/spot_shots.gd").SPOTS
 const Settings := preload("res://scripts/settings.gd")
 const NAMES := {"cabin": "Trapper's cabin", "tower": "Lookout tower", "spring": "Hot spring", "waterfall": "Frozen waterfall", "bridge": "Rope bridge", "grove": "Dead grove",
-	"graves": "Graves", "crewman": "Missing crewman", "old_bear": "The old bear", "fire_1": "Signal fire 1", "fire_2": "Signal fire 2", "fire_3": "Signal fire 3"}
+	"graves": "Graves", "crewman": "Missing crewman", "old_bear": "The old bear", "fire_1": "Signal fire 1", "fire_2": "Signal fire 2", "fire_3": "Signal fire 3", "radio_1": "Radio: the hill", "radio_2": "Radio: the mast"}
 var on := -1
 var places: Node
 var fireside: Node3D # Ines and Tomas
@@ -83,7 +83,7 @@ func _open() -> void:
 	m.albedo_color = Color("1e6fd0")
 	pole.material = m
 	for s: Array in SPOTS:
-		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman", "old_bear", "fire_1", "fire_2", "fire_3"]: # they stand there already
+		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman", "old_bear", "fire_1", "fire_2", "fire_3", "radio_1", "radio_2"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
 
 ## Asleep in his bed, and whole
@@ -329,6 +329,8 @@ func go(i: int) -> void:
 		built.had["rope"] = true
 	if SPOTS[i][0] == "grove" and not built.had.has("sample") and not built.had.has("proof"): # the same: Ines gives it to him at the fire
 		built.had["bottle"] = true
+	if SPOTS[i][0] in ["radio_1", "radio_2", "tower"]: # the same: Tomas lends it to him at the fire
+		built.had["radio"] = true
 	if SPOTS[i][0] == "cabin" and cold:
 		new_bear()
 	words.text = "%d of %d   %s" % [i + 1, SPOTS.size(), NAMES[SPOTS[i][0]]]

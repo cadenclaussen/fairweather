@@ -17,6 +17,7 @@ Chosen by Claude while building, not discussed. The user has not heard it yet.
 |-------|------|
 | Always | Wind in slow gusts, with the leaves answering a second later. Stronger at night, faint on the frosty morning, muffled while it snows |
 | Far away | Ravens by day, an owl from dusk, wolves at night (`docs/story.md`: they do not attack until Day 2), a trunk creaking. One every half minute to a minute and a quarter |
+| The lent radio (Day 5) | A faint hiss from his coat near a place where it hears something, breaking up as he comes nearer. In the scene: the aerial's tubes, the knob, and hiss instead of voices, with a short burst before and after each line |
 | The fire | From where it burns: a low roar and crackling that follow its strength, new wood landing and flaring up |
 | Wren | Soft steps in grass everywhere on Day 1, and in thin snow on the frosty morning. Louder running, softer crouching. His coat as he crouches, and a roll |
 | Day 1 | The kit, bandages torn in the dark, branches, the fire catching, the fuel line, the radio, the ration bar, the photo, the blanket |

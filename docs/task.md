@@ -807,3 +807,19 @@
   - [x] It has a check script, and the older checks still pass
   - [x] The user has played it (2027-01-01)
 - **Solution**: `scripts/signal_fires.gd` (places, boards, flare), `scripts/pyre.gd` (one fire and how it burns), `scripts/light_fire.gd` (lighting it, 27 s), and two talks in `scripts/handover.gd`. How many burn is in `had["fires"]`. New check: `scripts/signal_check.gd` with `light 1` to `light 3`, `furs`, `burn`, `ways` and `fire`. These pass, and so do the older checks of the cabin, buildings, snow, sound, cold, map, bottle, graves, crewman, ice, waterfall, spring, grove, bridge, tower, dens and evening. `fireside_check.gd` passes most runs: her small movements are random, and in 2 of 7 runs her left hand or its fingers moved a little more sharply than the check allows. Nothing in how she moves was changed here.
+
+### 95. The radio spots
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "yeah go ahead and build the radio spots" (user, 2027-01-01). Tomas lends him the hand radio. Wren only listens and never speaks into it. Three high places, and each call gives one fact about Day 6 (`docs/exploring.md`, 14)
+- **Acceptance Criteria**:
+  - [x] Tomas lends him the radio in a full scene at the fire, and says why it needs height
+  - [x] The radio looks like a real one close up
+  - [x] He can find each spot by the radio itself, and each spot is a place where it makes sense
+  - [x] Listening is a full scene, without clipping hands, floating things or jumps, in clothes and in the furs
+  - [x] Each of the three calls gives one fact about Day 6 that agrees with the story, and what he heard is kept
+  - [x] He talks about it at the fire
+  - [x] It has sound and a check script, and the older checks still pass
+  - [x] The user has played it (2027-01-01: "commit and push")
+- **Failures**: The first hand paths looked right in still pictures, but the check found a jump between the aerial and the knob, a wrist at 128 degrees at Tomas's block, and fingers inside the case. The ways were then measured and chosen by numbers, the radio was turned to face Tomas, its block made higher and its aerial longer. The third place lay under a cliff and was moved.
+- **Solution**: `field_radio.gd`, `lend.gd`, `listen.gd`, `radio_spots.gd`, `palm_box()` in `hand.gd`, `tools/sound/radio.py`. `radio_check.gd` passes in all six runs (wrists at most 65 degrees, gloves at most 4.5 mm into the radio), and so do the older checks of everything it touches. Claude cannot hear: how it sounds is for the user to say

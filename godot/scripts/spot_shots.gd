@@ -3,7 +3,7 @@ extends SceneTree
 ## The eye stands where the forest and the land leave the view free.
 const SPOTS := [["cabin", Vector2(856, 268), 26.0], ["tower", Vector2(-820, -552), 46.0], ["spring", Vector2(-672, -388), 22.0], ["waterfall", Vector2(-795, -306), 26.0],
 	["bridge", Vector2(-596, -509), 26.0], ["grove", Vector2(-600, -612), 24.0], ["graves", Vector2(-330, -1254), 20.0], ["crewman", Vector2(-15, -1278.4), 12.0],
-	["old_bear", Vector2(-864, -1444), 30.0], ["fire_1", Vector2(-596, 176), 20.0], ["fire_2", Vector2(-576, -1020), 20.0], ["fire_3", Vector2(432, -992), 20.0]]
+	["old_bear", Vector2(-864, -1444), 30.0], ["fire_1", Vector2(-596, 176), 20.0], ["fire_2", Vector2(-576, -1020), 20.0], ["fire_3", Vector2(432, -992), 20.0], ["radio_1", Vector2(126, 242), 12.0], ["radio_2", Vector2(631.4, -313.2), 12.0]]
 
 func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)

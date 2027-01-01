@@ -3,7 +3,7 @@ extends "res://scripts/places.gd"
 ## The goal is the place P last went to.
 
 # the side of its dot each name is written on
-const SIDES := {"cabin": -1, "tower": -1, "spring": 1, "waterfall": 1, "bridge": 1, "grove": 1, "graves": -1, "crewman": 1, "old_bear": 1, "fire_1": -1, "fire_2": 1, "fire_3": -1}
+const SIDES := {"cabin": -1, "tower": -1, "spring": 1, "waterfall": 1, "bridge": 1, "grove": 1, "graves": -1, "crewman": 1, "old_bear": 1, "fire_1": -1, "fire_2": 1, "fire_3": -1, "radio_1": 1, "radio_2": 1}
 
 func home() -> Vector2:
 	return day.FIRE

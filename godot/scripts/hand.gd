@@ -275,6 +275,87 @@ func wrap(thick: float, slant := 0.22) -> Transform3D:
 	found[key] = [out, range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i))]
 	return out
 
+## Holds a flat box in the open hand, as one holds a telephone: its back lies on the palm and the fingers, which bend round its far edge, and the
+## thumb comes round the near one. `half` is half its width and half its depth. Returns the middle of the box: Y runs up it and X to its near edge.
+func palm_box(half: Vector2, slant: float, beyond := 0.018) -> Transform3D:
+	var key := "%s box %.4v %.2f %.3f" % [side, half, slant, beyond]
+	if found.has(key):
+		for i in skel.get_bone_count():
+			skel.set_bone_pose_rotation(i, found[key][1][i])
+		return found[key][0]
+	if skin.is_empty():
+		_skins()
+	_measure()
+	var a := _at_joint(2, 1)
+	var b := _at_joint(5, 1)
+	var knuckles := (a - b).normalized()
+	var along := knuckles.rotated(Vector3.LEFT, slant)
+	along = (along - palm * along.dot(palm)).normalized()
+	var x := (Vector3.BACK - along * along.z).normalized() # to the near edge
+	x = (x - palm * x.dot(palm)).normalized()
+	const ROUND := 0.006
+	var on := a * 0.5 + b * 0.5 - x * beyond + palm * (half.y + 0.012)
+	var gap := func(bone: int, mid: Vector3) -> float: # below zero is inside the box
+		var at := skel.get_bone_global_pose(bone)
+		var least := INF
+		for p: Vector3 in skin.get(bone, []):
+			var d := at * p - mid
+			var q := Vector2(absf(d.dot(x)), absf(d.dot(palm))) - half + Vector2.ONE * ROUND
+			least = minf(least, Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - ROUND)
+		return least
+	for f in range(2, 6): # the fingers lie nearly straight behind it first
+		var d := (_at_joint(f, 2) - _at_joint(f, 1)).normalized()
+		var flat := (d - knuckles * d.dot(knuckles) * 0.75).normalized()
+		_spin(f, 1, d.cross(flat), d.angle_to(flat))
+	var flesh: Array = skin.keys().filter(func(i: int) -> bool: return not skel.get_bone_name(i).begins_with("finger") or skel.get_bone_name(i).contains("-1") and not skel.get_bone_name(i).begins_with("finger1"))
+	for i in 90:
+		var least := INF
+		for bone: int in flesh:
+			least = minf(least, gap.call(bone, on))
+		if least >= -PRESS:
+			break
+		on += palm * 0.001
+	for f in range(2, 6):
+		for j in range(1, 4):
+			var axis := knuckles * s
+			var turned: float = [-0.42, 0.0, 0.0][j - 1] # first a little away from it
+			if turned:
+				_spin(f, j, axis, turned)
+			while turned < [0.60, 1.60, 1.45][j - 1]:
+				_spin(f, j, axis, 0.03)
+				turned += 0.03
+				var touch := INF
+				for k in range(j, 4):
+					touch = minf(touch, gap.call(_bone(f, k), on))
+				if touch < -PRESS:
+					_spin(f, j, axis, -0.03)
+					break
+	# the thumb: over the near edge onto the front, or along the edge, whichever lies on it and is least bent
+	var rest := range(1, 4).map(func(j: int) -> Quaternion: return skel.get_bone_pose_rotation(_bone(1, j)))
+	var best := INF
+	var kept := rest
+	for high: float in [0.010, 0.024, 0.038, 0.052]:
+		for spot: Vector2 in [Vector2(half.x + FAT, half.y * 0.4), Vector2(half.x + FAT * 0.8, half.y + FAT * 0.4), Vector2(half.x - 0.006, half.y + FAT), Vector2(half.x - 0.016, half.y + FAT)]:
+			for lift: float in [0.0, 0.004, 0.009, 0.015]:
+				for j in 3:
+					skel.set_bone_pose_rotation(_bone(1, j + 1), rest[j])
+				_reach(1, on + along * high + x * spot.x + palm * spot.y + (x * maxf(0.0, spot.x - half.x) + palm * maxf(0.0, spot.y - half.y)).normalized() * lift, 34)
+				var least := INF
+				for j in range(1, 4):
+					least = minf(least, gap.call(_bone(1, j), on))
+				var bent := 0.0
+				for j in 3:
+					bent += (skel.get_bone_pose_rotation(_bone(1, j + 1)) as Quaternion).angle_to(rest[j])
+				var bad := maxf(0.0, -PRESS - least) * 1600.0 + maxf(0.0, gap.call(_bone(1, 3), on)) * 200.0 + bent * 0.4
+				if bad < best:
+					best = bad
+					kept = range(1, 4).map(func(j: int) -> Quaternion: return skel.get_bone_pose_rotation(_bone(1, j)))
+	for j in 3:
+		skel.set_bone_pose_rotation(_bone(1, j + 1), kept[j])
+	var out := Transform3D(Basis(x, along, x.cross(along)), on)
+	found[key] = [out, range(skel.get_bone_count()).map(func(i: int) -> Quaternion: return skel.get_bone_pose_rotation(i))]
+	return out
+
 ## Holds something as thin as a match between the ends of the thumb and the first finger, the others half closed behind them.
 ## Returns the same as hold(): Y runs along it, away from the hand.
 func pinch(thick: float) -> Transform3D:
