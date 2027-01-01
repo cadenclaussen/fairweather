@@ -293,6 +293,12 @@ func _falling(dt: float) -> void:
 		if weak[1].position.y < tower._ground(weak[1].position.x, weak[1].position.z) - 0.1:
 			weak[1].hide() # into the snow
 
+## It broke earlier (a saved game)
+func was_broken() -> void:
+	broke = 60.0
+	weak[0].rotation.z = -0.05
+	weak[1].hide()
+
 func _sound(n: String, louder: float) -> void:
 	if tower.w.sound:
 		tower.w.sound.play(n, man.cam.global_position + Vector3(0, -0.4, 0), louder)

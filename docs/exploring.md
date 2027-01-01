@@ -82,6 +82,10 @@ What each one is was agreed by the user. Details in *italics* are Claude's.
 
    *Until Day 6 exists, he wakes up on the open day again.*
 
+## Saving
+
+Built on 2027-01-01, after the user asked for it; how it works is Claude's choice. The day saves by itself and goes on where he left it: what he carries, wears and has done, whom he has told, the hour, the cold, the bridge, the fires, the stove, the dead bears, the snow on the names, every footprint, and his marks on the map. A bear that is still alive is back where it lives. Until Day 5 is joined to the story it has a saved game of its own, and Backspace, twice, starts over.
+
 ## Order of work
 
 1. The snow (`task.md` 78): done, and the user likes it (2026-12-26)

@@ -20,7 +20,7 @@ func _run() -> void:
 	p.position = w.at(24, 13, 0.05)
 	for i in 30:
 		await physics_frame
-	t.prints.clear()
+	t.restore({})
 	var ev := InputEventKey.new()
 	ev.physical_keycode = KEY_W
 	ev.pressed = true

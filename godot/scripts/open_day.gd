@@ -1,5 +1,6 @@
 extends "res://scripts/wreck_night.gd"
-## The open day by itself (docs/exploring.md): the valley under fresh snow, to walk about in. It has no story yet and saves nothing.
+## The open day by itself (docs/exploring.md): the valley under fresh snow, to walk about in. It has no story yet. It saves by itself (open_save.gd)
+## and goes on from there when it is opened again. Backspace, twice: starts over.
 ##   Godot --path godot res://scenes/open_day.tscn
 ## M: the paper map, with every place on it.
 ## For testing only (the user, 2026-12-26): a bear stands near the trapper's cabin, and one cut with the trapper's knife kills it. Every time
@@ -7,6 +8,7 @@ extends "res://scripts/wreck_night.gd"
 ## P: on to the next place, where a blue post shows what will stand there. O: back to the one before. F: to the fire, where Ines is. N: the next hour. Esc: quit.
 
 const SPOTS := preload("res://scripts/spot_shots.gd").SPOTS
+const Save := preload("res://scripts/open_save.gd")
 const Settings := preload("res://scripts/settings.gd")
 const NAMES := {"cabin": "Trapper's cabin", "tower": "Lookout tower", "spring": "Hot spring", "waterfall": "Frozen waterfall", "bridge": "Rope bridge", "grove": "Dead grove",
 	"graves": "Graves", "crewman": "Missing crewman", "old_bear": "The old bear", "fire_1": "Signal fire 1", "fire_2": "Signal fire 2", "fire_3": "Signal fire 3", "radio_1": "Radio: the hill", "radio_2": "Radio: the mast"}
@@ -29,6 +31,10 @@ var knife: Node3D
 var furs := 0
 var asked := "" # a scene waits for E
 var skins := false # he is taking its fur
+var ready_ := false # the saved game has been loaded, if there is one
+var save_wait := 0.0
+var deeds := 0 # what he had done at the last save
+var over := 0.0 # seconds in which a second Backspace starts over
 
 func _open() -> void:
 	fireside = preload("res://scripts/fireside.gd").new(self)
@@ -43,7 +49,7 @@ func _open() -> void:
 	player.position = at(8.4, 12.8, 0.05)
 	var screen := CanvasLayer.new()
 	add_child(screen)
-	words.text = "M: map        P: next place        O: the one before        F: the fire        N: the next hour        Esc: quit"
+	words.text = "M: map        P: next place        O: the one before        F: the fire        N: the next hour        Backspace: start over        Esc: quit"
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.add_theme_font_size_override("font_size", 22)
 	words.add_theme_constant_override("outline_size", 6)
@@ -93,6 +99,65 @@ func _open() -> void:
 	for s: Array in SPOTS:
 		if not s[0] in ["cabin", "tower", "waterfall", "spring", "bridge", "grove", "graves", "crewman", "old_bear", "fire_1", "fire_2", "fire_3", "radio_1", "radio_2"]: # they stand there already
 			place(pole, at(s[1].x, s[1].y, 2.0), 0.0)
+	_go_on()
+
+## Goes on from the saved game, once everything stands. The screen is black until then.
+func _go_on() -> void:
+	Save.on = get_tree().current_scene == self
+	if Save.read():
+		hud.black.modulate.a = 1.0
+		player.held = true
+		for i in 4: # the scenes at the fire and the hands that learn their grips come a little later
+			await get_tree().process_frame
+		Save.restore(self)
+		await get_tree().create_timer(0.8).timeout
+		player.held = false
+		hud.fade(0.0, 1.6)
+	deeds = Save.deeds(self)
+	ready_ = true
+
+## Saves every few seconds and when he has done something, but never in a scene, a roll, a fall or a fight
+func _keep(dt: float) -> void:
+	save_wait -= dt
+	if save_wait > 0.0 or not can_save():
+		return
+	save_wait = 0.25 # how often it looks
+	var now := Save.deeds(self)
+	if now != deeds:
+		hud.kept_left = 2.5 # not every few seconds, only when something has happened
+	elif Time.get_ticks_msec() - saved_at < Save.EVERY * 1000.0:
+		return
+	deeds = now
+	saved_at = Time.get_ticks_msec()
+	Save.keep(self)
+
+var saved_at := 0
+
+func can_save() -> bool:
+	if not ready_ or not Save.on or player.held or falls or skins or fireside.busy() or player.rolling > 0.0 or not player.is_on_floor() or cold.health <= 0.0:
+		return false
+	for b: Node3D in [bear, old]:
+		if b and (b.angry and b.state != b.DEAD or b.state == b.DEAD and b.beast.fallen < 1.0):
+			return false
+	return built.graves.names.snows.all(func(s: Node) -> bool: return s.fall.is_empty())
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and ready_ and can_save():
+		Save.keep(self)
+
+func _quit() -> void:
+	if can_save():
+		Save.keep(self)
+	get_tree().quit()
+
+func _start_over() -> void:
+	if over <= 0.0:
+		over = 4.0
+		words.text = "Backspace again: lose this day and start over"
+		return
+	ready_ = false
+	Save.clear()
+	get_tree().reload_current_scene()
 
 ## Asleep in his bed, and whole
 func new_old_bear() -> void:
@@ -217,6 +282,9 @@ func feel_cold() -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
+	if ready_:
+		_keep(dt)
+	over -= dt
 	if cold:
 		cold.paused = paper.visible or fireside.bed.night.state != ""
 		if not falls and cold.health > 0.0: # only a bear can beat him here
@@ -247,7 +315,7 @@ func _process(dt: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if fireside.bed.night.state: # night.gd has the keys
 		if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
-			get_tree().quit()
+			_quit()
 		return
 	if not paper.visible:
 		super(e)
@@ -257,7 +325,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if Settings.hit(e, "use"):
 			asked = ""
 		elif e.physical_keycode == KEY_ESCAPE:
-			get_tree().quit()
+			_quit()
 		return
 	if Settings.hit(e, "use") and not paper.visible and can_skin() and not built.near(player):
 		take_fur()
@@ -275,6 +343,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if player.held: # on the ladder, or at the door
 		return
 	match e.physical_keycode:
+		KEY_BACKSPACE:
+			_start_over()
 		KEY_P:
 			go(posmod(on + 1, SPOTS.size()))
 		KEY_O:
@@ -286,7 +356,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			last = Vector2.INF
 			words.text = "The fire"
 		KEY_ESCAPE:
-			get_tree().quit()
+			_quit()
 
 func read_map(open: bool) -> void:
 	paper.visible = open

@@ -89,6 +89,18 @@ func finish() -> void:
 	world.tomas.player = world.player
 	super()
 
+## They shared it earlier (a saved game): the empty tin stands in the snow
+func lay_empty(at: Transform3D) -> void:
+	tin = Tin.new()
+	world.fireside.add_child(tin)
+	tin.global_transform = at
+	t = LONG
+	tin.cut = 1.0
+	tin.open = _bent()
+	tin.full = 0.0
+	for s: Node3D in tin.slices:
+		s.hide()
+
 ## From his eyes, turned as he is, but level
 func before(at: Transform3D) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, yaw), eye) * at

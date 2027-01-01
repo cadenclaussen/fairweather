@@ -54,6 +54,8 @@ func _at_joint(f: int, j: int) -> Vector3:
 
 ## The end of a finger: as far again past its last joint, nearly
 func _tip(f: int) -> Vector3:
+	if tips.is_empty():
+		_measure()
 	var a := _at_joint(f, 3)
 	return a + skel.get_bone_global_pose(skel.find_bone("finger%d-3%s" % [f, side])).basis.orthonormalized() * (tips[f] as Vector3)
 

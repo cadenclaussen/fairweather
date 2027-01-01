@@ -14,6 +14,7 @@ const WIDE := 0.115
 
 var w: Node3D
 var prints := {} # square: [[x, z, the way it points, how deep], ...]
+var packed := {} # the same in plain numbers, six for each print, so that saving thousands of them takes no time
 var layers := {} # layer number: the square drawn in it
 var waiting: Array[Vector2i] = []
 var pictures := Texture2DArray.new()
@@ -84,7 +85,9 @@ func _leave(mark: Array) -> void:
 	for q in _squares(at):
 		if not prints.has(q):
 			prints[q] = []
+			packed[q] = PackedFloat32Array()
 		prints[q].append(mark)
+		packed[q].append_array(PackedFloat32Array([mark[0], mark[1], mark[2], mark[3], mark[4] if mark.size() > 4 else 0.0, 1.0 if mark.size() > 5 and mark[5] else 0.0]))
 		if layers.get(_layer(q)) == q and not waiting.has(q):
 			waiting.push_front(q)
 
@@ -202,10 +205,19 @@ func _press_paw(data: PackedByteArray, q: Vector2i, p: Array) -> void:
 
 ## For the saved game
 func keep() -> Dictionary:
-	return prints
+	return packed
 
 func restore(old: Dictionary) -> void:
-	prints = old
+	prints = {}
+	packed = old
+	for q: Vector2i in old:
+		var all: PackedFloat32Array = old[q]
+		prints[q] = []
+		for i in range(0, all.size(), 6):
+			var mark := [all[i], all[i + 1], all[i + 2], all[i + 3]]
+			if all[i + 4] > 0.0:
+				mark.append_array([all[i + 4], all[i + 5] > 0.5])
+			prints[q].append(mark)
 	drawn.clear()
 	for q: Vector2i in layers.values():
 		if prints.has(q) and not waiting.has(q):

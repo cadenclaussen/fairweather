@@ -230,6 +230,20 @@ func _drop(from: Vector3, goes: Vector2, size: float) -> void:
 	fall.append([next % CRUMBS, p, v, clock, t, Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU), Vector3(size, size * rng.randf_range(0.6, 0.9), size * rng.randf_range(0.7, 1.1)), up])
 	next += 1
 
+## For the saved game: the snow that is left, and the lumps that lie below
+func keep() -> Dictionary:
+	return {"high": high, "crumbs": crumbs.buffer, "next": next} if removed > 0.0 else {}
+
+func restore(was: Dictionary) -> void:
+	if not was:
+		return
+	high = was.high
+	next = was.next
+	removed = 0.001
+	changed = true
+	if was.crumbs and was.crumbs.size() == crumbs.buffer.size():
+		crumbs.buffer = was.crumbs
+
 func _process(dt: float) -> void:
 	clock += dt
 	puffs = maxf(0.0, puffs - dt)

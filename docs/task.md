@@ -854,3 +854,15 @@
   - [x] It has sound and a check script, and the older checks still pass
   - [x] The user has accepted it ("yeah commit and push")
 - **Solution**: `peaches.gd` and `chat.gd`, both on `at_fire.gd`; the tin is `tin.gd`, Tomas's arm `tomas_arm.gd`, and how fingers hold something flat `leaf_hand.gd` (taken out of `ines_sit.gd`). `meal_check.gd` passes with `eat`, `eat furs own` and `talks`; so do the older checks of everything at the fire, and Days 1 and 2. On the way: Ines no longer shifts on her log in the same moment as she moves her hands, which now and then made them jerk. Claude cannot hear the sound.
+
+### 98. Saving on the open day
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "yeah go ahead and build the saving for day 5" (user, 2027-01-01)
+- **Acceptance Criteria**:
+  - [x] Quitting and continuing brings back where he is, what he carries, what he did and who he talked to
+  - [x] The world is as he left it: the bridge, the fires, the snow on the names, the furs, the dead bears
+  - [x] The saved games of Days 1 and 2 still work
+  - [x] It has a check, and the older checks still pass
+  - [x] The user has accepted it (said yes to committing it, 2027-01-01)
+- **Solution**: `open_save.gd`, in a file of its own (`user://open_day.dat`), so the saved game of Days 1 and 2 is never touched. It saves every 8 seconds and when something has happened, but never in a scene, a fall or a fight. Opening the day goes on from there; Backspace twice starts over. Saving takes under 1 ms with 30,000 footprints. `tools/open_save_check.sh` plays, closes, opens again and compares (30 checks), and pictures of what came back were looked at. A live bear is back where it lives, unhurt, after loading. On the way: starting over gave a script error in `hand.gd`, fixed.

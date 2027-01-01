@@ -76,6 +76,22 @@ func _ready() -> void:
 		lean = minf(lean, atan2(0.122 - Kit.SLOTS[1].y - Bottle.wide(Kit.FOAM - Kit.LOW + up) - 0.0015, up))
 	kept = kit.transform * Transform3D(Basis(Vector3.RIGHT, -lean), Vector3(-0.040, Kit.FOAM + 0.001, 0.122))
 
+## What is in the case, as `had` says (a saved game)
+func resume() -> void:
+	var had: Dictionary = world.built.had
+	bottle.transform = slot
+	bottle.visible = not had.has("bottle") and not had.has("sample")
+	if had.has("proof"):
+		bottle.full = FILLED
+		bottle.live(0.0)
+	if had.has("letter"):
+		page.fold = Note.REST + 0.06
+		page.sag = 0.0
+		page.curl = 0.4
+		page.transform = kept
+		page.show_so()
+		page.show()
+
 # ---------- what E does here
 
 func ready_for(p: CharacterBody3D) -> bool:
