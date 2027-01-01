@@ -30,6 +30,7 @@ var tips := 0.35 # how far his head goes along when he looks up
 var reach := 0.9 # how far round he can look
 var gaze := Vector3.ZERO # in a scene: where he looks, whatever else is near
 var mouth := 0.0
+var bite := 0.0 # in a scene: how far his mouth is open to eat
 var weak := 0.0 # from the cold (cold.gd): he shakes, his head sinks and his eyes fall shut
 var feeling := WORN
 var face := {} # each part of the expression now
@@ -272,4 +273,4 @@ func _process(dt: float) -> void:
 	for n: String in feeling:
 		face[n] = lerpf(face.get(n, 0.0), feeling[n], 1.0 - exp(-dt * 4.0))
 	express(face)
-	express({"eyeBlinkLeft": b, "eyeBlinkRight": b, "jawOpen": mouth})
+	express({"eyeBlinkLeft": b, "eyeBlinkRight": b, "jawOpen": maxf(mouth, bite)})

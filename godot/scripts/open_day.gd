@@ -193,6 +193,8 @@ func take_fur() -> void:
 	await scene.run()
 	scene.queue_free()
 	b.set_meta("skinned", true)
+	if b == old:
+		built.had["old_fur"] = true # so that he can tell them (chat.gd)
 	hud.cutscene(false)
 	words.show()
 	player.held = false
@@ -277,7 +279,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			go(posmod(on + 1, SPOTS.size()))
 		KEY_O:
 			go(posmod(on - 1, SPOTS.size()))
-		KEY_F: # for testing only: to the fire, to talk to Ines
+		KEY_F: # for testing only: to the fire, to talk to Ines and Tomas, with the peaches
+			if not built.had.has("ate"):
+				built.had["peaches"] = true
 			_to_fire()
 			last = Vector2.INF
 			words.text = "The fire"

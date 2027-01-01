@@ -16,6 +16,8 @@ var next_look := 5.0 # when Tomas looks at her, or stops
 var talk: Node3D # she gives him the bottle, and takes it back (handover.gd)
 var lend: Node3D # Tomas lends him his radio, and hears what he heard (lend.gd)
 var bed: Node3D # where Wren sleeps (bed.gd), and the end of the day (night.gd)
+var meal: Node3D # they share the peaches (peaches.gd)
+var chat: Node3D # he tells them what he found (chat.gd)
 var seen := false # Wren has come: she looks up at him once, whatever she was looking at
 
 func _init(w: Node3D) -> void:
@@ -38,6 +40,11 @@ func _ready() -> void:
 	lend = preload("res://scripts/lend.gd").new(world, ines)
 	lend.transform = world.tomas.transform
 	(func() -> void: add_child(lend)).call_deferred()
+	(func() -> void:
+		meal = preload("res://scripts/peaches.gd").new(world, ines)
+		add_child(meal)
+		chat = preload("res://scripts/chat.gd").new(world, ines)
+		add_child(chat)).call_deferred()
 	bed = preload("res://scripts/bed.gd").new(world)
 	add_child(bed)
 	_log()
@@ -100,6 +107,10 @@ func _his_eyes() -> Vector3:
 	var t: Node3D = world.tomas
 	return t.skel.global_transform * t.skel.get_bone_global_pose(t.rest["head"][0]).origin + Vector3.UP * 0.05
 
+## A scene goes on here
+func busy() -> bool:
+	return talk.state or lend.state or bed.night.state or meal and (meal.state or chat.state)
+
 func _near() -> bool:
 	var to: Vector3 = ines.global_transform.affine_inverse() * (world.player.global_position as Vector3)
 	return world.player.play and to.length() < 7.0 and absf(atan2(to.x, to.z)) < 1.55
@@ -113,7 +124,8 @@ func _sights() -> Array:
 
 func _process(dt: float) -> void:
 	var far: bool = world.player.play and world.player.global_position.distance_to(ines.global_position) > 60.0
-	ines.set_process(not far and not talk.state) # nobody sees her move from there
+	var with_him: bool = meal and (meal.state or chat.state) # those move all three
+	ines.set_process(not far and not talk.state and not with_him) # nobody sees her move from there
 	if far:
 		return
 	if _near() != seen:
@@ -121,9 +133,10 @@ func _process(dt: float) -> void:
 		if seen:
 			ines.looks_at = 2
 			ines.next_look = 3.2
-	ines.mood = [Her.CALM, Her.KIND, Her.KIND][ines.looks_at]
+	if not with_him:
+		ines.mood = [Her.CALM, Her.KIND, Her.KIND][ines.looks_at]
 	next_look -= dt
-	if lend.state or bed.night.state: # lend.gd moves his eyes, and night.gd
+	if lend.state or bed.night.state or with_him: # lend.gd moves his eyes, and night.gd
 		next_look = 3.0
 	elif next_look < 0.0: # Tomas looks at her for a while, and longer when she looks at him
 		var on: bool = world.tomas.gaze == Vector3.ZERO
@@ -131,7 +144,7 @@ func _process(dt: float) -> void:
 		world.tomas.gaze = ines.eyes_at() if on else Vector3.ZERO
 	if talk.state == "tells": # he knows whose doing it was, and does not look up
 		world.tomas.gaze = world.tomas.to_global(Vector3(0.25, 0.10, 1.1))
-	elif talk.state == "three" or lend.state or bed.night.state:
+	elif talk.state == "three" or lend.state or bed.night.state or with_him:
 		pass # handover.gd moves his eyes
 	elif world.tomas.gaze != Vector3.ZERO:
 		world.tomas.gaze = ines.eyes_at()

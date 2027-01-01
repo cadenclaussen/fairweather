@@ -7,7 +7,8 @@ What there is to find on Day 5 (`story.md`), where it is, and how each thing wor
 - **Day 5 is built now, before Days 3 and 4,** with its own way to start it. It is connected when those days exist. What pays off on Day 6 is saved now and used later.
 - **The valley lies under fresh snow,** with footprints and gold leaves showing through. It is deep: he clearly stands higher than before, and grass, low plants and small stones are buried in it, because snow that only colours the ground looks fake (user, 2026-12-26; about 0.44 m is Claude's number). That is built first, because every place stands in it.
 - **Ines gets a body and face,** made the way Tomas was. The user sees her before she is animated. The user said yes to her look on 2026-12-26: a long dark braid, a dark blue jacket with silver bands, a nearly healed cut on her left cheek, and the red scarf.
-- **Ines sits by the fire with Tomas:** near him but not very close, at talking distance (user, 2026-12-26). Built: she sits on a log 2.15 m from him, warms her hands, and looks at the fire, at him, and up at Wren when he comes. They do not speak yet.
+- **Ines sits by the fire with Tomas:** near him but not very close, at talking distance (user, 2026-12-26). Built: she sits on a log 2.15 m from him, warms her hands, and looks at the fire, at him, and up at Wren when he comes.
+- **The scenes at the fire are short** (user, 2027-01-01: "don't make the scenes too long"). Built: sharing the peaches takes 30 seconds, and each talk about a find 9 to 13.
 - **Each place is shown to the user first,** the spot and the model in pictures. Only after a yes is it animated and finished. From the missing crewman on, each is finished first, animations included, and then shown (user, 2026-12-28: "no need to stop every time").
 - **What the user does not want to see again:** hands that clip, things that float, stiff movement, and basic artwork that looks like AI slop.
 - **Nothing stops the player from finding these places early.** The things that could change the game lie so far out of the way that a player who follows the goals never comes past them. Placement does the work, not a line that turns him back.
@@ -55,6 +56,8 @@ What each one is was agreed by the user. Details in *italics* are Claude's.
 10. **Better knife.** Looks different in his hand and does double damage (user).
 11. **Climbing rope.** Mends the bridge.
 12. **Tinned peaches.** The three share them at the fire in a full scene, as with the ration bar. They heal him.
+   - *Built and accepted by the user: Wren crouches between the two with his back to the fire, cuts round the lid with his knife (the trapper's, if he has it), and pushes it up. Ines takes a slice, then Tomas, then he. The view goes dark while they finish the tin, and it stays empty in the snow. It heals him completely, once. The nine lines are Claude's words.*
+   - *Also built: short talks about what he has found, one for each press of E, the newest first: the cabin, the tower, the hot spring, the waterfall, the bridge, the bear's fur and the old bear. What he says about the other finds has its own scenes. The words are Claude's.*
 13. **Gifts.** Ines and Tomas each have a few short lines about every important find.
 14. **Radio spots.** Tomas lends him the hand radio. Wren only listens and never speaks into it (user). Each call gives one fact about Day 6.
    *As built (Claude's choices, 2027-01-01, not yet confirmed by the user):*

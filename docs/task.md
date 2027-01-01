@@ -839,3 +839,18 @@
   - [x] The user has played it
 - **Failures**: With one layer for each thickness a curtain seen from its edge fell apart into lines: it now has eight, and its light fades at the edge. The lights first ran twice as fast and too early, because `add_child` turns a node's processing on again
 - **Solution**: `night.gd`, `bed.gd`, `aurora.gd`, three shaders, `tools/bed/make.py`, `tools/sound/night.py`. `lights_check.gd` passes with `night` and `furs`, and so do the older checks of what it touches. The lights cost 1.5 to 4 ms a frame on the laptop. Claude cannot hear: how the ice sounds is for the user to say
+
+### 97. The fire scenes: the peaches, and talking about what he found
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "yeah, go ahead, but don't make the scenes too long." (user, 2027-01-01), to building the scenes at the fire next: talking with Ines and Tomas, and sharing the tinned peaches
+- **Acceptance Criteria**:
+  - [x] The three share the peaches in a full scene: he opens the tin, and each takes and eats a slice
+  - [x] The tin, the lid and the slices look real close up
+  - [x] They heal him, once
+  - [x] He can tell them about each thing he found, and each is told once
+  - [x] The scenes are short: 30 s for the peaches, 9 to 13 s for a talk
+  - [x] No hand or arm clips, floats or jumps, in clothes and in the furs, with either knife
+  - [x] It has sound and a check script, and the older checks still pass
+  - [x] The user has accepted it ("yeah commit and push")
+- **Solution**: `peaches.gd` and `chat.gd`, both on `at_fire.gd`; the tin is `tin.gd`, Tomas's arm `tomas_arm.gd`, and how fingers hold something flat `leaf_hand.gd` (taken out of `ines_sit.gd`). `meal_check.gd` passes with `eat`, `eat furs own` and `talks`; so do the older checks of everything at the fire, and Days 1 and 2. On the way: Ines no longer shifts on her log in the same moment as she moves her hands, which now and then made them jerk. Claude cannot hear the sound.

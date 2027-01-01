@@ -117,11 +117,7 @@ static func blade(blood: bool) -> ArrayMesh:
 	st.generate_normals()
 	return st.commit()
 
-## A sealed tin with its paper label. It stands on its own zero.
-static func peaches() -> Node3D:
-	var out := Node3D.new()
-	var r := TIN.x
-	var h := TIN.y
+static func tinned() -> StandardMaterial3D:
 	var tin := StandardMaterial3D.new()
 	tin.albedo_texture = load("res://assets/textures/rusty_metal_02/rusty_metal_02_diffuse.jpg")
 	tin.albedo_color = Color(0.86, 0.84, 0.82)
@@ -129,12 +125,27 @@ static func peaches() -> Node3D:
 	tin.roughness = 0.55
 	tin.uv1_triplanar = true
 	tin.uv1_scale = Vector3.ONE * 5.0
+	return tin
+
+## A sealed tin with its paper label. It stands on its own zero.
+static func peaches() -> Node3D:
+	var out := Node3D.new()
+	var r := TIN.x
+	var h := TIN.y
+	var tin := tinned()
 	var rows := [[0.0025, 0.0005], [0.0025, r - 0.004], [0.0, r - 0.0025], [0.0, r], [0.0035, r + 0.0006], [0.0045, r - 0.0012]]
 	rows.append([h - 0.0045, r - 0.0012])
 	rows.append_array([[h - 0.0035, r + 0.0006], [h, r], [h, r - 0.0025], [h - 0.0035, r - 0.0035]]) # the rim, and the lid inside it
 	for q: Array in [[0.80, 0.0], [0.77, 0.0012], [0.73, 0.0012], [0.70, 0.0], [0.52, 0.0], [0.49, 0.0010], [0.46, 0.0], [0.01, 0.0]]:
 		rows.append([h - 0.0035 + q[1], r * q[0]])
 	turned(out, tin, rows.map(func(q: Array) -> Array: return [q[0], q[1], q[1]]), 56)
+	label(out)
+	return out
+
+## Its paper label
+static func label(out: Node3D) -> void:
+	var r := TIN.x
+	var h := TIN.y
 	var paper := StandardMaterial3D.new()
 	paper.albedo_texture = load("res://assets/textures/peach_label.png")
 	paper.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -154,7 +165,6 @@ static func peaches() -> Node3D:
 	mi.mesh = st.commit()
 	mi.material_override = paper
 	out.add_child(mi)
-	return out
 
 ## The climbing rope: fifty metres and more, laid in a ring by hand, held together by a few turns of its own end, which then lies loose on the ground
 static func rope() -> Node3D:
