@@ -34,6 +34,10 @@ func _open() -> void:
 	fireside = preload("res://scripts/fireside.gd").new(self)
 	add_child(fireside)
 	paper.hide()
+	# Ines is here, so nobody signals from the cave any more
+	evening.after_dark.queue_free()
+	evening.after_dark = Node3D.new()
+	add_child(evening.after_dark)
 	if not player.play:
 		return
 	player.position = at(8.4, 12.8, 0.05)
@@ -48,6 +52,10 @@ func _open() -> void:
 	words.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	words.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	words.offset_bottom = -26
+	fireside.bed.night.done = func() -> void: # Day 6 is not there yet: the same day begins again
+		hud.aim("Day 6")
+		words.text = "Day 6 is not built yet: this is the open day again"
+		words.show()
 	places = preload("res://scripts/open_places.gd").new(self)
 	add_child(places)
 	feel_cold()
@@ -208,7 +216,7 @@ func feel_cold() -> void:
 func _process(dt: float) -> void:
 	super(dt)
 	if cold:
-		cold.paused = paper.visible
+		cold.paused = paper.visible or fireside.bed.night.state != ""
 		if not falls and cold.health > 0.0: # only a bear can beat him here
 			cold.health = maxf(cold.health, 0.16)
 		var here := Vector2(player.position.x, player.position.z)
@@ -227,12 +235,18 @@ func _process(dt: float) -> void:
 			prompt.text = Settings.key_name("use") + "   " + (asked if asked else "Take the bear's fur")
 		if skins and not asked:
 			prompt.text = ""
+		if fireside.bed.night.can_close():
+			prompt.text = Settings.key_name("use") + "   Close your eyes"
 		if not n and not skins and not paper.visible and fall.climb.bare(player):
 			prompt.text = "Too steep for bare hands"
 		if not n and not skins and not paper.visible and built.bridge.work.bare(player):
 			prompt.text = "It needs a new rope"
 
 func _unhandled_input(e: InputEvent) -> void:
+	if fireside.bed.night.state: # night.gd has the keys
+		if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
+			get_tree().quit()
+		return
 	if not paper.visible:
 		super(e)
 	if not e is InputEventKey or not e.pressed or e.echo:

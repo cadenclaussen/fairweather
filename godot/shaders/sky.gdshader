@@ -6,6 +6,7 @@ uniform vec3 sun_dir = vec3(-0.72, 0.40, -0.50);
 uniform float light = 1.0; // how much of the day's sky is left
 uniform float sunset = 0.0; // how red and pink it is
 uniform float night = 0.0; // how much of the night sky shows
+uniform float aurora = 0.0; // the glow round the northern lights, which are drawn by aurora.gdshader
 uniform vec3 moon_dir = vec3(-0.65, 0.56, 0.51);
 const float MOON = 0.019; // its radius: about twice the real size, like the sun
 float h(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -52,6 +53,12 @@ vec3 night_sky(vec3 d, bool cube) {
 	float milk = band * smoothstep(0.25, 0.8, n1 * 0.65 + n2 * 0.35);
 	float dust = exp(-pow(dot(d, pole) * 10.0 + (n1 - 0.5) * 3.0, 2.0)) * smoothstep(0.35, 0.65, n2);
 	c += mix(vec3(0.030, 0.036, 0.056), vec3(0.062, 0.048, 0.042), n2) * milk * (1.0 - dust * 0.75) * 1.5;
+	if (aurora > 0.0) {
+		// a soft veil over the north. What only the land sees has the light of the curtains in it too
+		float north = clamp(-d.z * 0.75 + d.y * 0.55, 0.0, 1.0);
+		float veil = smoothstep(0.0, 0.22, d.y) * north * mix(1.0, 0.45, up) * (0.6 + 0.8 * n1);
+		c += vec3(0.010, 0.085, 0.040) * veil * aurora * (cube ? 1.2 : 0.42);
+	}
 	float low = smoothstep(0.0, 0.25, d.y);
 	if (!cube) {
 		c += stars(d, 130.0, 0.055, 0.13) * low * 0.9;

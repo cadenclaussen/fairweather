@@ -823,3 +823,19 @@
   - [x] The user has played it (2027-01-01: "commit and push")
 - **Failures**: The first hand paths looked right in still pictures, but the check found a jump between the aerial and the knob, a wrist at 128 degrees at Tomas's block, and fingers inside the case. The ways were then measured and chosen by numbers, the radio was turned to face Tomas, its block made higher and its aerial longer. The third place lay under a cliff and was moved.
 - **Solution**: `field_radio.gd`, `lend.gd`, `listen.gd`, `radio_spots.gd`, `palm_box()` in `hand.gd`, `tools/sound/radio.py`. `radio_check.gd` passes in all six runs (wrists at most 65 degrees, gloves at most 4.5 mm into the radio), and so do the older checks of everything it touches. Claude cannot hear: how it sounds is for the user to say
+
+### 96. The northern lights
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "let's do northern lights for the night of day 5, as wren is going to bed" (user, 2027-01-01)
+- **Acceptance Criteria**:
+  - [x] He can go to bed at the camp on the open day, which ends the day
+  - [x] The northern lights look real: curtains that fold and move, with rays, the right colours, behind the mountains and trees
+  - [x] They light the snow, the camp and the people
+  - [x] Ines and Tomas see them too, and a few words are said
+  - [x] He can look around for as long as he likes, and then close his eyes
+  - [x] Nothing clips, floats or jumps, in clothes and with the furs
+  - [x] It has sound and a check script, and the older checks still pass
+  - [x] The user has played it
+- **Failures**: With one layer for each thickness a curtain seen from its edge fell apart into lines: it now has eight, and its light fades at the edge. The lights first ran twice as fast and too early, because `add_child` turns a node's processing on again
+- **Solution**: `night.gd`, `bed.gd`, `aurora.gd`, three shaders, `tools/bed/make.py`, `tools/sound/night.py`. `lights_check.gd` passes with `night` and `furs`, and so do the older checks of what it touches. The lights cost 1.5 to 4 ms a frame on the laptop. Claude cannot hear: how the ice sounds is for the user to say

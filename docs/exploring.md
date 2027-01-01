@@ -71,7 +71,13 @@ What each one is was agreed by the user. Details in *italics* are Claude's.
 16. **The old bear.** The hardest fight in the game: bigger, scarred, grey in the muzzle, with one or two attacks of his own, and fair warnings. His fur is the fourth. The furs can be taken in any order, and all four together mean no cold at all, even when wet.
 
    *As built (Claude's choices, 2026-12-28): he sleeps in a hollow beside a torn-out tree, under the cliffs at the bottom of the pocket. On the way in are a dead trunk with claw marks higher than Wren can reach, prints twice as long as his hand, and the bones of an elk. How he fights is in `survival.md`, "The old bear". Losing to him leads back to the last place Wren found, with all his things, and the bear is asleep and healed again.*
-17. **Northern lights.** Only if he is still out well after dark, on the coldest night of the game. With all four furs he can watch them safely.
+17. **Northern lights.** On the night of Day 5, as Wren is going to bed (user, 2027-01-01). Every player sees them, because every player goes to bed. This replaces the first plan, in which they only came if he was still out well after dark.
+
+   *As built (Claude's choices, 2027-01-01, played and accepted by the user the same day): his bed of fir boughs, canvas and the wool blanket from Day 1 lies beside the fire, with his feet to the north, and any bear's fur he has lies over him. E at the bed ends the day, at any hour. The screen goes dark and it is night. He lies looking at the fire. Then a faint green arc stands over the mountains. He tells Ines, and she and Tomas look up. When he looks back it has grown, and it comes overhead, breaks up into folds and lights the snow. From then on the player looks round freely, for as long as they like, and the lights go on rising and falling. E closes his eyes.*
+
+   *What is said: Ines, that you only see them like this when it is this cold and this clear. Tomas, that he flew under them once and forgot his instruments. If she has spoken of Viktor, that he would have woken them all up for this. And that there is no wind, so the fog will come in the morning: the beautiful night is the warning, and this time they want it. Ines's lamp across the lake no longer blinks on this day, as she sits at the fire.*
+
+   *Until Day 6 exists, he wakes up on the open day again.*
 
 ## Order of work
 
