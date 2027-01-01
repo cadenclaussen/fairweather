@@ -64,3 +64,8 @@ Everything here is free. Add a line before adding a file.
 | `sound/ice_sing_*` | Made in code by `tools/sound/night.py` | Our own |
 | `sound/marmot_*`, `squirrel_*`, `chipmunk_*`, `grouse_*` | Made in code by `tools/sound/wild.py` | Our own |
 | `sound/growl_*`, `bite_*`: dog growls, sounds S5 and S7 of "Dogs' Expectation about Signalers' Body Size by Virtue of Their Growls", PLoS ONE 5(12): e15175 (https://doi.org/10.1371/journal.pone.0015175), made lower and cut | PLoS ONE, through Wikimedia Commons | CC-BY 2.5: **credit them in the game** |
+| `models/` in the weather station: Ukulele_01, alarm_clock_01, binder_notebook, brass_pot_01, chess_set, long_life_food, metal_jug, metal_toolbox, old_bed_frame, painted_wooden_cabinet, painted_wooden_chair_02, painted_wooden_nightstand, painted_wooden_table, postcard_set_01, rubber_boots, stationery_supplies, vintage_microscope, vintage_suitcase, vintage_wooden_drawer_01, wicker_basket_01, wooden_axe_02, wooden_bookshelf_worn, wooden_cutting_board. `textures/`: distressed_painted_planks, wood_table_worn (both with their colours changed) | Poly Haven (https://polyhaven.com) | CC0 |
+| `made/station_*`, `made/pad_*.png` | Made in code by `tools/station/papers.py` and `pages.py` | Our own |
+| `made/coat.res` | Made by `tools/station/coat.gd` out of Ines's jacket (listed here) | As the jacket |
+| `tools/station/fonts/`, for drawing the papers: Reenie Beanie, Cedarville Cursive, Patrick Hand, Covered By Your Grace, Barlow Condensed | Google Fonts (https://fonts.google.com) | SIL Open Font License 1.1 |
+| `tools/station/fonts/`: Special Elite, Rock Salt, Permanent Marker | Google Fonts | Apache License 2.0 |

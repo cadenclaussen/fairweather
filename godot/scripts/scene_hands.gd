@@ -141,6 +141,15 @@ func take(who: int, n: String, g: Transform3D, far: Transform3D, u: float) -> vo
 	g.basis = Basis(far.basis.get_rotation_quaternion().slerp(g.basis.get_rotation_quaternion(), soft(u / 0.45)))
 	hold(who, n, g, closed)
 
+## Where the thing would be if his hand hung easily here, on the line of his forearm: for a hand that comes into sight or leaves it
+func easy(who: int, n: String, wrist: Vector3, roll := 0.6, bent := 0.0) -> Transform3D:
+	var h := hands[who]
+	var side := 1.0 if who == 0 else -1.0
+	var e: Vector3 = h._bend(shoulder(who), wrist, 0.26, 0.26, Basis(Vector3.UP, yaw) * Vector3(side, -0.1, 0.4))
+	var way := (wrist - e).normalized()
+	var b := Basis.looking_at(way, Vector3.UP if absf(way.y) < 0.95 else Basis(Vector3.UP, yaw) * Vector3.FORWARD)
+	return Transform3D(b * Basis(Vector3.BACK, roll * side) * Basis(Vector3.RIGHT, bent), wrist) * (grips[who][n][0] as Transform3D)
+
 func away(who: int) -> void:
 	hands[who].hide()
 	sleeves[who].hide()

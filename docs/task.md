@@ -924,11 +924,35 @@
 - **Solution**: `over_ice.gd` (the story), `lookout.gd` (the men from close by, each boot planted), `flags.gd`, `tools/tomas/lookout_coat.gd` (their coat had ragged seams from close by). `scripts/over_check.gd` passes in all nine parts: no boot slides, the warning comes 2 s before the shot, the meeting takes about 70 s. Day 1, Day 2, Day 3, map, menu, sound, knife and save checks still pass. Pictures of each scene looked at. `scenes/fog_crossing.tscn` starts right before it. Frame rate not measured. The user played it and asked where the third lookout came from: it was the first one again, waiting further on. What they and Wren say now makes that clear.
 
 ### 103. Far better characters: test Ines's head as a MetaHuman
-- **Status**: IN_PROGRESS (waiting for the user to install Unreal)
+- **Status**: IN_PROGRESS (the first still head is made; waiting for the user to look at it)
 - **Type**: Feature
 - **Requested**: "Let's say that I wanted to make the character models LIKE 100X better. How would I do that, consdiering that I literally want to do no actually hands on work, only talking. I want this to be really good quality, like true high level games like rdr2, and assasisn creed as examples." Then: "Ok, I will allow installing unreal, so walk me thorugh all of the steps to get it"
 - **Acceptance Criteria**:
-  - [ ] Unreal Engine with MetaHuman Creator Core Data is installed and opens on this Mac
+  - [x] Unreal Engine with MetaHuman Creator Core Data is installed and opens on this Mac
   - [ ] The MetaHuman licence is read: may the files be in the public repository? Until then they stay out of it
   - [ ] Ines's head is made as a MetaHuman and shown in Godot, with skin, eyes, hair and expressions
-  - [ ] Pictures of the old and the new head in the same light, for the user to choose
+  - [x] Pictures of the old and the new head in the same light, for the user to choose
+- **Notes**: The workshop project is `../fairweather-people`, outside this public repository. Run scripts there with `UnrealEditor-Cmd People.uproject -ExecutePythonScript=<file> -nullrhi -unattended -nosplash -stdout -FullStdOutLogOutput` (about 1 minute). Without `-nullrhi` Unreal asks for Xcode and stops, but everything needed comes out without graphics. How it is made: `../fairweather-people/README.md`. The head has no expressions in Godot yet, and the licence could not be read by a script.
+
+### 104. Day 3, part 3: the weather station and the way home
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "yup, go ahead" (user, 2027-01-01) to committing the crossing and starting on the last part of Day 3: the wrecked weather station, Ines's notes, the kind voice on the company radio, and telling Tomas in the evening (`story.md`, "Day 3 in detail", 6 to 11)
+- **Acceptance Criteria**:
+  - [x] He walks up from where the crossing ends to the station on the third mountain, on a way that has no dead ends
+  - [x] The ruin: a smashed door, broken radios and days of snow blown in. Nothing floats, leaks light or lets him walk through it
+  - [x] Ines's notes tell of the blue water, the dead fish, the mine and the equipment she asked for, and he can read them
+  - [x] The torn page: "above their camp"
+  - [x] The company radio works, and he hears the kind voice: "Four of us, in three days. Collect the case. Nobody walks out."
+  - [x] The view of the blue lake at sunset, which fades to the fire
+  - [x] At the fire he tells Tomas, who tells half the truth
+  - [x] His hands and arms move like a person's: wrists within about 65 degrees, no clipping, no jumps. No scene is too long
+  - [x] It is saved, has a check script, and the older checks still pass
+  - [ ] The user has played it
+  - [x] Rebuilt after the user saw it (2027-01-01): "how does wren know it's a cave, the person on the radio should not say "day 6", and i thiought there were 5 people staying the weather station. THe weather station looks terrible, you did a crappy job. [...] do you not have context? This has to make sense. Also, the papers all over are repeated, and are way to simple, and LAME. Make this 100x better."
+  - [x] Five people plainly lived there (Ines, Marta, Elias, Jonas, Viktor), and it fits what Day 5 tells of them
+  - [x] No sheet of paper is there twice, and each holds up to a close look
+  - [x] The lake does not change colour before his eyes (user, 2027-01-01: "why does the lake just like trasnform into a whole new color [...] THIS DOES NOT MAKE SENSE"). It is the same lake as before, blue from the river on, and only he sees it differently
+  - [x] It is clear on the screen how Wren knows of the cave and where it is
+- **Failures**: The first station was a hut for one person, built without reading what Day 5 says of the crew. The first grips on the page and the knob bent his wrist up to 156 degrees and put his hand 7 cm into the desk. They looked right in most pictures: only measuring every frame showed it. The first view of the lake was hidden by two pines, and the morning's fog lay over the glow
+- **Solution**: Built again after the user saw it: two rooms for five people, painted walls, fifteen different papers and the map (`tools/station/papers.py`), a fourth page in the pad that tells of Viktor's cave, and the blue of the lake as a lasting part of `ice.gdshader` that shows only from high up. Loading a saved game here stopped with an error for a while: `saves` found it. `station.gd`, `station_day.gd`, `read_pad.gd`, `hear_voice.gd`, `pad.gd`, `company_radio.gd`. Both grips and the place of the view were found by a search over many, and measured. Checked with `station_check.gd` (`climb` 32, `play` 21, `hands` 10, `saves` 26), and the older checks of Days 1 to 3 and the open day. Also fixed: since the morning of Day 3 was committed (563f945), the snow on roofs and graves, the ground at the hot spring and the ground in the dead grove had failed to draw on the open day, because `ground.gdshader` named a file with its folder and the code that copies the shader adds the folder again

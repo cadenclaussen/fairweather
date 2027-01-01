@@ -5,9 +5,11 @@ const Save := preload("res://scripts/save.gd")
 
 ## On in the scene fog_crossing.tscn: it begins by the fire after the elk, just before he goes over the lake
 @export var fed := false
+## On in the scene station.tscn: it begins on the ledge below the weather station, when he has crossed the lake
+@export var over := false
 
 func _open() -> void:
-	Save.file = "user://fog_crossing.dat" if fed else "user://day_three.dat"
+	Save.file = "user://station.dat" if over else "user://fog_crossing.dat" if fed else "user://day_three.dat"
 	super()
 
 ## Asked for by day_one.gd in place of how a new game begins
@@ -26,6 +28,14 @@ func wakes() -> void:
 	d.crossing.seen = {"scarf": true}
 	d.places.found["flags"] = true
 	d.cold.health = 0.7
+	if over:
+		d.step = d.OVER_ICE
+		evening.dawn()
+		d.three.begin(3)
+		d.three.over.begin()
+		fire.burn_to(4.0)
+		await d.three.over._ashore()
+		return
 	if not fed:
 		d.step = d.DAY_END
 		d.three.wake()

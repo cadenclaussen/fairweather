@@ -85,6 +85,8 @@ func _ready() -> void:
 	add_child(black)
 	_place(black, [0.0, 0.0, 1.0, 1.0]) # a preset would keep its size, which is nothing
 	_label(prompt, plain, 21, [0.0, 0.565, 1.0, 0.61])
+	prompt.add_theme_constant_override("outline_size", 9) # also to be read on white paper and on snow
+	prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_label(dot, plain, 18, [0.0, 0.48, 1.0, 0.52])
 	dot.text = "·"
 	dot.modulate.a = 0.5

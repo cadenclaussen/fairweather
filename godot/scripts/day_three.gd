@@ -23,6 +23,7 @@ var mercy: Node3D
 var told := {} # what has been said
 var falling := false
 var over: Node # the crossing, later that day
+var visit: Node # and the weather station, and the way home
 var waits := false
 var look := 0.0
 var drop := INF # metres to where the ground falls away
@@ -33,6 +34,8 @@ func _init(day: Node) -> void:
 	w = d.world
 	over = Over.new(d)
 	add_child(over)
+	visit = preload("res://scripts/station_day.gd").new(d)
+	add_child(visit)
 
 func in_fog() -> bool:
 	return mist != null and mist.inside > 0.3
@@ -68,7 +71,7 @@ func begin(stop := 0, hits := []) -> void:
 	d.race.wolves.clear()
 
 func keep() -> Dictionary:
-	return {"stop": stag.stop if stag else 0, "told": told, "hits": stag.hits if stag else [], "over": over.keep()}
+	return {"stop": stag.stop if stag else 0, "told": told, "hits": stag.hits if stag else [], "over": over.keep(), "visit": visit.keep()}
 
 func resume(s: Dictionary) -> void:
 	if d.step < d.DAWN:
@@ -76,9 +79,12 @@ func resume(s: Dictionary) -> void:
 	told = s.get("told", {})
 	begin(s.get("stop", 0), s.get("hits", []))
 	over.resume(s.get("over", {}))
+	visit.resume(s.get("visit", {}))
 
 func things() -> Array[Dictionary]:
-	return [{"at": func() -> Vector3: return stag.global_position + Vector3.UP * 0.7 if stag else Vector3(0, -9999, 0), "reach": 3.6, "label": func() -> String: return "Kneel down beside it" if d.step == d.MERCY and stag.still() else "", "act": _kneel}]
+	var out: Array[Dictionary] = [{"at": func() -> Vector3: return stag.global_position + Vector3.UP * 0.7 if stag else Vector3(0, -9999, 0), "reach": 3.6, "label": func() -> String: return "Kneel down beside it" if d.step == d.MERCY and stag.still() else "", "act": _kneel}]
+	out.append_array(visit.things())
+	return out
 
 func goal() -> Variant:
 	match d.step:
@@ -96,7 +102,7 @@ func goal() -> Variant:
 			return stag.global_position
 		d.FOG_END:
 			return d.tomas.global_position
-	return over.goal()
+	return visit.goal() if d.step >= d.STATION else over.goal()
 
 func _pause(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
@@ -158,6 +164,8 @@ func talk() -> void:
 			d.say("Tomas", "Down the slope, towards the meadow. It came past on that side.")
 		d.FOG_END:
 			over.leave()
+		d.THREE_END:
+			d.say("Tomas", "Get some sleep.")
 		_:
 			d.say("Tomas", "Stay on its trail. And mind the cliff.")
 

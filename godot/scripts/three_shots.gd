@@ -46,7 +46,7 @@ func _rate() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	mist.front = 60.0
-	for q: Array in [["camp", Vector2(10, -14), Vector2(50, -240)], ["meadow", Vector2(-100, -100), Vector2(-60, -150)], ["cliff", Vector2(50, -200), Vector2(70, -240)]]:
+	for q: Array in [["camp", Vector2(10, -14), Vector2(50, -240)], ["meadow", Vector2(-100, -100), Vector2(-60, -150)], ["cliff", Vector2(50, -200), Vector2(70, -240)], ["station", Vector2(-234, -1252), Vector2(-240, -1268)], ["view", Vector2(-230, -1226), Vector2(-80, -640)]]:
 		for on: bool in [false, true]:
 			mist.visible = on
 			await _look(q[1], 1.66, q[2], 2.0, q[0])
@@ -418,3 +418,65 @@ func _over() -> void:
 			p.position = o._on(o.flags.at(minf(s + t[0] * 1.2, o.POST - 5.0))) + Vector3.UP * 0.03
 	process_frame.connect(turn)
 	await _film(12.0 if a[2] == "meet" else 1.0, each, func() -> bool: return d.step != d.ONWARD if a[2] == "meet" else not d.over and t[0] < 60.0)
+
+## The weather station: three_shots.sh station out in way
+func _station() -> void:
+	w.evening.afternoon(0.42)
+	var a := OS.get_cmdline_user_args().slice(2)
+	var s: Node3D = w.station
+	var c := Vector2(s.position.x, s.position.z)
+	var sets := {
+		"out": [[Vector2(3.5, 11), 1.66, Vector2(0, 0), 1.6, 62], [Vector2(-9, 8), 1.66, Vector2(0, 0), 1.6, 62], [Vector2(9, -7), 1.66, Vector2(0, 0), 2.0, 62], [Vector2(-9, -6), 1.66, Vector2(0, 0), 2.0, 62], [Vector2(1.9, 5.2), 1.66, Vector2(1.5, 0), 1.3, 70], [Vector2(-0.8, 4.6), 1.66, Vector2(-0.8, 0), 1.2, 62], [Vector2(8, 22), 1.66, Vector2(0, 0), 3.0, 62]],
+		"in": [[Vector2(0.55, 1.9), 2.16, Vector2(-2.6, -1.2), 1.1, 75], [Vector2(0.2, 0.6), 2.16, Vector2(-3.6, -2.2), 1.3, 75], [Vector2(-4.0, 0.6), 2.16, Vector2(0.6, -0.8), 1.2, 75], [Vector2(-0.7, 0.4), 2.16, Vector2(-2.9, 2.3), 1.3, 75], [Vector2(-0.6, 0.5), 2.16, Vector2(1.3, -1.0), 1.6, 75], [Vector2(0.0, 1.5), 2.16, Vector2(1.3, 1.9), 1.9, 60], [Vector2(-1.9, -1.2), 2.16, Vector2(-2.1, -2.7), 2.1, 60], [Vector2(-3.3, -1.5), 2.16, Vector2(-3.5, -2.7), 1.9, 60], [Vector2(-0.3, -1.3), 2.16, Vector2(-0.3, -2.7), 1.6, 65], [Vector2(2.0, 0.9), 2.16, Vector2(4.4, -1.2), 0.9, 75], [Vector2(2.6, -0.5), 2.16, Vector2(4.5, 2.2), 1.2, 75], [Vector2(2.7, 0.8), 2.16, Vector2(1.7, -1.6), 1.0, 75]],
+		"way": [[Vector2(68, 124), 1.66, Vector2(62, 106), 3.0, 62], [Vector2(62, 94), 1.66, Vector2(66, 80), 3.0, 62], [Vector2(64, 60), 1.66, Vector2(50, 46), 6.0, 62], [Vector2(40, 44), 1.66, Vector2(20, 36), 5.0, 62], [Vector2(20, 36), 1.66, Vector2(8, 18), 6.0, 62], [Vector2(6, 15), 1.66, Vector2(0, 0), 2.0, 62]]}
+	for n: String in a:
+		for q: Array in sets[n]:
+			await _look(c + q[0], q[1], c + q[2], q[3], n, q[4])
+
+## What he does at the station, filmed: FPS=30 three_shots.sh visit read 0.4 (or torn, hear, view, fire, climb). `side` watches it from beside him.
+func _visit() -> void:
+	var a := OS.get_cmdline_user_args()
+	mist.queue_free()
+	_story(36)
+	d.step = {"read": d.SEARCH, "torn": d.TORN, "hear": d.VOICE, "view": d.OUTSIDE, "fire": d.OUTSIDE}[a[2]]
+	d.three.begin(3)
+	d.cold.set_process(false)
+	d.hud.black.modulate.a = 0.0
+	d.places.found["knife"] = true
+	d.places.found["map"] = true
+	d.places.found["Weather station"] = true
+	d.places.found["hint"] = true
+	var v: Node = d.three.visit
+	v.resume({})
+	var s: Node3D = w.station
+	var p: CharacterBody3D = w.player
+	p.position = s.to_global({"read": Vector3(-1.2, 0.52, 1.3), "torn": Vector3(-1.2, 0.52, 1.3), "hear": Vector3(-0.5, 0.52, -1.1), "view": Vector3(10.0, 0, 31.0), "fire": Vector3(3.0, 0, 9.0)}[a[2]])
+	for i in 8:
+		await physics_frame
+	p.rotation.y = 0.4 if a[2] == "hear" else PI
+	if a.has("side"):
+		var c := Camera3D.new()
+		s.add_child(c)
+		c.fov = 46.0
+		c.position = {"hear": Vector3(-0.95, 1.75, -1.35)}.get(a[2], Vector3(-1.40, 1.95, 1.15))
+		c.look_at(s.to_global({"hear": Vector3(-0.08, 1.42, -2.10)}.get(a[2], Vector3(-2.37, 1.35, 1.90))))
+		c.make_current.call_deferred()
+	match a[2]:
+		"read", "torn":
+			v._read()
+		"hear":
+			v._hear()
+		"view":
+			w.evening.afternoon(0.50)
+			v._view()
+		"fire":
+			v._fireside(75.0)
+	var t := [0.0, 0.0]
+	process_frame.connect(func() -> void: # the one who plays presses E a while after he is asked to
+		t[0] += 1.0 / 30.0
+		t[1] = t[1] + 1.0 / 30.0 if d.asked else 0.0
+		if t[1] > 1.2:
+			d.asked = "")
+	var from := float(a[4]) if a.size() > 4 else 0.3
+	var to := float(a[5]) if a.size() > 5 else 999.0
+	await _film(from, float(a[3]) if a.size() > 3 else 0.5, func() -> bool: return d.busy and t[0] < to)

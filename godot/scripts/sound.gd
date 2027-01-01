@@ -218,6 +218,9 @@ func _process(dt: float) -> void:
 		var hiss: Array = world.built.listen.hiss()
 		loops.static.position = hiss[1]
 		loud = hiss[0]
+	if d and d.three and d.three.visit and d.three.visit.hiss() > 0.0: # the company's, in the weather station
+		loops.static.position = world.station.radio.global_position
+		loud = d.three.visit.hiss()
 	_level("static", loud, dt, 14.0)
 
 ## The flames roar and crackle as strongly as they burn
@@ -280,7 +283,7 @@ func _walk() -> void:
 
 ## One soft step for everywhere, boards in the cabin and on the tower, and thin snow on the frosty morning
 func step() -> String:
-	if world.built and world.built.wooden(world.player.global_position):
+	if world.built and world.built.wooden(world.player.global_position) or world.station and world.station.wooden(world.player.global_position):
 		return "step_wood"
 	if world.spring and world.spring.bare(world.player.global_position):
 		return "step_grass"

@@ -44,6 +44,8 @@ float star(vec2 to, float grown) {
 void fragment() {
 	vec2 p = wp.xz;
 	float big = texture(noise_t, p * 0.0021).r, mid = texture(noise_t, p * 0.013 + 0.2).r, fine = texture(noise_t, p * 0.19).r;
+	float from_up = smoothstep(28.0, 95.0, CAMERA_POSITION_WORLD.y - wp.y); // from the mountains one looks into the ice, from the shore one sees the sky in it
+	fine = mix(fine, 0.5, smoothstep(90.0, 260.0, length(CAMERA_POSITION_WORLD - wp))); // or its grain comes back as a grid far away
 	vec2 on = (p - thin_from) / thin_size;
 	float known = smoothstep(0.0, 0.03, min(min(on.x, on.y), min(1.0 - on.x, 1.0 - on.y)));
 	float thin = mix(0.6 - (big * 0.6 + mid * 0.4 - 0.5) * 3.0, texture(thin_t, on).r, known);
@@ -93,7 +95,21 @@ void fragment() {
 		col = mix(col, vec3(0.004, 0.018, 0.026), water);
 		rough = mix(rough, 0.03, water);
 	}
+	float shine = 0.5;
+	if (from_up > 0.0) { // the poison under it: it comes in with the river, and has reached nearly all of the lake. It is always there.
+		vec2 to = p - vec2(-345.0, -548.0);
+		float run = length(to * vec2(1.0, 1.15)) + (big - 0.5) * 260.0 + (mid - 0.5) * 90.0;
+		float strong = mix(1.0, 0.34, smoothstep(40.0, 720.0, run));
+		float wisps = texture(noise_t, vec2(atan(to.y, to.x) * 0.55 + big * 0.25, length(to) * 0.0011)).r; // drawn out away from the mouth
+		strong *= mix(0.62, 1.18, smoothstep(0.30, 0.68, wisps * 0.65 + mid * 0.35));
+		vec3 blue = mix(vec3(0.035, 0.155, 0.36), vec3(0.030, 0.47, 0.70), clamp(strong, 0.0, 1.0));
+		blue = mix(blue, blue * 0.50, weak * 0.75); // dark where the ice is clear, pale where it is white
+		blue = mix(blue, vec3(0.62, 0.76, 0.84), cloudy * (streak * 0.20 + cr * 0.35) + drift * 0.8);
+		col = mix(col, blue, from_up * 0.92);
+		rough = mix(rough, 0.55, from_up * 0.85);
+		shine = mix(0.5, 0.16, from_up);
+	}
 	ALBEDO = col;
 	ROUGHNESS = rough;
-	SPECULAR = 0.5;
+	SPECULAR = shine;
 }

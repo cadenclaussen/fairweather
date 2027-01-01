@@ -66,6 +66,7 @@ var stands := FastNoiseLite.new()
 var glades := FastNoiseLite.new()
 var rocks: Rocks
 const Places := preload("res://scripts/built.gd") # what stands in the valley on the open day
+const Station := preload("res://scripts/station.gd")
 const Den := preload("res://scripts/den.gd")
 var dens: Array[Den] = []
 var fall: Node3D # the frozen waterfall, on the open day
@@ -73,6 +74,7 @@ var spring: Node3D # the hot spring
 var grove: Node3D # the dead grove and its blue pool
 var wade: Node3D # and Wren in it
 var laid := {} # laid_snow()
+var station: Node3D # the weather station
 var built: Node3D # the cabin and the tower, on the open day
 var dug := false # the forest was laid out before the dens were, so it is grown on the old hillside
 var moon: DirectionalLight3D
@@ -90,6 +92,7 @@ func _ready() -> void:
 	glades.fractal_octaves = 2
 	near_h = FileAccess.get_file_as_bytes("res://assets/made/near.bin").to_float32_array()
 	val_h = FileAccess.get_file_as_bytes("res://assets/made/valley.bin").to_float32_array()
+	Station.level(val_h)
 	noise_tex = _noise()
 	_sky()
 	_land()
@@ -112,6 +115,8 @@ func _ready() -> void:
 	_tomas()
 	_falling_leaves()
 	stand_on(true)
+	station = Station.new(self)
+	add_child(station)
 	var low_plants: Node3D = preload("res://scripts/undergrowth.gd").new(self)
 	add_child(low_plants)
 	if white:
@@ -359,6 +364,7 @@ func depth(x: float, z: float) -> float:
 		var q := p - Vector2(-1.6, -2.8)
 		var out := maxf(absf(q.dot(Vector2(0.778, -0.628))) - 2.6, absf(q.dot(Vector2(0.628, 0.778))) - 0.8)
 		d *= lerpf(0.15, 1.0, smoothstep(0.0, 0.9, out))
+	d *= smoothstep(6.5, 11.0, p.distance_to(Station.AT)) # it does not come up through its floor
 	return d
 
 ## Lays the snow of the storm over the land: a real layer, so that grass, stones and the feet of trees lie buried in it

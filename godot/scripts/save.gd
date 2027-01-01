@@ -90,7 +90,7 @@ static func keep(d: Node) -> void:
 		all.left = old.get("left", now)
 		all.mark = old.get("mark", "ICE")
 		# and on the way back to the camp, or to the shore before the wolves come, and on Day 3 to the morning or the end of the trail
-		var mark := "ONWARD" if d.step >= d.ONWARD else "OVER_ICE" if d.step >= d.OVER_ICE else "BLOOD" if d.step >= d.BLOOD else "DAWN" if d.step >= d.DAWN else "HOWL" if d.step >= d.HOWL else "RACE" if d.step >= d.RACE else "ICE"
+		var mark := "STATION" if d.step >= d.STATION else "ONWARD" if d.step >= d.ONWARD else "OVER_ICE" if d.step >= d.OVER_ICE else "BLOOD" if d.step >= d.BLOOD else "DAWN" if d.step >= d.DAWN else "HOWL" if d.step >= d.HOWL else "RACE" if d.step >= d.RACE else "ICE"
 		if all.mark != mark:
 			all.mark = mark
 			all.left = now.duplicate(true)

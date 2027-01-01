@@ -447,6 +447,7 @@ func _ashore() -> void:
 	p.velocity = Vector3.ZERO
 	p._crouch(false)
 	d.step = d.STATION
+	d.three.visit.begin()
 	var lake := Vector3(40, 6, -560)
 	d._turn(lake + Vector3(-150, 20, 0), 0.05)
 	d.hud.aim("Below the third mountain")

@@ -239,13 +239,24 @@ As built in Godot (2027-01-01). The user has played it ("ok, only one thing"). A
 
 6. **The ruin.** On the third mountain. A smashed door, broken radios and days of snow blowing in.
 7. **The notes.** The blue water, the dead fish, the mine and the equipment she asked for. The cargo was for her.
-8. **The voice.** A company radio still works, and Wren hears the kind rescue voice again: "Four of us, Day 6. Collect the case. Nobody walks out."
+8. **The voice.** A company radio still works, and Wren hears the kind rescue voice again: "Four of us, in three days. Collect the case. Nobody walks out." Nobody in the game says "Day 6": that is only our name for it (user, 2027-01-01).
 9. **The cave.** Her last note mentions a cave she shelters in, but the page is torn. All he can read is "above their camp".
 
 **Sunset: the way home**
 
-10. **The view.** From the station he sees the whole lake glowing. It is the same view as before, but now he knows what it is. This is the heart of the day. The picture fades from here to the fire ("Crossing the lake").
+10. **The view.** From the station he sees the whole lake, blue from the river on. It is the same view as before, but now he knows what it is. This is the heart of the day. The lake itself must not change while he looks (user, 2027-01-01): the blue has been there all along. The picture fades from here to the fire ("Crossing the lake").
 11. **Half the truth.** Back at the fire he tells Tomas that the rescuers are killers. Tomas says quietly, "I know. That's why I said no." It is true, but not the whole truth.
+
+As built in Godot (2027-01-01), 6 to 11. The user played the first version and turned it down: too little in it for five people, papers that were too simple and repeated, no word of how Wren knows of a cave, and a lake that changed colour. This is the second, and the user has not played it yet. The details are Claude's choice:
+- The station stands on a shelf 60 m above the ledge where the crossing ends, 170 m up a way marked with poles. "The door's been kicked in." "Ines?" "...Hello? Anybody?" It is a white wooden hut with two rooms: one where the five worked, cooked and ate, and one with their beds.
+- **Five people lived there:** Ines, Marta, Elias, Jonas and Viktor. Each has a bed, a mug, a coat hook and a turn on the blackboard ("Who does what", which stops after Saturday 11 October). Two coats are gone, Ines's and Viktor's. "Five hooks. Three coats are still here." "Five of them lived here. So where is everyone?" It fits what Day 5 tells: Marta's lantern and Elias's thermos are gone, because they lie on the graves, and three boards are missing from the outside wall, because they became the crosses.
+- **The papers:** fifteen sheets, each there once and for its own place, and a large map on which Ines has drawn how far the blue has come, week by week, the mine that is on no map, and the tent of the two men. The piece with the cave on it is torn out.
+- Ines's pad lies on the desk: four dated pages on a wire. He bends over it and turns the pages himself (E). 14 September: the blue water and the dead fish. 29 September: a mine that is on no map, and the test kit that has to come by air. "That was us. The cargo was for her."
+- While he reads, the radio calls: "...Site 4, come in." He turns it up and hears a lookout talk to the kind voice: "How many of you are coming?" "Four of us, in three days." "Collect the case. Nobody walks out." "And the pilot? He thinks you're coming to save him." "Good. Let him think so." Wren: "That's him. That's the voice." "He promised."
+- Then he reads on. 8 October: two men have a tent across the lake and watch them, and "Viktor has found a dry cave. You can see the whole valley from it, and nobody sees you." The last page, 11 October, is torn: "If they come, I'll hide in Viktor's cave. Nobody would ever think to look there. It is", and lower down "above their camp". Wren: "She tore it off. So they wouldn't find her." "Viktor's cave. Above their camp." "That's where the light was, the first night."
+- It was morning in the fog when he came and is late afternoon when he looks up from the pages: the picture is black for a moment.
+- On the way down the view stops him. The lake does not change: seen from high up it is blue, most of all at the river's mouth, every time he looks down on it. Only now he knows why. "All this time I thought it was beautiful." "It's poison. The whole lake." It fades to the fire.
+- Tomas: "...I know." "That's why I said no." Wren: "When he asked if there was anyone else. You were hiding me." Tomas says nothing to that. Wren means to fetch Ines from above the camp, and the day ends.
 
 ## Day 4 in detail
 

@@ -17,7 +17,7 @@ uniform float frost = 0.0;
 uniform vec3 blood_at = vec3(0.0); // where the hare died on Day 2
 uniform float blood = 0.0; // how much of its blood the ground has taken
 uniform float hoar = 0.0; // the white frost of a clear morning
-#include "res://shaders/trod.gdshaderinc"
+#include "trod.gdshaderinc" // without its folder, as the others: the copies of this shader add it (laid_snow(), spring.gd, grove.gd)
 #include "last_light.gdshaderinc"
 #include "den.gdshaderinc"
 #include "white.gdshaderinc"
@@ -117,6 +117,9 @@ void fragment() {
 		snowy = max(snowy, mix(snowy, blanket * 1.1 - 0.30, white));
 		if (dist < 40.0) step_in = trodden(p);
 	}
+#ifdef LAID
+	snowy = 1.0; // before the storm too: what has blown in at the weather station
+#endif
 	float snow = smoothstep(-0.07, 0.07, snowy) * (1.0 - melt);
 	vec2 u1 = p * 0.5, u2 = TURN * p * 0.5 + vec2(0.37, 0.71);
 	vec2 gx = dFdx(p), gy = dFdy(p);
