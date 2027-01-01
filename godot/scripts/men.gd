@@ -9,7 +9,6 @@ const Hand := preload("res://scripts/hand.gd")
 const DIR := "res://assets/characters/tomas/"
 const COAT := [Color(0.38, 0.44, 0.34), Color(0.66, 0.53, 0.37)] # light enough to tell them apart at dusk, far away
 const TROUSERS := [Color(0.33, 0.33, 0.36), Color(0.38, 0.40, 0.30)]
-const SLIM := -0.011 # their coats are cut closer than Tomas's: from ahead that one looks fat (the user, 2026-12-25)
 const STRIDE := 1.42 # metres for two steps
 const HAT := [Color(0.06, 0.06, 0.065), Color(0.16, 0.15, 0.12)]
 const COLLAR := [Color(0.10, 0.11, 0.11), Color(0.20, 0.21, 0.17)]
@@ -31,6 +30,7 @@ var turn := 0.0 # of his head, to his left
 var walks := 0.0 # 1 when they walk, seen from far away (race.gd)
 var gait := 0.0 # how far they have walked, in metres
 var clock := 0.0
+var under := 0.0
 var aims := Roll.new() # only for its arithmetic
 var gun := Node3D.new()
 var grips := {} # for each hand: where what it holds is, and how its fingers lie
@@ -57,7 +57,7 @@ func _ready() -> void:
 			m.mesh = load(DIR + part + ".res") # mended by tools/tomas/clothes.gd
 		if part == "jacket":
 			mat.albedo_color = COAT[which]
-			m.mesh = _slim(m.mesh)
+			m.mesh = load("res://assets/made/lookout_coat.res") # cut closer and smoothed (tools/tomas/lookout_coat.gd)
 		elif part == "pants":
 			mat.albedo_color = TROUSERS[which]
 			mat.grow = true # over the boots
@@ -79,6 +79,8 @@ func _ready() -> void:
 		aims.bones.append(skel.get_bone_name(i))
 	add_child(gun)
 	gun.add_child((load("res://assets/models/bolt_action_rifle_7_62/bolt_action_rifle_7_62.gltf") as PackedScene).instantiate())
+	for m: Node in gun.find_children("*bullet*", "", true, false): # a loose one that comes with the model, in the air below it
+		(m as Node3D).visible = false
 	if which == 0:
 		_close(".R", 0.019, 0.75)
 		_close(".L", 0.027, 0.45)
@@ -89,29 +91,6 @@ func _ready() -> void:
 		loose = _fingers(h)
 		h.free()
 	_pose()
-
-static var slimmed: Mesh
-
-## The coat cut closer. Corners that lie on each other move together, or it would tear along its seams.
-static func _slim(coat: Mesh) -> Mesh:
-	if slimmed:
-		return slimmed
-	var out := ArrayMesh.new()
-	for k in coat.get_surface_count():
-		var a := coat.surface_get_arrays(k)
-		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-		var ways := {}
-		for i in v.size():
-			var at := v[i].snapped(Vector3.ONE * 0.0005)
-			ways[at] = ways.get(at, Vector3.ZERO) + n[i]
-		for i in v.size():
-			v[i] += (ways[v[i].snapped(Vector3.ONE * 0.0005)] as Vector3).normalized() * SLIM
-		a[Mesh.ARRAY_VERTEX] = v
-		var eight: bool = (a[Mesh.ARRAY_BONES] as PackedInt32Array).size() / v.size() == 8
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if eight else 0)
-	slimmed = out
-	return out
 
 func _exit_tree() -> void:
 	if is_instance_valid(aims):
@@ -182,14 +161,10 @@ func _ground(x: float, z: float) -> float:
 	var p := global_transform * Vector3(x, 0, z)
 	return world.height(p.x, p.z) - global_position.y
 
-func _pose() -> void:
-	var down := lean if which == 1 else 0.0
-	var breath := sin(clock * 1.5) * 0.008
-	# from one leg to the other now and then
-	var sway := sin(clock * 0.43) * 0.016 * (1.0 - down)
-	# the boots first
+## Where each boot is now, and `under`, how high the ground is between them
+func _feet() -> Array[Transform3D]:
 	var feet: Array[Transform3D] = []
-	var low := 0.0
+	under = 0.0
 	for i in 2:
 		var f: Vector3 = FEET[which][i]
 		var stride := _step(fposmod(gait / STRIDE + 0.5 * i, 1.0))
@@ -206,7 +181,17 @@ func _pose() -> void:
 		var on := Vector3(f.x, lerpf(heel, toe, 0.27), f.y)
 		var tip := Basis(Vector3.RIGHT, -stride.z * walks) # the heel comes down first, and the toes leave last
 		feet.append(Transform3D(Basis(y.cross(z), y, z) * tip, on + y * (aims._at("foot.L").y + SOLE + stride.y * walks)))
-		low += on.y / 2.0
+		under += on.y / 2.0
+	return feet
+
+func _pose() -> void:
+	var down := lean if which == 1 else 0.0
+	var breath := sin(clock * 1.5) * 0.008
+	# from one leg to the other now and then
+	var sway := sin(clock * 0.43) * 0.016 * (1.0 - down)
+	# the boots first
+	var feet := _feet()
+	var low := under
 	# the hips, a little lower than when he stands to attention, and the back bent bit by bit
 	var hips := aims._at("spine05")
 	# walking, they carry him over the leg he stands on: up and to its side, and turned with the leg that swings
@@ -231,6 +216,10 @@ func _pose() -> void:
 		aims._leg(side, at * aims._at("upperleg01" + side), feet[i].origin, Vector3(s * (0.28 + 0.25 * down), 0, 1))
 		aims._place(["foot", "toe"], side, feet[i] * Transform3D(Basis(Vector3.UP, -s * 0.0), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -aims._at("foot" + side)))
 	_head(m, down)
+	_carry(m, down, beat, twist)
+
+## His hands and the rifle
+func _carry(m: Transform3D, down: float, beat: float, twist: float) -> void:
 	if which == 0:
 		# walking, he carries it steeper and closer, and it rocks with his shoulders
 		var rock := 0.05 * sin(beat * 2.0) * walks

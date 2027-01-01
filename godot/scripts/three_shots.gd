@@ -30,10 +30,12 @@ func _look(from: Vector2, up: float, to: Vector2, high: float, what: String, fov
 	var p: CharacterBody3D = w.player
 	p.held = true
 	p.position = w.at(from.x, from.y, 0.03)
+	p.position.y = maxf(p.position.y, w.lake.TOP)
 	p.set_physics_process(false)
 	p.cam.position.y = up
 	p.cam.fov = fov
-	var at: Vector3 = w.at(to.x, to.y, high)
+	var at: Vector3 = w.at(to.x, to.y)
+	at.y = maxf(at.y, w.lake.TOP) + high
 	var q: Vector3 = at - (p.position + Vector3.UP * up)
 	p.rotation.y = atan2(-q.x, -q.z)
 	p.cam.rotation.x = atan2(q.y, Vector2(q.x, q.z).length())
@@ -304,3 +306,115 @@ func _fog() -> void:
 	await _look(Vector2(-100, -100), 1.66, Vector2(-160, -60), 1.5, "meadow_away")
 	await _look(Vector2(-40, -150), 1.66, Vector2(0, -190), 1.5, "woods")
 	await _look(Vector2(60, -220), 1.66, Vector2(70, -250), 20.0, "cliff")
+
+## The flags and a lookout at different distances in the fog
+func _far_off() -> void:
+	mist.front = 60.0
+	w.lake.soften()
+	var f: Node3D = preload("res://scripts/flags.gd").new(w)
+	w.add_child(f)
+	var s := 180.0
+	for q: Array in [["flag", 2.2, 0], ["ahead", 1.5, 0]]:
+		var k: float = f.stands[int(s / f.APART)]
+		await _look(f.at(k - q[1]) + Vector2(0.9, 0), 1.66, f.at(k if q[0] == "flag" else k + 12.0), 0.9 if q[0] == "flag" else 1.5, q[0])
+	var m: Node3D = preload("res://scripts/lookout.gd").new(0)
+	w.add_child(m)
+	var a: Vector2 = f.at(s)
+	for far: float in [8.0, 12.0, 16.0, 20.0, 25.0, 30.0]:
+		var b: Vector2 = f.at(s + far)
+		m.stand(Vector3(b.x, w.lake.TOP, b.y), atan2(a.x - b.x, a.y - b.y))
+		await _look(a + Vector2(1.5, 1.0), 1.66, b, 1.1, "man%d" % far)
+
+## A lookout without fog, from close by: three_shots.sh lookout walk 0 | turn 0 | aim 0 | stand 1 [near]
+func _lookout() -> void:
+	mist.queue_free()
+	var a := OS.get_cmdline_user_args()
+	var m: Node3D = preload("res://scripts/lookout.gd").new(int(a[3]))
+	w.add_child(m)
+	w.evening.noon = 0.1
+	var at := Vector3(150, w.lake.TOP, -420)
+	w.player.held = true
+	w.player.position = at + Vector3(8, 0.05, 8)
+	var cam := Camera3D.new()
+	w.add_child(cam)
+	cam.fov = 36.0
+	cam.make_current()
+	for how: String in a[2].split(","):
+		await _acts(m, how, at, cam, "near" in a)
+
+func _acts(m: Node3D, how: String, at: Vector3, cam: Camera3D, near: bool) -> void:
+	m.stand(at, PI * 0.5)
+	m.aims_to = 0.0
+	m.aim = 0.0
+	for i in 20:
+		await process_frame
+	if how == "walk":
+		m.head_for = Vector2(at.x + 60.0, at.z)
+		m.want = 1.35
+	elif how == "turn":
+		m.face = -PI * 0.25
+	elif how == "aim":
+		m.aims_to = 1.0
+	var each := 9 if how == "walk" else 8 if how == "turn" else 4
+	for i in each * (16 if how == "walk" else 12 if how == "turn" else 8):
+		await process_frame
+		if how == "walk" and i == each * 9:
+			m.want = 0.0
+		if i % each == 0:
+			cam.global_position = m.position + (Vector3(1.3, 1.55, -1.0 if "right" in OS.get_cmdline_user_args() else 1.2) if near else Vector3(0.9, 1.25, 3.6))
+			cam.look_at(m.position + Vector3(0.1, 1.4, 0) if near else m.position + Vector3.UP * 0.95)
+			RenderingServer.force_draw(false)
+			root.get_texture().get_image().save_png("res://shots/three_lookout_%s_%02d.png" % [how, i / each])
+
+## The crossing as he sees it: three_shots.sh over tell | meet | post | shot | shore [seconds between]
+func _over() -> void:
+	var a := OS.get_cmdline_user_args()
+	var each := float(a[3]) if a.size() > 3 else 2.5
+	mist.queue_free()
+	_story(36)
+	d.step = d.FOG_END
+	d.three.begin(3)
+	d.cold.set_process(false)
+	var o: Node = d.three.over
+	d.hud.black.modulate.a = 0.0
+	d.places.found["knife"] = true
+	d.places.found["map"] = true
+	var p: CharacterBody3D = w.player
+	if a[2] == "tell":
+		p.position = w.at(3.4, 2.6, 0.05)
+		o.leave()
+		await _film(1.5, each, func() -> bool: return d.step == d.FOG_END)
+		return
+	o.begin()
+	var s: float = {"meet": o.MEETS, "shot": o.MEETS, "post": o.POST - 26.0, "shore": 600.0}[a[2]]
+	var side: Vector2 = o.flags.ahead(s)
+	side = Vector2(-side.y, side.x)
+	d.step = d.OVER_ICE if a[2] in ["meet", "shot"] else d.ONWARD
+	if a[2] == "shore":
+		p.position = o._on(o.flags.at(s))
+		o._ashore()
+		await _film(3.5, each, func() -> bool: return d.busy)
+		return
+	p.position = o._on(o.flags.at(s + 1.0)) + Vector3.UP * 0.03
+	if a[2] == "post":
+		o._post()
+	for i in 6:
+		await physics_frame
+	if a[2] == "meet":
+		p.position = o._on(o.flags.at(s + 1.0) + side * 7.0) + Vector3.UP * 0.03
+		var e := InputEventKey.new()
+		e.physical_keycode = KEY_C
+		e.keycode = KEY_C
+		e.pressed = true
+		Input.parse_input_event(e)
+	var t := [0.0]
+	var turn := func() -> void:
+		t[0] += 1.0 / 30.0
+		if o.men and not o.shot:
+			var q: Vector3 = o.men[0].position + Vector3.UP * 1.2 - p.cam.global_position
+			p.rotation.y = lerp_angle(p.rotation.y, atan2(-q.x, -q.z), 0.2)
+			p.cam.rotation.x = lerpf(p.cam.rotation.x, atan2(q.y, Vector2(q.x, q.z).length()), 0.2)
+		if a[2] == "post" and not o.shot: # he walks up to him
+			p.position = o._on(o.flags.at(minf(s + t[0] * 1.2, o.POST - 5.0))) + Vector3.UP * 0.03
+	process_frame.connect(turn)
+	await _film(12.0 if a[2] == "meet" else 1.0, each, func() -> bool: return d.step != d.ONWARD if a[2] == "meet" else not d.over and t[0] < 60.0)

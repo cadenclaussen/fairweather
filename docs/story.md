@@ -226,6 +226,15 @@ As built in Godot (2027-01-01). What the user has not decided is Claude's choice
 4. **The flags.** He uses the fog as cover and follows the flags, which appear one at a time out of the gold. He hears the lookouts close by and has to stay silent: "She came back for the scarf. She's close."
 5. **Ines is alive.** That is how he learns it.
 
+As built in Godot (2027-01-01). The user has played it ("ok, only one thing"). All of it is Claude's choice:
+- By the fire he tells Tomas that he is going to the station. Tomas: "So they'll listen. Walk, don't run. If you see anyone, get off their flags, get down, and don't move." The picture fades to the lake, a third of the way over.
+- The flags are small, yellow and 12 m apart, so that the next one just shows.
+- The lookouts come towards him along the flags. They are seen as shapes in the fog: nothing has to be found by listening. They stop a few metres from him: "She took the scarf. Nobody else would want it." "So she's alive." "And she's close. She's hurt." The ice groans, and one turns his head towards Wren: "What was that?" "The ice. It does that all day." Then they part.
+- One goes on to the shore. The other goes back up the flags and waits there: there are only two. They and Wren say so, because the user took him for a third man (2027-01-01). He stands at a flag further on, turning to look one way and another, and Wren has to get round him.
+- If they notice him, one calls "Who's there?" and they turn. If he gets down and keeps still they calm down, if not he is shot. He starts again at the last quiet place.
+- He does not use the knife on them: "Two rifles. Not with a knife." "One shot, and the other comes running. No."
+- It ends below the station, above the fog, with the whole lake under gold. "They're hunting her." "What did you find up here, Ines?"
+
 **Afternoon: the station**
 
 6. **The ruin.** On the third mountain. A smashed door, broken radios and days of snow blowing in.

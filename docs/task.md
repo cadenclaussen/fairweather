@@ -905,3 +905,30 @@
   - [x] No doc links to the artifact
   - [x] The artifact is deleted
 - **Solution**: `designs.md` is new, the places and the reasons for the valley's shape are in `world.md`, and the page itself stays in `map/index.html`. All 55 files were compared with the repo: 53 are the same, and the other two are older drawings of the paper map, which git has
+
+### 102. Day 3, part 2: the crossing in the fog
+- **Status**: COMPLETED
+- **Type**: Feature
+- **Requested**: "commit and push and begin work on the next step, we will return to the vsfx later" (user, 2027-01-01). The next step is the second of three parts of Day 3: Wren uses the fog as cover, follows the lookouts' flags over the lake, has to hide from them, and learns from what they say that Ines is alive (`story.md`, "Day 3 in detail", 4 and 5)
+- **Acceptance Criteria**:
+  - [x] He tells Tomas, and is out on the ice by the flags. They appear one at a time out of the fog
+  - [x] The lookouts come along the flags. He can see where they are, and need not find anything by listening
+  - [x] He hides, they stop close by and talk, and he learns that she is alive
+  - [x] One of them waits further on, and he has to get round him
+  - [x] Running, sliding and standing near them gets him shot, never without a warning, and he starts again close by
+  - [x] The knife has an answer when he is near them
+  - [x] Seen from close by, they walk, stop, turn and take aim without sliding feet, floating hands or jumps
+  - [x] It is not too long
+  - [x] It is saved, has a check script, and the older checks still pass
+  - [x] The user has played it
+- **Solution**: `over_ice.gd` (the story), `lookout.gd` (the men from close by, each boot planted), `flags.gd`, `tools/tomas/lookout_coat.gd` (their coat had ragged seams from close by). `scripts/over_check.gd` passes in all nine parts: no boot slides, the warning comes 2 s before the shot, the meeting takes about 70 s. Day 1, Day 2, Day 3, map, menu, sound, knife and save checks still pass. Pictures of each scene looked at. `scenes/fog_crossing.tscn` starts right before it. Frame rate not measured. The user played it and asked where the third lookout came from: it was the first one again, waiting further on. What they and Wren say now makes that clear.
+
+### 103. Far better characters: test Ines's head as a MetaHuman
+- **Status**: IN_PROGRESS (waiting for the user to install Unreal)
+- **Type**: Feature
+- **Requested**: "Let's say that I wanted to make the character models LIKE 100X better. How would I do that, consdiering that I literally want to do no actually hands on work, only talking. I want this to be really good quality, like true high level games like rdr2, and assasisn creed as examples." Then: "Ok, I will allow installing unreal, so walk me thorugh all of the steps to get it"
+- **Acceptance Criteria**:
+  - [ ] Unreal Engine with MetaHuman Creator Core Data is installed and opens on this Mac
+  - [ ] The MetaHuman licence is read: may the files be in the public repository? Until then they stay out of it
+  - [ ] Ines's head is made as a MetaHuman and shown in Godot, with skin, eyes, hair and expressions
+  - [ ] Pictures of the old and the new head in the same light, for the user to choose

@@ -6,7 +6,7 @@
 
 - **Fully realistic**, the world and the people. The user chose this after seeing both styles side by side, over low-poly and over a mix of a realistic world with simpler people. It replaces the low-poly style agreed earlier the same day.
 - **Ready-made models and textures are allowed, and everything must be free.** Among free options, pick whatever looks best (user, 2026-12-24).
-- **The game stays in Godot, and Unreal is not installed.** Tomas is made to look as good as possible without it (user, 2026-12-24).
+- **The game stays in Godot. Unreal may be installed, only as a workshop for making the characters** (user, 2027-01-01), because the user wants them far better, near Red Dead Redemption 2 and Assassin's Creed. It replaces "Unreal is not installed" (user, 2026-12-24).
 - **The first Godot test is the wreck at night**, with Tomas by the fire (user, 2026-12-24).
 - **Late autumn, with no snow in the forest until the Day 4 storm** (user, 2026-12-24, `world.md`). It replaces the snowy ground of the first Godot test. Leaves are gold, never bright red.
 - Nothing but Ines's scarf is bright red (`world.md`). The hare's blood on Day 2 is dark red, and so is the wolves'.
@@ -58,7 +58,7 @@ What the trial showed: landscape, fog, ice and night get close to realistic with
 
 ## Open questions
 
-- MetaHuman is out, because it needs Unreal Engine. Tried instead: MakeHuman people, with skin detail, beard and clothes added in code. Tomas is made this way (`godot/tools/tomas/README.md`) and the user approved him (2026-12-24: "tomas looks good").
+- OPEN: Do MetaHumans replace the MakeHuman people? Ines's head is tested first, beside the one she has now. MetaHuman was out on 2026-12-24 because it needs Unreal Engine. Made instead so far: MakeHuman people, with skin detail, beard and clothes added in code. Tomas is made this way (`godot/tools/tomas/README.md`) and the user approved him (2026-12-24: "tomas looks good").
 - OPEN: Which free sources do the realistic people, animals and other models come from? Code alone did not give real-looking faces.
 
 - OPEN: What does the user want changed in the pictures?

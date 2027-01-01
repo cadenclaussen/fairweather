@@ -4,8 +4,8 @@ extends Node
 ## share the last ration bar, see the light across the lake, and sleep until the morning of Day 2, which is scripts/day_two.gd.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES, RACE, HOWL, FIRESIDE, BRUISED, DAY_END, DAWN, SIGNS, STALK, BLOOD, MERCY, FOG_END}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Stay by the fire with Tomas", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Stay by the fire with Tomas", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Stay by the fire until dark", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars", "Get back to Tomas. Stay away from the flags", "Get back to the fire", "Put wood on the fire", "Talk to Tomas", "Sleep", "Talk to Tomas", "Look for the elk's trail in the frost, below the camp", "Follow the trail", "Follow the blood", "Go to it", "The story ends here for now. The crossing in the fog comes next."]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES, RACE, HOWL, FIRESIDE, BRUISED, DAY_END, DAWN, SIGNS, STALK, BLOOD, MERCY, FOG_END, OVER_ICE, DOWN, ONWARD, AROUND, STATION}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Stay by the fire with Tomas", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Stay by the fire with Tomas", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Stay by the fire until dark", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars", "Get back to Tomas. Stay away from the flags", "Get back to the fire", "Put wood on the fire", "Talk to Tomas", "Sleep", "Talk to Tomas", "Look for the elk's trail in the frost, below the camp", "Follow the trail", "Follow the blood", "Go to it", "Tell Tomas where you're going", "Follow the flags across the lake", "Get away from the flags and stay low", "Follow the flags", "Get round him without a sound", "The story ends here for now. The weather station comes next."]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -206,7 +206,7 @@ func _notification(what: int) -> void:
 		keep_now()
 
 func can_save() -> bool:
-	return not three.falling and not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0 and not race.fighting() and not wild.fighting()
+	return not three.falling and not three.over.near_men() and not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0 and not race.fighting() and not wild.fighting()
 
 func from_fire() -> float:
 	return Vector2(player.position.x - world.fire.position.x, player.position.z - world.fire.position.z).length()
@@ -377,6 +377,8 @@ func _slash() -> void:
 		await two.belt("On my belt. I need my hand free.")
 	if three.near_it(): # the same as E
 		three.strike()
+		return
+	if three.over.stays_hand():
 		return
 	knife.cut()
 

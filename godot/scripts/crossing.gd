@@ -167,7 +167,7 @@ func _here() -> Vector2:
 	return Vector2(d.player.position.x, d.player.position.z)
 
 func _process(dt: float) -> void:
-	if d.busy or not camp or d.over:
+	if d.busy or not camp or d.over or d.step >= d.DAWN: # on Day 3 over_ice.gd does it
 		return
 	var p: CharacterBody3D = d.player
 	var out: bool = w.lake.is_ice(p.position)
@@ -524,7 +524,7 @@ func _fall() -> void:
 	d._turn(on + ((to - on) * Vector3(1, 0, 1)).normalized() * 10.0 + Vector3.UP * 0.8, 2.2)
 	p.lying = 0.0
 	w.sound.play("cloth", Vector3.INF, 5.0)
-	d.say("Wren", "Soaked. I'll freeze if I stop. The fire." if back else "Soaked. I'll freeze if I stop. Tomas's fire, or the tent.")
+	d.say("Wren", "Soaked. I have to keep moving." if d.step >= d.DAWN else "Soaked. I'll freeze if I stop. The fire." if back else "Soaked. I'll freeze if I stop. Tomas's fire, or the tent.")
 	await d._said()
 	w.sound.hush = 0.0
 	d._rise()

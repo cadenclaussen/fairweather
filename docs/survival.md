@@ -129,6 +129,7 @@ One good cut beats five wild ones. Fights are rare and short, and are won by wat
 - **Full hands:** slashing drops the branches he carries.
 - **No health bars for enemies:** a hurt wolf limps, bleeds and backs off, and the third cut kills it.
 - **The blood is shown** (user, 2026-12-25: "make the wolf fight look a lot more real"). Each cut opens a wound where the knife hit, and blood runs down the coat, flies off the knife, drips behind the wolf and gathers under it when it is dead. It stays dark red (`look.md`).
+- **The lookouts in the fog (Day 3, Claude's choice):** standing still he is noticed within about 8.5 m, walking 11 m, crouched and still 3.4 m, crouched and moving 6 m, and about half of that behind their backs. Running, sliding and rolling are heard at 26 m. There are about two seconds between the warning and the shot. He does not use the knife on them.
 - **Later:** the same moves against one wolf in the whiteout of Day 4, and quiet attacks from behind in the fog of Day 6.
 
 As built (Claude's numbers, to be changed once the user has tried it):

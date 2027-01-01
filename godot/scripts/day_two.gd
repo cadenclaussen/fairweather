@@ -83,7 +83,7 @@ func goal() -> Variant:
 	return null
 
 func tomas_label() -> String:
-	return "Show him the wire" if d.step == d.LEARN else "Tell him you're leaving" if d.step == d.FED else "" if d.step == d.FIRESIDE else "Talk to Tomas"
+	return "Tell him where you're going" if d.step == d.FOG_END else "Show him the wire" if d.step == d.LEARN else "Tell him you're leaving" if d.step == d.FED else "" if d.step == d.FIRESIDE else "Talk to Tomas"
 
 ## How many more branches the fire needs. The half is for what burns while he gets ready.
 func _missing() -> int:

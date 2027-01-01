@@ -9,6 +9,7 @@ const Trail := preload("res://scripts/elk_trail.gd")
 const Stag := preload("res://scripts/stag.gd")
 const Mercy := preload("res://scripts/mercy.gd")
 const Spill := preload("res://scripts/spill.gd")
+const Over := preload("res://scripts/over_ice.gd")
 const VIEW := Vector2(36, -240) # where the fog comes from, seen from the fire
 const NOTICE := 5.0 # metres from the trail: he sees it
 const LOSES := 16.0 # so far from it the strip shows where it is
@@ -21,6 +22,7 @@ var stag: Node3D
 var mercy: Node3D
 var told := {} # what has been said
 var falling := false
+var over: Node # the crossing, later that day
 var waits := false
 var look := 0.0
 var drop := INF # metres to where the ground falls away
@@ -29,6 +31,8 @@ var saw := 0.0
 func _init(day: Node) -> void:
 	d = day
 	w = d.world
+	over = Over.new(d)
+	add_child(over)
 
 func in_fog() -> bool:
 	return mist != null and mist.inside > 0.3
@@ -64,13 +68,14 @@ func begin(stop := 0, hits := []) -> void:
 	d.race.wolves.clear()
 
 func keep() -> Dictionary:
-	return {"stop": stag.stop if stag else 0, "told": told, "hits": stag.hits if stag else []}
+	return {"stop": stag.stop if stag else 0, "told": told, "hits": stag.hits if stag else [], "over": over.keep()}
 
 func resume(s: Dictionary) -> void:
 	if d.step < d.DAWN:
 		return
 	told = s.get("told", {})
 	begin(s.get("stop", 0), s.get("hits", []))
+	over.resume(s.get("over", {}))
 
 func things() -> Array[Dictionary]:
 	return [{"at": func() -> Vector3: return stag.global_position + Vector3.UP * 0.7 if stag else Vector3(0, -9999, 0), "reach": 3.6, "label": func() -> String: return "Kneel down beside it" if d.step == d.MERCY and stag.still() else "", "act": _kneel}]
@@ -89,7 +94,9 @@ func goal() -> Variant:
 			return w.at(p.x, p.y)
 		d.MERCY:
 			return stag.global_position
-	return null
+		d.FOG_END:
+			return d.tomas.global_position
+	return over.goal()
 
 func _pause(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
@@ -150,7 +157,7 @@ func talk() -> void:
 		d.SIGNS:
 			d.say("Tomas", "Down the slope, towards the meadow. It came past on that side.")
 		d.FOG_END:
-			d.say("Tomas", "Eat. Rest a while. You've earned it.")
+			over.leave()
 		_:
 			d.say("Tomas", "Stay on its trail. And mind the cliff.")
 

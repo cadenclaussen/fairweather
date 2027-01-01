@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## The few words on screen: what E does, what people say, and the goal, which fades away again.
 
-const NAMES := {"Wren": Color("d8dfe8"), "Tomas": Color("ffc26b"), "Ines": Color("f0a8a0"), "Radio": Color("9fd6c0")}
+const NAMES := {"Wren": Color("d8dfe8"), "Tomas": Color("ffc26b"), "Ines": Color("f0a8a0"), "Radio": Color("9fd6c0"),
+	"Lookout": Color("cfe3b4"), "Lookout 2": Color("e6cdb0")} # two men, told apart by their colour
 const Settings := preload("res://scripts/settings.gd")
 var prompt := Label.new()
 var speech := RichTextLabel.new()
@@ -124,7 +125,7 @@ func ask(what: String, can := true) -> void:
 	prompt.text = (Settings.key_name("use") + "   " if can else "") + what if what else ""
 
 func says(who: String, what: String) -> void:
-	speech.text = "[center][color=#%s]%s[/color]   %s[/center]" % [NAMES[who].to_html(false), who, what] if what else ""
+	speech.text = "[center][color=#%s]%s[/color]   %s[/center]" % [NAMES[who].to_html(false), who.trim_suffix(" 2"), what] if what else ""
 
 func frost(much: float, pale: float) -> void:
 	ice.visible = much > 0.004
