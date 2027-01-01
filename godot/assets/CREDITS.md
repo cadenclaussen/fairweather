@@ -59,6 +59,8 @@ Everything here is free. Add a line before adding a file.
 | `sound/goose_*`: "Low flyover by five Canadian Geese" by Extemporalist (Wikimedia Commons, by name) | Wikimedia Commons | CC0 |
 | `sound/elk_1.ogg`: "American Elk Bugling" (Wikimedia Commons, by name) | Wikimedia Commons | Public domain |
 | `sound/squelch_*`, `aerial_*`, `dial_*` | Made in code by `tools/sound/radio.py` | Our own |
+| `sound/elk_breath_*`, `elk_snort_*`, `elk_last_1.ogg`: "Horse breath" #1, #2, #3 by DenisChardonnet and #4 by Joseph Sardin (https://bigsoundbank.com, sounds 285, 286, 287 and 1543), made lower and softer by `tools/sound/elk.py` | BigSoundBank | CC0 |
+| `sound/elk_step_*`, `stone_*`, `far_ice_*`, `hollow.ogg` | Made in code by `tools/sound/elk.py` | Our own |
 | `sound/ice_sing_*` | Made in code by `tools/sound/night.py` | Our own |
 | `sound/marmot_*`, `squirrel_*`, `chipmunk_*`, `grouse_*` | Made in code by `tools/sound/wild.py` | Our own |
 | `sound/growl_*`, `bite_*`: dog growls, sounds S5 and S7 of "Dogs' Expectation about Signalers' Body Size by Virtue of Their Growls", PLoS ONE 5(12): e15175 (https://doi.org/10.1371/journal.pone.0015175), made lower and cut | PLoS ONE, through Wikimedia Commons | CC-BY 2.5: **credit them in the game** |

@@ -5,6 +5,7 @@ render_mode cull_disabled, world_vertex_coords;
 uniform float woods = 0.0; // 1 for the low plants of the forest floor, which keep out of the meadow
 uniform float hoar = 0.0; // the white frost of a clear morning
 varying vec3 col;
+varying float worn_off;
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float r = hash(root.xz), r2 = hash(root.xz + 3.3);
@@ -16,6 +17,8 @@ void vertex() {
 	float here = textureLod(meadow_t, on_map(root.xz), 0.0).r;
 	here = mix(1.0, (1.0 - here) * smoothstep(0.42, 0.60, textureLod(noise_t, root.xz * 0.031 + 0.2, 0.0).r) * step(r, m.r * 1.6), woods);
 	float grow = here * (1.0 - smoothstep(fade_from, fade_to, dist + r2 * (fade_to - fade_from) * 0.5));
+	worn_off = trod(root.xz).r;
+	grow *= 1.0 - 0.85 * worn_off;
 	vec3 off = VERTEX - vec3(root.x, 0.0, root.z);
 	float f = clamp(off.y, 0.0, 1.2);
 	off += NORMAL * dist * 0.00045;
@@ -26,7 +29,7 @@ void vertex() {
 	col = mix(col, vec3(0.42, 0.31, 0.17) * (0.25 + dot(col, vec3(0.4, 0.45, 0.4))), white * 0.95); // the frost has killed the flowers: only dry stalks look out
 }
 void fragment() {
-	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), max(hoar * 0.6, white * 0.4));
+	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), max(hoar * 0.6 * (1.0 - worn_off), white * 0.4));
 	ALBEDO = c;
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.15;

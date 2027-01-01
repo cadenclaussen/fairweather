@@ -17,6 +17,7 @@ uniform float frost = 0.0;
 uniform vec3 blood_at = vec3(0.0); // where the hare died on Day 2
 uniform float blood = 0.0; // how much of its blood the ground has taken
 uniform float hoar = 0.0; // the white frost of a clear morning
+#include "res://shaders/trod.gdshaderinc"
 #include "last_light.gdshaderinc"
 #include "den.gdshaderinc"
 #include "white.gdshaderinc"
@@ -188,8 +189,11 @@ void fragment() {
 	vec3 dc = mix(mc, lc, leafy) * mix(mix(0.75, 1.15, n3), 0.95, away * 0.75);
 	// frost sits on the open patches of moss
 	dc = mix(dc, vec3(0.50, 0.55, 0.60), frost * (1.0 - leafy) * smoothstep(0.35, 0.7, n2) * smoothstep(0.35, 0.65, n3));
+	vec2 walked = trod(wp.xz);
+	dc *= 1.0 - 0.15 * walked.x; // wet and dark where the elk went
+	dc = mix(dc, BLOOD, walked.y);
 	// hoar whitens the edges of leaves and the tops of things, more in some places than others
-	dc = mix(dc, vec3(0.56, 0.62, 0.69), hoar * (1.0 - white * 0.85) * clamp(0.18 + smoothstep(0.30, 0.70, n2 * 0.5 + n3 * 0.5) * 0.45 + dot(dc, vec3(0.5)), 0.0, 0.72) * smoothstep(1.6, 4.0, length(p - fire_at.xz)));
+	dc = mix(dc, vec3(0.56, 0.62, 0.69), hoar * (1.0 - white * 0.85) * (1.0 - walked.x) * clamp(0.18 + smoothstep(0.30, 0.70, n2 * 0.5 + n3 * 0.5) * 0.45 + dot(dc, vec3(0.5)), 0.0, 0.72) * smoothstep(1.6, 4.0, length(p - fire_at.xz)));
 	if (snow > 0.001) {
 		if (far < 0.999) lay(snow_c, snow_n, w, 0.45, dx, dy, textureLod(noise_t, q * 0.037, 3.0).r * 14.0, 1.0 - far, sc, sn);
 		sc = max(sc, vec3(0.60, 0.64, 0.70) * (1.0 - far)); // hides the dark twigs in the scan, which would be seen repeating

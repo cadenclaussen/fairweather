@@ -1,7 +1,7 @@
 extends Node
 ## The end of Day 2 (docs/story.md, 9 to 11): the men come back along their flags, so Wren crosses the ice that the sun has
 ## worn thin. In the dark two wolves come for him between the shore and the fire, and he fights his way to it. Tomas is
-## alive, and cannot look at Ines's scarf. The steps are scripts/day_one.gd's, from RACE to DAY_END.
+## alive, and cannot look at Ines's scarf. The steps are scripts/day_one.gd's, from RACE to BRUISED. DAY_END is only in games saved before Day 3 was built.
 
 const Men := preload("res://scripts/men.gd")
 const Foe := preload("res://scripts/foe.gd")
@@ -367,6 +367,5 @@ func talk() -> void:
 	t.gaze = Vector3.ZERO
 	w.sound.hush = 0.0
 	d.crossing.seen["shown"] = true
-	await d.hud.fade(0.0, 2.0)
-	d._rise()
-	d._go(d.DAY_END)
+	p.cam.fov = wide
+	await d.three.wake()

@@ -7,6 +7,7 @@ uniform float width = 0.0035;
 uniform float hoar = 0.0; // the white frost of a clear morning
 varying vec3 col;
 varying float tip;
+varying vec2 worn_off; // by the elk: how much frost is gone, and how much blood
 varying vec3 up;
 void vertex() {
 	vec3 root = (MODEL_MATRIX * vec4(UV2.x, 0.0, UV2.y, 1.0)).xyz;
@@ -15,6 +16,8 @@ void vertex() {
 	vec3 lie;
 	root.y = ground(root.xz, lie);
 	vec4 m = growth(root.xz, root.y, lie);
+	worn_off = trod(root.xz);
+	m.g *= 1.0 - 0.80 * worn_off.r; // trodden flat
 	root.y -= 0.02 + deep(root.xz);
 	float dist = distance(CAMERA_POSITION_WORLD, root);
 	float grow = step(r, m.r * 1.05 - 0.02) * (1.0 - smoothstep(fade_from, fade_to, dist + r2 * (fade_to - fade_from) * 0.5));
@@ -34,11 +37,13 @@ void vertex() {
 	col = mix(green, straw, clamp(dry + f * 0.35, 0.0, 1.0));
 	// little light reaches the roots; far off only the tops are seen
 	col *= mix(mix(0.22, 0.75, smoothstep(20.0, 120.0, dist)), 1.08, smoothstep(0.0, 0.75, f));
+	col *= 1.0 - 0.25 * worn_off.r; // wet, now that the frost is off
 	tip = smoothstep(0.1, 0.8, f);
 	up = normalize(vec3(0.0, 1.0, 0.0) + NORMAL * 0.35 + off * 0.3);
 }
 void fragment() {
-	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), max(hoar, white * 0.45) * mix(0.25, 0.8, tip));
+	vec3 c = mix(col, vec3(0.60, 0.66, 0.72), max(hoar * (1.0 - worn_off.r), white * 0.45) * mix(0.25, 0.8, tip));
+	c = mix(c, BLOOD, worn_off.g);
 	ALBEDO = c;
 	ROUGHNESS = 0.75;
 	SPECULAR = 0.18;

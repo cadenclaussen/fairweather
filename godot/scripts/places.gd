@@ -64,7 +64,7 @@ func goal() -> Variant:
 		day.SLEEP:
 			at = w.at(day.BED.x, day.BED.y)
 		_:
-			var to: Variant = null if day.step < day.MORNING else day.two.goal() if day.step < day.FED else day.crossing.goal()
+			var to: Variant = day.three.goal() if day.step > day.DAY_END else null if day.step < day.MORNING else day.two.goal() if day.step < day.FED else day.crossing.goal()
 			if to == null:
 				return null
 			at = to

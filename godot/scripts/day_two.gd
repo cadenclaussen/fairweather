@@ -124,6 +124,8 @@ func talk() -> void:
 			d.race.talk()
 		d.DAY_END:
 			d.say("Tomas", "...Get some sleep.")
+		d.DAWN, d.SIGNS, d.STALK, d.BLOOD, d.MERCY, d.FOG_END:
+			d.three.talk()
 		_:
 			if w.fire.heat <= 0.0:
 				d.say("Tomas", "Wren... the fire. I'm freezing.")

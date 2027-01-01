@@ -4,8 +4,8 @@ extends Node
 ## share the last ration bar, see the light across the lake, and sleep until the morning of Day 2, which is scripts/day_two.gd.
 ## `step` is where the story is. `things` holds everything the player can use with E.
 
-enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES, RACE, HOWL, FIRESIDE, BRUISED, DAY_END}
-const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Stay by the fire with Tomas", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Stay by the fire with Tomas", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Stay by the fire until dark", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars", "Get back to Tomas. Stay away from the flags", "Get back to the fire", "Put wood on the fire", "Talk to Tomas", "The story ends here for now. Day 3 comes next."]
+enum {FIND_TOMAS, FIND_KIT, BRING_KIT, GATHER, LIGHT, WARM, FUEL, TELL, RADIO, HUNGRY, FETCH, SHARE, NIGHT, SLEEP, MORNING, WIRE, LEARN, TRACKS, FOLLOW, WAIT, CHECK, COOK, FED, ICE, TENT, CAMP, GLASSES, RACE, HOWL, FIRESIDE, BRUISED, DAY_END, DAWN, SIGNS, STALK, BLOOD, MERCY, FOG_END}
+const GOALS := ["Find Tomas", "Find the medical kit in the tail, uphill", "Take the kit back to Tomas", "Gather fallen branches under the trees", "Light a fire in the ring of stones", "Stay by the fire with Tomas", "Look for fuel where the tail tore off", "Tell Tomas about the fuel line", "Sit with Tomas and try the radio", "Stay by the fire with Tomas", "Find the ration bar in the cabin", "Share the ration bar with Tomas by the fire", "Stay by the fire until dark", "Build up the fire, then sleep", "Talk to Tomas", "Pull copper wire from the split cable by the fuel line", "Take the wire back to Tomas", "Look for hare tracks past the tree stump", "Follow the tracks to somewhere narrow", "Go back and wait with Tomas", "Check the snare", "Cook the hare on the fire", "Tell Tomas you're leaving", "Cross the lake, towards the light", "Go to the tent", "Look around the camp", "Look through the binoculars", "Get back to Tomas. Stay away from the flags", "Get back to the fire", "Put wood on the fire", "Talk to Tomas", "Sleep", "Talk to Tomas", "Look for the elk's trail in the frost, below the camp", "Follow the trail", "Follow the blood", "Go to it", "The story ends here for now. The crossing in the fog comes next."]
 const KIT := Vector2(-6.6, 31.6) # on the slope just below the torn tail
 const LAKE := Vector3(36, 14, -640) # what the view turns to when the kit is taken
 const REACH := 3.0
@@ -48,6 +48,7 @@ var cold: Node
 var two: Node # the morning of Day 2
 var crossing: Node # the rest of Day 2: the lake and the camp
 var race: Node # and its end: the way back, the wolves and Tomas
+var three: Node # the morning of Day 3: the fog and the elk
 var border: Node # the edge of the valley
 var wild: Node3D # the animals
 var killed := "" # what the screen says when he dies of something else than the cold
@@ -89,6 +90,8 @@ func _ready() -> void:
 	add_child(crossing)
 	race = preload("res://scripts/race.gd").new(self)
 	add_child(race)
+	three = preload("res://scripts/day_three.gd").new(self)
+	add_child(three)
 	border = preload("res://scripts/border.gd").new(self)
 	add_child(border)
 	wild = preload("res://scripts/wildlife.gd").new(self)
@@ -107,10 +110,11 @@ func _ready() -> void:
 		{"at": func() -> Vector3: return world.fire.global_position + Vector3.UP * 0.3, "reach": 3.8, "label": func() -> String: return _fire_label(), "can": func() -> bool: return not _too_low(), "act": _use_fire},
 		{"at": func() -> Vector3: return ration.bar.global_position, "label": func() -> String: return "Take the ration bar" if ration.bar.visible else "", "act": _take_ration},
 		{"at": world.wreck.line.cut, "label": func() -> String: return "Look for fuel" if step == FUEL else "", "act": _find_cut},
-		{"at": func() -> Vector3: return world.at(BED.x, BED.y, 0.1), "label": _bed_label, "can": func() -> bool: return _wood_missing() == 0, "act": _use_bed}]
+		{"at": func() -> Vector3: return world.at(BED.x, BED.y, 0.1), "label": _bed_label, "can": func() -> bool: return step == DAY_END or _wood_missing() == 0, "act": _use_bed}]
 	things.append_array(two.things())
 	things.append_array(crossing.things())
 	things.append_array(wild.things())
+	things.append_array(three.things())
 	for b: MeshInstance3D in world.wood.lying:
 		things.append({"at": world.wood.where.bind(b), "label": func() -> String: return "Pick up the branch" if b.visible and (step == GATHER or step >= WARM and world.wood.carried < world.wood.FULL) else "", "act": _take_branch.bind(b)})
 	hud.ice_mat.set_shader_parameter("noise_t", world.noise_tex)
@@ -130,6 +134,9 @@ func _ready() -> void:
 ## How a new game begins (docs/story.md): he comes round on the ground, hours after the crash, looks up into the golden
 ## trees, turns his head to the wreck, and gets up. Only menu.gd asks for it, so the checks start on their feet.
 func wake() -> void:
+	if world.has_method("wakes"): # day_three_start.gd
+		world.wakes()
+		return
 	busy = true
 	player.held = true
 	opening.kill()
@@ -199,7 +206,7 @@ func _notification(what: int) -> void:
 		keep_now()
 
 func can_save() -> bool:
-	return not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0 and not race.fighting() and not wild.fighting()
+	return not three.falling and not busy and not over and not player.held and player.rolling <= 0.0 and player.is_on_floor() and cold.health > 0.0 and not race.fighting() and not wild.fighting()
 
 func from_fire() -> float:
 	return Vector2(player.position.x - world.fire.position.x, player.position.z - world.fire.position.z).length()
@@ -368,6 +375,9 @@ func _slash() -> void:
 	places.found["knife"] = true # he need not be told
 	if step == COOK and two.hare_at == "hand":
 		await two.belt("On my belt. I need my hand free.")
+	if three.near_it(): # the same as E
+		three.strike()
+		return
 	knife.cut()
 
 func _take_branch(b: MeshInstance3D) -> void:
@@ -662,13 +672,17 @@ func _wood_missing() -> int:
 	return maxi(0, ceili(TO_SLEEP - 0.5 - world.fire.fuel))
 
 func _bed_label() -> String:
+	if step == DAY_END:
+		return "Sleep"
 	if step != SLEEP:
 		return ""
 	var n := _wood_missing()
 	return "Sleep" if n == 0 else "The fire needs %d more %s before you can sleep" % [n, "branch" if n == 1 else "branches"]
 
 func _use_bed() -> void:
-	if world.fire.heat <= 0.12 or _wood_missing() > 0:
+	if step == DAY_END:
+		three.sleep()
+	elif world.fire.heat <= 0.12 or _wood_missing() > 0:
 		say("Wren", "Not yet. That fire won't last the night.")
 	else:
 		_sleep()
@@ -888,7 +902,7 @@ func _process(dt: float) -> void:
 	_rest(dt)
 	_show_goal()
 	cold.paused = busy
-	cold.hungry = step >= MORNING and step < FED # the hare is the day's one real meal
+	cold.hungry = step >= MORNING and step < FED or step >= DAWN and step < FOG_END # the hare is the day's one real meal
 	cold.in_care = step >= GATHER and step <= FED # afterwards he is away, and the story looks after the fire
 	if cold.his_life <= 0.0 and not busy and not over:
 		killed = "Tomas froze"

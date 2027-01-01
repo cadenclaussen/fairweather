@@ -52,6 +52,7 @@ vec2 flap_at(vec3 at) {
 	return vec2((at.z - flap_from.x) / (flap_from.y - flap_from.x), (flap_from.z - degrees(atan(at.x * flap_side, at.y - flap_mid))) / (flap_from.z - flap_from.w));
 }
 float flap_edge(vec2 q) { return flap_front * smoothstep(0.02, 0.24, q.x) * smoothstep(0.98, 0.76, q.x); }
+uniform float dull = 0.0; // in the fog, where light comes from all sides, its blood would shine pink
 uniform vec4 press_from[2]; // his hands, from the wrist to the fingers, in the world: the hair lies flat under them. w is 0 for none
 uniform vec3 press_to[2];
 #ifdef HIDE
@@ -187,6 +188,8 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = mix(mix(mix(0.88, 0.55, gloss), rooted ? 0.66 : 0.42, max(bare, healed * 0.8)), mix(0.34, 0.20, cut.x), blood);
 	SPECULAR = mix(mix(0.16, 0.40, gloss), rooted ? 0.28 : 0.45, max(bare, blood * mix(0.35, 1.0, cut.x)));
+	SPECULAR *= 1.0 - dull * blood;
+	ROUGHNESS = mix(ROUGHNESS, 0.6, dull * blood);
 	BACKLIGHT = c * 0.35 * layer * (1.0 - bare) * (1.0 - blood);
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * (0.4 + 0.6 * clamp((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y + 0.4, 0.0, 1.0));

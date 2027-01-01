@@ -250,7 +250,7 @@ func _missing() -> void:
 	var dark := night()
 	var step: int = day.step
 	var by_lake: bool = p.z < LAKE + 40.0 and p.x < 330.0
-	var quiet: bool = day.race.fighting() or (step >= day.HOWL and step <= day.FIRESIDE)
+	var quiet: bool = day.three.in_fog() or day.race.fighting() or (step >= day.HOWL and step <= day.FIRESIDE)
 	var woods: float = world._woods(p.x, p.z)
 	if dark < 0.4 and not by_lake and not quiet:
 		if _small() < MOST:
@@ -301,7 +301,11 @@ func _missing() -> void:
 		_herd("marmots%d" % i, MARMOTS[i], 95.0, dark < 0.4, _marmots.bind(MARMOTS[i]))
 	_herd("deer", DEER, 260.0, dark < 0.6 and (not second_day() or world.evening.noon < 0.5), _deer)
 	_herd("elk", ELK, 520.0, second_day() and dark < 0.6, _elk)
-	_bear()
+	if not day.three.hunting(): # it sleeps through the fog: nobody could see it coming
+		_bear()
+	elif bear:
+		bear.queue_free()
+		bear = null
 	# the sky
 	if dark < 0.4:
 		if _count("raven") == 0 and not by_lake and not day.over:

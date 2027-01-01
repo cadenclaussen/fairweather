@@ -13,7 +13,7 @@
 
 ## Menus (user, 2026-12-24)
 
-Picked from the options on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#menus:
+Picked from the options on the map page, `map/index.html#menus`:
 
 - **Title screen:** the camp at dusk (T2), with the wreck and the fire already burning.
 - **Esc screen:** out of focus (E2). It blurs whatever is on the screen at that moment, not a separate picture.
@@ -23,19 +23,23 @@ Picked from the options on the map page, https://claude.ai/artifact/D4Am6PcgxS9D
 
 ## The map (user, 2026-12-24)
 
-Picked from the options on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#maps:
+Picked from the options on the map page, `map/index.html#maps`:
 
 - **While playing:** only directions (M4), a thin strip at the top of the screen. No land. Always there.
 - **The big map:** Wren's folded paper map (B1), with north always up. The game stops while it is open. He has it from the start.
 - **What they show:** the wreck and the fire, places the player has found, the flags once found, north, the next goal, and the player's own marks: small flags in eight colours (user; Claude chose the colours, with no red because of the scarf and no yellow because of the lookouts' flags). Not where he has walked, and no warning about thin ice.
-- **The next goal:** a gold diamond with a small hole (G1, picked from 10 on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#goal). At the camp it sits beside or above the flame, never on it.
+- **The next goal:** a gold diamond with a small hole (G1, picked from 10 on the map page, `map/index.html#goal`). At the camp it sits beside or above the flame, never on it.
 - **How it is drawn:** accurate, but not very detailed, on old paper with the names written by hand. The gorges have water in both halves. One mountain at each spot, never a crowd of little drawn peaks: "don't take my handrawn thing so literally" (user). No icons on the summits (user).
 - **Redrawn (2026-12-26)** after "the map doesn't look very good" (user). The user likes it: slopes in short pen strokes instead of soft grey, the land filling a drawn frame, a compass rose, worn edges, and a small ink picture for each place instead of a dot (none on the summits).
 - **Claude's choices, free to change:** M opens it, not in the middle of a scene. The light Wren sees on the first night is written on it as "The light" until he finds the cave. A place is found by walking up to it.
 
+## Showing sounds (OPEN)
+
+The user asked about a ring like "Visualize Sound Effects" in Fortnite, which shows where a sound comes from, and for about 20 designs of it (2027-01-01). They are listed in `designs.md` and drawn on the map page, `map/index.html#sounds` (V1 to V20, source in `map/sounds/`). The user will come back to it later (2027-01-01). OPEN: whether it is built, which design, whether it starts on or off, and which sounds it shows.
+
 ## The pictures
 
-On the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY, with copies in `map/look/`:
+On the map page, `map/index.html#look`, from `map/look/`:
 
 | Picture | Shows |
 |---------|-------|

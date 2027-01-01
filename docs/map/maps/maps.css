@@ -2,7 +2,7 @@
 .opts .duo{padding:26px 0 30px;border-top:1px solid var(--line)}
 .opts .duo .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:start;margin-bottom:14px}
 .opts .duo h4{font-size:23px;line-height:1.15;margin:0}
-.opts .duo .hd p{margin:4px 0 0;font-size:16px;line-height:1.45;max-width:80ch}.opts .duo .hd .c{color:var(--soft);font-size:15px}
+.opts .duo .hd p{margin:4px 0 0;font-size:16px;line-height:1.45}.opts .duo .hd .c{color:var(--soft);font-size:15px}
 .opts .duo .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px 20px}
 .opts .how{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 18px;align-items:center;margin-bottom:12px}.opts .how b{font-size:17px}
 @media(max-width:640px){.opts .how{grid-template-columns:1fr}.opts .duo .hd{grid-template-columns:1fr}}

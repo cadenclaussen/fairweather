@@ -5,6 +5,7 @@ uniform sampler2D meadow_t : filter_linear, repeat_disable, hint_default_black; 
 uniform sampler2D noise_t : filter_linear_mipmap, repeat_enable;
 #include "res://shaders/den.gdshaderinc"
 #include "res://shaders/white.gdshaderinc"
+#include "res://shaders/trod.gdshaderinc"
 uniform vec2 meadow_at;
 uniform float meadow_size = 260.0;
 uniform vec3 player_at = vec3(0.0, -999.0, 0.0);

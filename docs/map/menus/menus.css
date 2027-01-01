@@ -2,7 +2,7 @@
 .opts{--tf:"Iowan Old Style",Palatino,Georgia,serif;--tw:400;--ts:-.01em;--tt:none;--tk:1;padding-block:40px 0}
 .opts h2{font-size:30px;line-height:1.1;margin:0 0 6px}
 .opts h3{font-size:25px;line-height:1.15;margin:44px 0 4px}
-.opts .lead{margin:0 0 18px;max-width:68ch;color:var(--soft)}
+.opts .lead{margin:0 0 18px;color:var(--soft)}
 .opts button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
 .opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .opts .row{display:flex;flex-wrap:wrap;gap:8px}

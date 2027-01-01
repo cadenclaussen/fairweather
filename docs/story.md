@@ -210,8 +210,16 @@ Written by Claude and made official by the user (2026-12-24). The lookouts have 
 
 **Morning: glowing fog**
 1. **The fog.** The sun hits the lake and golden fog rolls over the meadow. Tomas: "Every clear morning, same time. Pilots hate it." This is the clue for the trap.
-2. **The elk.** An injured elk is somewhere in the fog. Wren tracks it by its footprints (user, 2026-12-25), and by its breathing and footsteps, and learns that sound changes near the cliff edge.
+2. **The elk.** An injured elk is somewhere in the fog. Wren tracks it by its footprints (user, 2026-12-25) and its blood, and learns that sound changes near the cliff edge. He no longer has to find it by listening: he was right beside it anyway, and the direction of a sound cannot be told (user, 2027-01-01).
 3. **The kill.** He kills it with his knife. It should feel sad, not like a victory. It is the day's meal.
+
+As built in Godot (2027-01-01). What the user has not decided is Claude's choice:
+- Tomas heard something heavy in the night, dragging a leg: the wolves of Day 2 had been at it.
+- The trail starts below the camp, dark in the frost, with prints and a little blood. It is about 390 m long, over the slope, the meadow and up to the cliff. The elk lets him see its shape in the fog, then goes off faster than he walks and is lost again, three times.
+- **The knife always counts** (user: "there are points where I get close to the elk, and could technically use my knife to hit it, but that doesn't work"). If he creeps up and cuts it, it keeps the wound, runs, and leaves more blood. It never dies before the cliff.
+- For the last 50 m the ground is too hard for prints: he follows blood and scrapes in the frost, a few steps apart. Tomas has told him: "If your steps start to echo, stop. That's the cliff." Walking over the edge kills him, and he starts again where the prints end.
+- At the edge the elk can go no further and lies down. He kneels beside it and lays his hand on it. It looks at him, then away into the light. E uses the knife, once.
+- Then he is at the fire, and they eat. "It just lay there. It let me." "It was hurting, Wren. You ended that." Tomas's last line leads on to the crossing: "That fog will sit there till noon. Nobody sees anything in it."
 
 **Midday: the crossing**
 

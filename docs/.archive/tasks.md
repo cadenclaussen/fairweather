@@ -20,7 +20,7 @@ Moved from `docs/task.md`.
   - [x] The move to Godot is recorded
   - [x] A map of the valley, as an artifact, shows every place the story needs
   - [x] The user agrees the layout, and it is written in `world.md`
-- **Solution**: https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY, with a copy in `docs/map/index.html`. The user had the meadow moved to the left. A script checked slopes on every route, that the ice is the only way across, and the sight lines.
+- **Solution**: `docs/map/index.html`. The user had the meadow moved to the left. A script checked slopes on every route, that the ice is the only way across, and the sight lines.
 
 ### 5. Style pictures
 - **Status**: COMPLETED
@@ -131,7 +131,7 @@ Moved from `docs/task.md`.
   - [x] They fit the theme: no bright red, no exact time shown, no story given away
   - [x] The user can mark the ones they like and send them back
   - [x] The user picks, and the picks are recorded in `docs/look.md`
-- **Solution**: A "Choose the menus" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#menus, with 12 title screens, 12 Esc screens, 8 settings screens, 6 letterings and a list of settings to include. The copy is `docs/map/index.html` with `docs/map/menus/`. All ideas are Claude's. Checked in headless Chrome at laptop and phone width. The user picked T2, E2, S2 and the Carved lettering, and building them is task 36.
+- **Solution**: A "Choose the menus" section on the map page, `docs/map/index.html`, #menus, with 12 title screens, 12 Esc screens, 8 settings screens, 6 letterings and a list of settings to include. The copy is `docs/map/index.html` with `docs/map/menus/`. All ideas are Claude's. Checked in headless Chrome at laptop and phone width. The user picked T2, E2, S2 and the Carved lettering, and building them is task 36.
 
 ### 42. Options for the minimap and the expanded map
 - **Status**: COMPLETED
@@ -142,7 +142,7 @@ Moved from `docs/task.md`.
   - [x] They use the real shape and places of the valley, and fit the theme and the menus already picked
   - [x] The user can mark the ones they like and send them back
   - [x] The user picks, and the picks are recorded in `docs/look.md`
-- **Solution**: A "Choose the minimap" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#maps, with 12 designs drawn both ways, 10 things the map can show and 5 choices for how it works. The copy is `docs/map/index.html` with `docs/map/maps/`; `maps/source/draw.sh` draws the maps from the terrain code in the page. All ideas are Claude's. Checked in headless Chrome at laptop and phone width, and the buttons by script. The user picked M4 and B1, and building them is task 43.
+- **Solution**: A "Choose the minimap" section on the map page, `docs/map/index.html`, #maps, with 12 designs drawn both ways, 10 things the map can show and 5 choices for how it works. The copy is `docs/map/index.html` with `docs/map/maps/`; `maps/source/draw.sh` draws the maps from the terrain code in the page. All ideas are Claude's. Checked in headless Chrome at laptop and phone width, and the buttons by script. The user picked M4 and B1, and building them is task 43.
 
 ### 44. Options for the icon of the current goal
 - **Status**: COMPLETED
@@ -153,7 +153,7 @@ Moved from `docs/task.md`.
   - [x] None can be taken for the fire, a place, a flag or the lookouts' flags, and none is bright red
   - [x] The user can pick one and send it back
   - [x] The user picks, and the pick is recorded in `docs/look.md`
-- **Solution**: A "Choose the goal icon" section on the map page, https://claude.ai/artifact/D4Am6PcgxS9DZbFjs9DkfY#goal, with 10 icons in 4 colours (`docs/map/maps/goal.js`). All ideas are Claude's. Checked in headless Chrome. The user picked G1 and asked for it in the game: `Places.diamond()`, drawn by `strip.gd` and `map.gd`. `map_check.gd` and `day_one_check.gd` pass, and the pictures were looked at.
+- **Solution**: A "Choose the goal icon" section on the map page, `docs/map/index.html`, #goal, with 10 icons in 4 colours (`docs/map/maps/goal.js`). All ideas are Claude's. Checked in headless Chrome. The user picked G1 and asked for it in the game: `Places.diamond()`, drawn by `strip.gd` and `map.gd`. `map_check.gd` and `day_one_check.gd` pass, and the pictures were looked at.
 
 ### 46. The hare again: the kill, carrying it, cooking it and the fire's warnings
 - **Status**: COMPLETED: "the kill scene is pretty good" (user, 2026-12-25)

@@ -269,7 +269,7 @@ func _end() -> void:
 	_expect(d.step == d.BRUISED and w.fire.fuel > 2.5 and _free(), "%s: it burns again (%.0f s)" % [said.strip_edges(), took])
 	said = await _use(w.tomas.global_position + Vector3.UP * 0.9)
 	took = await _listen()
-	_expect(d.step == d.DAY_END and _free() and w.sound.hush == 0.0, "%s: Day 2 ends (%.0f s)" % [said.strip_edges(), took])
+	_expect(d.step == d.DAWN and _free() and w.sound.hush == 0.0 and w.evening.morning, "%s: Day 2 ends, and he wakes on Day 3 (%.0f s)" % [said.strip_edges(), took])
 	_expect(w.player.cam.find_children("*", "MeshInstance3D", true, false).all(func(m: Node) -> bool: return m.get_parent().get_script() != load("res://scripts/show_scarf.gd")), "the scarf is put away")
 	said = await _use(w.tomas.global_position + Vector3.UP * 0.9)
 	await _listen()

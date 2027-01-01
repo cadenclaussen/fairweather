@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Fairweather valley map</title>
-<meta name="claude:search" content="An interactive terrain map of the valley in the survival game Fairweather: five mountains around a frozen blue lake. Pick a day to see the player's route, or select a place to see what happens there and what it needs. Below the map, four moments of the game are each shown in two art styles, low-poly and realistic. Three sections offer mock-ups to pick from and copy: goal icons, minimaps with their expanded maps, and title, pause and settings screens. Also a game world map, level design plan or concept art.">
+<meta name="claude:search" content="An interactive terrain map of the valley in the survival game Fairweather: five mountains around a frozen blue lake. Pick a day to see the player's route, or select a place to see what happens there and what it needs. Below the map, four moments of the game are each shown in two art styles, low-poly and realistic. Four sections offer mock-ups to pick from and copy: 20 moving designs that show where a sound comes from, goal icons, minimaps with their expanded maps, and title, pause and settings screens. Also a game world map, level design plan or concept art.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@500&family=Josefin+Sans:wght@300&family=National+Park:wght@400;600;700&family=Stardos+Stencil:wght@700&display=swap">
 <style>
@@ -9,10 +9,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "National Park","Alegreya Sans","Trebuchet MS",sans-serif;overflow-x:clip}
-header,main,.in{max-width:1400px;margin:auto;padding-inline:max(16px,2.5vw)}
+header,main,.in{padding-inline:max(16px,2.5vw)}
 header{padding-block:22px 12px}
 h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-header p{margin:0;max-width:68ch;color:var(--soft)}
+header p{margin:0;color:var(--soft)}
 nav{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 14px}
 nav button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
 nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -35,22 +35,32 @@ aside .far{font-weight:700;color:var(--red)}
 .band{background:var(--deep);color:#f4f8f3;margin-top:36px;padding-block:36px 44px}
 .band h2,.ask h2{font-size:30px;line-height:1.1;margin:0 0 18px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 32px}
-.g h3{font-size:20px;margin:0 0 4px}.g p{margin:0;max-width:60ch}
+.g h3{font-size:20px;margin:0 0 4px}.g p{margin:0}
 .band .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 header a{color:var(--red);font-weight:600}
-.look{padding-block:40px 4px;scroll-margin-top:0}.look h2{font-size:30px;line-height:1.1;margin:0 0 6px}.look>p{margin:0 0 20px;max-width:68ch;color:var(--soft)}
+.look{padding-block:40px 4px;scroll-margin-top:0}.look h2{font-size:30px;line-height:1.1;margin:0 0 6px}.look>p{margin:0 0 20px;color:var(--soft)}
 .pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 24px}
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 16px}.pair span{display:block;padding-bottom:6px;font-size:15px}.pics.two{grid-template-columns:1fr;gap:40px}figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px}figcaption{padding-top:10px;max-width:62ch}figcaption b{display:block;font-size:20px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 16px}.pair span{display:block;padding-bottom:6px;font-size:15px}.pics.two{grid-template-columns:1fr;gap:40px}figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:8px}figcaption{padding-top:10px}figcaption b{display:block;font-size:20px}
 .ask{padding-block:36px 56px}
-</style><link rel="stylesheet" href="menus/menus.css"><link rel="stylesheet" href="maps/maps.css"></head><body>
+</style><link rel="stylesheet" href="menus/menus.css"><link rel="stylesheet" href="maps/maps.css"><link rel="stylesheet" href="sounds/sounds.css"></head><body>
 <header><h1>Fairweather valley</h1>
-<p>The layout for all five days. Pick a day to follow Wren’s route, or select a place to see what it needs. <a href="#goal">Choose the goal icon</a>, <a href="#maps">see the minimap</a>, <a href="#menus">see the menus</a> or <a href="#look">see the look of the game</a></p></header>
+<p>The layout for all five days. Pick a day to follow Wren’s route, or select a place to see what it needs. <a href="#sounds">Choose how sounds are shown</a>, <a href="#goal">choose the goal icon</a>, <a href="#maps">see the minimap</a>, <a href="#menus">see the menus</a> or <a href="#look">see the look of the game</a></p></header>
 <main>
 <nav id="days" aria-label="Choose a day"></nav>
 <div class="top"><div><div class="scroll"><div id="map"><canvas id="c" width="1200" height="1040"></canvas><svg id="s" viewBox="0 0 1200 1040" role="group" aria-label="Map of the valley with five mountains around a frozen lake"></svg></div></div>
 <p class="hint">North is up, so the sun rises on the right. The map covers 2.4 by 2.1 km. Walking times assume flat ground at the prototype’s pace; climbing, danger and scenes add to them.</p></div>
 <aside id="p" aria-live="polite"></aside></div>
 </main>
+<section class="in opts" id="sounds"><h2>Choose how sounds are shown</h2>
+<p class="lead">20 designs for a setting like “Visualize Sound Effects” in Fortnite: when something makes a sound, a mark shows the direction it comes from. They move, over real pictures from the game. Select one to see it full size, pick the ones you like, then copy your picks and paste them to Claude.</p>
+<div class="two"><div><h3>How to read them</h3><p>On a ring or at the edge of the screen, up is ahead of Wren, down is behind him, and left and right are his sides. Strong and short means near. Wide and faint means far away.</p></div><div><h3>What the game does</h3><p>Every sound in the world already has a place. The game compares it with where Wren is looking, draws the mark, and lets it fade after about a second. If he turns, the mark moves with him.</p></div></div>
+<div class="play"><div><b>The moment</b><div class="row" id="vScene"></div></div><div><label for="vTurn"><b>Turn Wren’s head</b></label><input type="range" id="vTurn" min="-180" max="180" value="0"><div class="ends"><span>Left</span><span>Right</span></div></div><div><b>What you would hear</b><span id="vSay"></span></div></div>
+<h3 style="margin-top:0">Colour</h3><p class="lead">It changes all of them. None is bright red, because that belongs to Ines’s scarf.</p><div class="row" id="vCol" style="margin-bottom:28px"></div>
+<h3>The designs</h3><p class="lead">The picture stays still when you turn his head. Only the marks move.</p><div class="cards" id="vCards"></div>
+<h3>Which sounds it shows</h3><p class="lead">Four are chosen as a start. The drawings do not follow this choice.</p><div class="row" id="vWant"></div>
+<h3>How it works</h3><p class="lead">The small pictures change in the drawings too.</p><div id="vHow"></div>
+<div class="tray"><span id="vTray" aria-live="polite"></span><button id="vClear">Clear</button><button id="vCopy">Copy my picks</button><textarea id="vOut" hidden readonly aria-label="Your sound picks"></textarea></div></section>
+<dialog class="viewer" id="vBig" aria-labelledby="vN"><div class="fr" id="vF"></div><div class="bar"><b id="vN"></b><button id="vL" aria-label="Previous">←</button><button id="vR" aria-label="Next">→</button><button id="vP" data-k="p" data-v="V1" style="padding:0 14px">Pick</button><button id="vX" style="padding:0 14px">Close</button></div></dialog>
 <section class="in opts" id="goal"><h2>Choose the goal icon</h2>
 <p class="lead"><b>Picked, and now in the game:</b> G1 Diamond, in gold. The rest are kept here in case you change your mind.</p>
 <p class="lead">10 icons for the place the story is sending you to, instead of the orange ring. Each one is drawn on the strip at the top of the screen and on the paper map. The one at the right end of the strip shows a goal that is behind you. None is bright red, because that belongs to Ines’s scarf.</p>
@@ -214,4 +224,4 @@ const pick=e=>{const q=e.target.closest('.pl');if(!q)return;sel=sel==q.dataset.i
 $('s').addEventListener('click',pick);$('s').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
 const m=/^#day-([1-5])$/.exec(location.hash);if(m)day=+m[1];
 draw();
-}</script><script src="menus/menus.js"></script><script src="maps/maps.js"></script><script src="maps/goal.js"></script></body></html>
+}</script><script src="menus/menus.js"></script><script src="maps/maps.js"></script><script src="sounds/sounds.js"></script><script src="maps/goal.js"></script></body></html>

@@ -98,7 +98,7 @@ Proposed by Claude and agreed by the user (2026-12-25), who questioned berries: 
 - There are no berries in the Godot game. They were only in the HTML prototype.
 - **Day 1, the ration bar:** Wren finds the last one in the wreck and shares it with Tomas by the fire. It gives back some health, once. There is nothing else to eat that night, so losing health matters.
 - **Day 2 onwards, snares:** he looks for hare tracks, sets a snare and comes back later. The hare is cooked on the fire. The first snare always catches something, so that a hurt player is never left with no way to heal. After that, where it is set decides.
-- **Day 3, the elk:** one big hunt, not repeated. He tracks it through the fog by its footprints (added by the user) and by sound. It could feed them through Day 4.
+- **Day 3, the elk:** one big hunt, not repeated. He tracks it through the fog by its footprints (added by the user) and its blood. It could feed them through Day 4. As built (2027-01-01): eating it gives him all his health back, as the hare does on Day 2. OPEN: does it still feed them on Day 4?
 - Hunger is about one real meal a day. It is not a bar to keep topping up.
 
 As built in Godot: the ration bar and the first snare. The numbers are Claude's: Tomas thinks of food after 12 seconds together by the lit fire, once the radio call is over, and half a bar gives back 40% health. The hare gives back all of it, once. It needs three branches in the fire and strong flames, and wood in his hands does not count (the user found that it could be cooked on a dying fire, 2026-12-25). The first snare always catches a hare, after an hour that is skipped. Setting more snares, and where they are set deciding, is not built yet.

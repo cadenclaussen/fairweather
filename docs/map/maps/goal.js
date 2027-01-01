@@ -45,5 +45,5 @@ $('gCopy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText
   $('gOut').hidden=ok;if(!ok){$('gOut').value=text();$('gOut').select()}
   $('gCopy').textContent=ok?'Copied':'Copy the text below';setTimeout(()=>$('gCopy').textContent='Copy my pick',2500)};
 show();
-if(/^#(goal|maps|menus|look|[GMBTES]\d+)$/.test(location.hash))$(location.hash.slice(1))?.scrollIntoView();
+if(/^#(goal|maps|menus|look|sounds|[GMBTESV]\d+)$/.test(location.hash))$(location.hash.slice(1))?.scrollIntoView();
 }

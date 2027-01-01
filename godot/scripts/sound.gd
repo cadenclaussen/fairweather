@@ -19,8 +19,9 @@ const TAKES := {
 	"ice_sing": [3, -17.0, 0.08], "squelch": [3, -20.0, 0.05], "aerial": [2, -15.0, 0.05], "dial": [3, -19.0, 0.06],
 	# the wild animals (tools/sound/wild.py)
 	"bear_huff": [3, -8.0, 0.06], "bear_growl": [3, -5.0, 0.06], "bear_roar": [3, -1.0, 0.05], "bear_clack": [2, -10.0, 0.05], "snow_throw": [3, -5.0, 0.06], "chickadee": [3, -20.0, 0.04], "goose": [3, -22.0, 0.04],
+	"elk_breath": [4, -17.0, 0.04], "elk_snort": [2, -7.0, 0.04], "elk_step": [5, -8.0, 0.07], "elk_last": [1, -14.0, 0.0], "stone": [2, -9.0, 0.06], "far_ice": [2, -8.0, 0.04],
 	"elk": [1, -20.0, 0.03], "marmot": [3, -17.0, 0.03], "squirrel": [3, -19.0, 0.06], "chipmunk": [2, -21.0, 0.05], "grouse": [2, -6.0, 0.06]}
-const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide", "spring", "seep"]
+const LOOPS := ["wind", "leaves", "air", "fire", "crackle", "static", "sizzle", "glide", "spring", "seep", "hollow"]
 const STILL := 60.0 # as quiet as nothing, in decibels
 const FAR_WOLF := Vector3(-160, 60, -260)
 
@@ -29,6 +30,9 @@ var clock := 0.0
 var hush := 0.0 # in a scene: the wind holds its breath, from 0 to 1
 var hushed := 0.0
 var still := 0.0 # in the dead grove there is nothing to hear: no birds, no leaves, hardly a wind (docs/exploring.md)
+var edge := 0.0 # near a cliff in the fog every sound comes back from the open air (day_three.gd), from 0 to 1
+var edge_at := Vector3.ZERO # and the air moves there
+var fog := 0.0 # in the fog everything else is quiet
 var gale := 0.0 # under the ridge the wind is much louder (border.gd)
 var takes := {}
 var last := {} # the take played last, so that it is not played twice in a row
@@ -47,6 +51,7 @@ func _init(w: Node3D) -> void:
 func _ready() -> void:
 	Settings.buses()
 	gusts.frequency = 1.0
+	_edge_bus()
 	gusts.seed = 5
 	for n: String in TAKES:
 		var all: Array[AudioStream] = []
@@ -61,7 +66,7 @@ func _ready() -> void:
 			p = AudioStreamPlayer.new()
 			add_child(p)
 		else:
-			p = _place(7.0, 110.0) if n == "spring" else _place(2.0, 24.0) if n == "seep" else _place(3.0, 45.0)
+			p = _place(7.0, 110.0) if n == "spring" else _place(2.0, 24.0) if n == "seep" else _place(9.0, 60.0) if n == "hollow" else _place(3.0, 45.0)
 			world.add_child.call_deferred(p)
 		p.stream = s
 		p.bus = "Sound"
@@ -111,6 +116,46 @@ func play(n: String, at := Vector3.INF, louder := 0.0, in_menu := false, pitch :
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
 	p.finished.connect(p.queue_free)
 	p.play()
+	if edge > 0.05 and not in_menu:
+		_come_back(takes[n][i], p.volume_db, p.pitch_scale)
+
+## The bus of what comes back from over the edge: three times, duller each time, and never the sound itself
+func _edge_bus() -> void:
+	if AudioServer.get_bus_index("Edge") >= 0:
+		return
+	AudioServer.add_bus()
+	var b := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(b, "Edge")
+	AudioServer.set_bus_send(b, "Sound")
+	var e := AudioEffectDelay.new()
+	e.dry = 0.0
+	e.tap1_delay_ms = 290.0
+	e.tap1_level_db = -3.0
+	e.tap2_delay_ms = 610.0
+	e.tap2_level_db = -8.0
+	e.feedback_active = true
+	e.feedback_delay_ms = 880.0
+	e.feedback_level_db = -11.0
+	e.feedback_lowpass = 1800.0
+	AudioServer.add_bus_effect(b, e)
+	var r := AudioEffectReverb.new()
+	r.room_size = 0.75
+	r.damping = 0.6
+	r.hipass = 0.15
+	r.dry = 0.7
+	r.wet = 0.28
+	AudioServer.add_bus_effect(b, r)
+
+func _come_back(s: AudioStream, loud: float, pitch: float) -> void:
+	var p := AudioStreamPlayer.new()
+	p.bus = "Edge"
+	p.stream = s
+	p.volume_db = loud + linear_to_db(edge) + 3.0
+	p.pitch_scale = pitch
+	add_child(p)
+	heard["echo"] = heard.get("echo", 0) + 1
+	p.finished.connect(func() -> void: get_tree().create_timer(3.0).timeout.connect(p.queue_free))
+	p.play()
 
 ## The same after a while, in a scene that goes on. Connected, not awaited: if he leaves the game, it goes with this node
 func later(seconds: float, n: String, at := Vector3.INF, louder := 0.0) -> void:
@@ -149,6 +194,9 @@ func _process(dt: float) -> void:
 		var pool: Vector2 = world.grove.POOL
 		still = smoothstep(46.0, 20.0, Vector2(world.player.position.x, world.player.position.z).distance_to(pool))
 		calm *= 1.0 - 0.93 * still
+	calm *= 1.0 - 0.7 * fog
+	loops.hollow.position = edge_at
+	_level("hollow", 0.55 * edge, dt, 2.0)
 	_seep()
 	# slow gusts: the leaves answer a little after the wind
 	var gust := smoothstep(-0.25, 0.55, gusts.get_noise_1d(clock * 0.09))
@@ -241,7 +289,7 @@ func step() -> String:
 ## Now and then something far away: ravens by day, an owl at dusk, and wolves once it is dark (docs/story.md)
 func _far_off(dt: float, night: float, snowing: bool) -> void:
 	next_far -= dt
-	if next_far > 0.0 or hush > 0.0 or snowing or still > 0.3:
+	if next_far > 0.0 or hush > 0.0 or snowing or still > 0.3 or fog > 0.5:
 		return
 	next_far = randf_range(28.0, 75.0)
 	if night < 0.4 and world.lake.on and world.player.position.z < -300.0:

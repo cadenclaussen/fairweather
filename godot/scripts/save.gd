@@ -31,7 +31,7 @@ static func where() -> String:
 	var one: GDScript = load("res://scripts/day_one.gd")
 	var step: int = _steps()[all.now.step]
 	var t := Time.get_datetime_dict_from_unix_time(FileAccess.get_modified_time(file) + Time.get_time_zone_from_system().bias * 60)
-	return "Day %d: %s   ·   Saved %d %s, %02d:%02d" % [2 if step >= one.MORNING else 1, one.GOALS[step], t.day, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.month - 1], t.hour, t.minute]
+	return "Day %d: %s   ·   Saved %d %s, %02d:%02d" % [3 if step >= one.DAWN else 2 if step >= one.MORNING else 1, one.GOALS[step], t.day, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.month - 1], t.hour, t.minute]
 
 static func _write(all: Dictionary) -> void:
 	# written beside the old one and then put in its place, so that a crash cannot leave half a save
@@ -81,7 +81,7 @@ static func keep(d: Node) -> void:
 		"carried": w.wood.carried, "lying": lying,
 		"kit": w.kit.global_transform, "kit_there": w.kit.visible, "bar_there": d.ration.bar.visible, "eaten": d.ration.eaten if d.ration.his else 0.0,
 		"warmth": c.warmth, "health": c.health, "food": c.food, "said": c.said,
-		"found": d.places.found, "marks": d.places.marks, "wet": c.wet, "his": c.his_life, "breath": w.player.breath, "noon": w.evening.noon, "melted": w.evening.melted, "crossing": d.crossing.keep(), "wild": d.wild.keep()}
+		"found": d.places.found, "marks": d.places.marks, "wet": c.wet, "his": c.his_life, "breath": w.player.breath, "noon": w.evening.noon, "melted": w.evening.melted, "crossing": d.crossing.keep(), "wild": d.wild.keep(), "three": d.three.keep()}
 	var all := {"version": VERSION, "now": now}
 	var old := read()
 	if d.step >= d.MORNING:
@@ -89,8 +89,8 @@ static func keep(d: Node) -> void:
 	if d.step >= d.ICE: # from here on dying leads back to when he left for the lake (docs/story.md)
 		all.left = old.get("left", now)
 		all.mark = old.get("mark", "ICE")
-		# and on the way back to the camp, or to the shore before the wolves come
-		var mark := "HOWL" if d.step >= d.HOWL else "RACE" if d.step >= d.RACE else "ICE"
+		# and on the way back to the camp, or to the shore before the wolves come, and on Day 3 to the morning or the end of the trail
+		var mark := "BLOOD" if d.step >= d.BLOOD else "DAWN" if d.step >= d.DAWN else "HOWL" if d.step >= d.HOWL else "RACE" if d.step >= d.RACE else "ICE"
 		if all.mark != mark:
 			all.mark = mark
 			all.left = now.duplicate(true)
@@ -157,6 +157,7 @@ static func restore(d: Node) -> bool:
 	w.player.winded = w.player.breath < w.player.READY * 0.5
 	d.crossing.resume(s.get("crossing", {}))
 	d.wild.resume(s.get("wild", {}))
+	d.three.resume(s.get("three", {}))
 	d.cold.said = s.said
 	d.places.found = s.get("found", {}) # older saves have no map
 	d.places.marks.clear()

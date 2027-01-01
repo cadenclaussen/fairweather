@@ -94,6 +94,10 @@ var was_v := Vector3.ZERO
 var roof := INF # inside its den it walks on the floor there, and not on the hill above
 var asleep := 0.0
 var sniff := 0.0 # nose up into the wind
+var droop := 0.0 # lying, its head sinks down onto the ground: a hurt elk (stag.gd)
+var chest := NAN # its breath when something else times it, from -1, out, to 1, in
+var sunk := Vector2(1.72, 1.80) # how far its neck goes down then, and its head up against it
+var lids := 0.0 # its eyes fall shut
 
 func _init(k: String, w: Node3D, bigger := 1.0, alone := false) -> void:
 	kind = k
@@ -288,7 +292,7 @@ func live(dt: float, dist := 0.0) -> void:
 	blink -= dt
 	if blink < 0.0:
 		blink = randf_range(2.0, 7.0)
-	shut = 1.0 if blink < 0.12 or fallen > 0.6 or asleep > 0.5 else 0.0
+	shut = 1.0 if blink < 0.12 or fallen > 0.6 or asleep > 0.5 else lids
 	if detail == 0 and own:
 		coats[get_meta("coat")][3].set_shader_parameter("lid", shut)
 	var turning := wrapf(global_rotation.y - spun, -PI, PI) / dt if not cling else 0.0
@@ -392,6 +396,8 @@ func _pose(dt: float) -> void:
 	var hurry := clampf(brisk, 0.0, 1.5)
 	var breath := sin(clock * lerpf(2.2, 6.0, clampf(alarm + lame, 0.0, 1.0)) / sqrt(maxf(size, 0.08)) * 0.75)
 	breath = lerpf(breath, sin(clock * 1.15) * 3.2, asleep) # slow and deep
+	if not is_nan(chest):
+		breath = chest * 2.2
 	# walking it bobs twice in a stride, galloping it rocks once
 	var bob := sin(stride * TAU * 2.0) * minf(hurry, 0.8) * 0.018 * size * (1.0 - much)
 	var ph := stride * TAU
@@ -405,9 +411,13 @@ func _pose(dt: float) -> void:
 		slacks += (pull * 90.0 - slack * 90.0 - slacks * 9.0) * minf(dt, 0.03)
 		slack = (slack + slacks * minf(dt, 0.03)).limit_length(1.6)
 		sniff = move_toward(sniff, float(want.get("sniff", 0.0)), dt * 2.0)
+	var limp := 0.0
+	if lame > 0.0 and not heavy: # it throws its head up while the lame leg stands, and sinks onto the good one
+		limp = lame * cos(stride * TAU - 5.84) * minf(hurry * 4.0, 1.0) * (1.0 - much)
+		bob += 0.035 * size * limp
 	var amble := minf(hurry, 0.7) / 0.7 * (1.0 - much) if heavy else 0.0
 	var rests := (1.0 - minf(hurry * 4.0, 1.0)) * (1.0 - clampf(alarm + lies, 0.0, 1.0)) if heavy else 0.0
-	var sink: float = (0.34 * has.crouch + 0.08 * lame + 0.62 * lies) * size + drop
+	var sink: float = (0.34 * has.crouch + 0.08 * lame * (1.0 - lies) + 0.62 * lies + 0.05 * droop) * size + drop
 	var hips := spine[0]
 	var cog := Transform3D(Basis.IDENTITY, Vector3(0, level - sink + bob, 0) + lunge)
 	if heavy: # its weight goes over to the side that stands, and its hips and shoulders roll with it
@@ -417,6 +427,8 @@ func _pose(dt: float) -> void:
 	cog = cog * _about(at[hips], Vector3.RIGHT, -up * 0.62 + 0.06 * float(has.crouch))
 	cog = cog * _about(Vector3(0, size, 0), Vector3.BACK, -roll + sin(ph) * 0.020 * minf(hurry, 1.0) * (1.0 - much))
 	cog = cog * _graze_body(eats)
+	if droop > 0.0: # its weight goes over to one side
+		cog = cog * _about(Vector3(0, size * 0.62, 0), Vector3.BACK, -0.16 * droop)
 	cog = cog * _about(at[spine[1]], Vector3.RIGHT, -flex)
 	var shake: float = has.shake
 	if shake > 0.0:
@@ -455,13 +467,15 @@ func _pose(dt: float) -> void:
 	for i in range(3, 3 + necks):
 		var part := 1.0 / necks
 		m = m * _about(at[spine[i]], Vector3.UP, gaze.x * 0.50 * part * free_gaze + swings * part)
-		m = m * _about(at[spine[i]], Vector3.RIGHT, (graze * eats + level_head * 0.5 + 0.55 * low + 0.42 * asleep + hangs + nod - gaze.y * 0.35 * free_gaze + 0.25 * wash - alarm * 0.10 * float(size > 0.3)) * part)
+		m = m * _about(at[spine[i]], Vector3.RIGHT, (graze * eats + level_head * 0.5 + 0.55 * low + 0.42 * asleep + sunk.x * droop + hangs + nod - 0.20 * limp - gaze.y * 0.35 * free_gaze + 0.25 * wash - alarm * 0.10 * float(size > 0.3)) * part)
 		_put(spine[i], m)
 	var h := spine[-1]
 	var bite := (sin(clock * 9.0) * 0.045 + maxf(0.0, sin(clock * 0.9)) * -0.05) * eats + sin(clock * 21.0) * 0.03 * float(has.hands) * (1.0 - wash)
 	m = m * _about(at[h], Vector3.UP, gaze.x * 0.42 * free_gaze + sin(clock * 1.3) * 0.05 * eats)
-	m = m * _about(at[h], Vector3.RIGHT, graze_head * eats + level_head * 0.5 - 0.42 * low - 0.30 * asleep - gaze.y * 0.55 * free_gaze - 0.30 * float(has.jaw) + bite + 0.35 * wash + sin(clock * 13.0) * 0.10 * wash - hangs * 0.62 + sin(clock * 7.5) * 0.045 * sniff)
+	m = m * _about(at[h], Vector3.RIGHT, graze_head * eats + level_head * 0.5 - 0.42 * low - sunk.y * droop - 0.30 * asleep - gaze.y * 0.55 * free_gaze - 0.30 * float(has.jaw) + bite + 0.35 * wash + sin(clock * 13.0) * 0.10 * wash - hangs * 0.62 + sin(clock * 7.5) * 0.045 * sniff)
 	m = m * _about(at[h], Vector3.BACK, sin(clock * 0.6) * 0.03 + sin(clock * 6.5) * 0.14 * wash + sin(clock * 38.0 + 2.4) * 0.28 * shake + float(has.scratch) * 0.35)
+	if droop > 0.0:
+		m = m * _about(at[h], Vector3.BACK, -0.30 * droop)
 	_put(h, m)
 	if names.has("jaw"):
 		_put(names.jaw, m * _about(at[names.jaw], Vector3.RIGHT, 0.72 * float(has.jaw)))

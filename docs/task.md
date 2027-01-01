@@ -866,3 +866,42 @@
   - [x] It has a check, and the older checks still pass
   - [x] The user has accepted it (said yes to committing it, 2027-01-01)
 - **Solution**: `open_save.gd`, in a file of its own (`user://open_day.dat`), so the saved game of Days 1 and 2 is never touched. It saves every 8 seconds and when something has happened, but never in a scene, a fall or a fight. Opening the day goes on from there; Backspace twice starts over. Saving takes under 1 ms with 30,000 footprints. `tools/open_save_check.sh` plays, closes, opens again and compares (30 checks), and pictures of what came back were looked at. A live bear is back where it lives, unhurt, after loading. On the way: starting over gave a script error in `hand.gd`, fixed.
+
+### 99. Day 3, part 1: the morning fog and the elk
+- **Status**: IN_PROGRESS
+- **Type**: Feature
+- **Requested**: "yeah go ahead and build the morning fog and the elk" (user, 2027-01-01), the first of three parts of Day 3: golden fog rolls over the meadow, Wren tracks an injured elk by its footprints and its sounds, learns that sound changes near the cliff edge, and kills it with his knife. It should feel sad, not like a victory (`story.md`, "Day 3 in detail", 1 to 3)
+- **Acceptance Criteria**:
+  - [x] Day 2 goes on into the morning of Day 3, and it is saved
+  - [x] The fog rolls in from the lake, glows gold, and is thick enough to get lost in
+  - [x] The elk can be followed by its footprints, its blood (by its breathing and steps at first; changed by the user, see Failures)
+  - [x] The sound changes near the cliff edge, and the edge is dangerous
+  - [x] He kills it with his knife in a full scene that feels sad, without clipping hands, floating things or jumps
+  - [x] It is the day's meal
+  - [x] It has sound and a check script, and the older checks still pass
+  - [x] The user has played it
+  - [x] The breath is a real recording, and quiet
+  - [x] The knife works on the elk wherever he can reach it
+  - [x] Nothing has to be found by listening
+  - [ ] The user has played it again
+- **Failures**: Played by the user: the breathing made from noise was "really fake, and too loud", a slash went through the elk before the cliff, and listening did not work, because he was right beside it and the direction of a sound cannot be told. Now a horse's breath (CC0), cuts that count (`cut_by()` in `stag.gd`), an elk that gets out of sight, and blood instead of listening
+- **Solution**: `day_three.gd` (the steps), `mist.gd` (the fog), `elk_trail.gd` (the trail), `stag.gd` (the elk), `mercy.gd` (the last scene), sounds from `tools/sound/elk.py`. `three_check.gd` walks the whole morning with real keys and measures the scene from six sides: his eyes and hands never jump, his wrists bend at most 65 degrees, his hand lies on the coat, the knife goes in where the wound is, and the head comes to rest on the ground. Looked at in pictures. The older checks of Days 1 and 2, the animals, the map, the menus and both saves pass. The fog costs 2 ms a frame at the camp and less elsewhere. For testing, `scenes/day_three.tscn` starts on this morning, with a saved game of its own
+
+### 100. Designs for showing sounds
+- **Status**: COMPLETED (the user picks)
+- **Type**: Design
+- **Requested**: "would it be cool if there was that like circle of sounds yk i think fornite has it, what is that and how could we implement that?" and "can you update the claude code artifact that we always use with designs for the vsfx, like 20 or something" (user, 2027-01-01)
+- **Acceptance Criteria**:
+  - [x] 20 designs on the map page, moving, over pictures from the game
+  - [x] They can be picked and copied, like the goal icons
+- **Solution**: V1 to V20 in `map/sounds/`, on the map page under #sounds. Looked at in Chrome on all three backgrounds and on a phone's width. Whether it is built is OPEN (`look.md`)
+
+### 101. Delete the map page's artifact
+- **Status**: COMPLETED
+- **Type**: Design
+- **Requested**: "can you actually delete the artifact and save anything that is important in some docs in this directory" (user, 2027-01-01)
+- **Acceptance Criteria**:
+  - [x] Every file of the page is in the repo, and every text that was only on the page is in a doc
+  - [x] No doc links to the artifact
+  - [x] The artifact is deleted
+- **Solution**: `designs.md` is new, the places and the reasons for the valley's shape are in `world.md`, and the page itself stays in `map/index.html`. All 55 files were compared with the repo: 53 are the same, and the other two are older drawings of the paper map, which git has
